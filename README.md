@@ -17,14 +17,14 @@
   Built for coding agents. Give a portrait to Claude Code, Codex or OpenCode<br>and get back a textured 3D head you can edit and open in Blender.
 </p>
 
-<h3 align="center"><a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
+<h3 align="center"><a href="https://snaphead3d.github.io/"><ins>View in 3D</ins></a> &nbsp;·&nbsp; <a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
 
 <p align="center">
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
   <a href="examples/hsr0102.png"><img src="examples/hsr0102.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
 </p>
 
-<p align="center"><sub>Photo and 3D reconstruction · <a href="examples/README.md#credits">HSRD-100 credits</a></sub></p>
+<p align="center"><sub>Photo and 3D reconstruction · <a href="https://snaphead3d.github.io/">Turn these heads in your browser</a> · <a href="examples/README.md#credits">HSRD-100 credits</a></sub></p>
 
 ## Features
 

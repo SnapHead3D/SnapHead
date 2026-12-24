@@ -17,14 +17,14 @@
   为编程 Agent 打造。把人像照片交给 Claude Code、Codex 或 OpenCode，<br>就能得到带贴图、可继续编辑、可导入 Blender 的三维头模。
 </p>
 
-<h3 align="center"><a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
+<h3 align="center"><a href="https://snaphead3d.github.io/zh/"><ins>在线看 3D 效果</ins></a> &nbsp;·&nbsp; <a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
 
 <p align="center">
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="输入照片与重建头模的侧转视图，点击放大"></a>
   <a href="examples/hsr0102.png"><img src="examples/hsr0102.png" width="49%" alt="输入照片与重建头模的侧转视图，点击放大"></a>
 </p>
 
-<p align="center"><sub>原照与重建头模（侧转） · <a href="examples/README.md#credits">HSRD-100 图像来源</a></sub></p>
+<p align="center"><sub>原照与重建头模（侧转） · <a href="https://snaphead3d.github.io/zh/">在网页中旋转查看</a> · <a href="examples/README.md#credits">HSRD-100 图像来源</a></sub></p>
 
 ## 功能
 
