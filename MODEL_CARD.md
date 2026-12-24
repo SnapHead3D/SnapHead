@@ -5,6 +5,7 @@ SnapHead estimates a neutral face and fits it to an ICT FaceKit Light mesh. Expo
 | What you see | What to check |
 | --- | --- |
 | A convincing front view | Rotate the model. The jaw depth, ears and back of the head are estimates. |
+| A heavy or slim person | The width of the jaw, throat and neck follows the photo. Clothes, hair or a beard over them make it less certain. |
 | Dark lines or uneven skin | Compare the textured and untextured views. Lighting and expression can leave marks in the texture. |
 | Eye color that differs from the photo | The iris color comes from the photo. When the eyes are hidden or closed, a default brown is used. |
 | A strong smile or partially hidden eyes | Check the eyelids, brows, lips and teeth. Some expression may remain, and inner surfaces can overlap. |

@@ -32,7 +32,7 @@ MODES = (
 )
 FORMATS = ("glb", "obj", "fbx", "usdz")
 # Releases whose projects use the same engine and file layout.
-COMPATIBLE = ("0.1.0", "0.2.0", VERSION)
+COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", VERSION)
 VIEWS = (
     "review",
     "front",

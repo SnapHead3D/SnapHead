@@ -14,6 +14,7 @@ AMBIGUOUS = (
     "The photo shows more than one person of similar size. "
     "Use --box LEFT TOP RIGHT BOTTOM to select one."
 )
+NO_FACE = "No complete face detected. Try a clearer portrait or use --box."
 # A second face counts from this fraction of the main face size.
 RIVAL = 0.35
 
@@ -55,6 +56,21 @@ def quarter_turns(detector, im, bounds):
     return int(np.floor((roll + 45) / 90)) % 4 if abs(roll) > 50 else 0
 
 
+def reads_upright(patch):
+    """How many of the two face parsers see the eyes above the mouth."""
+    from core.wholehead.parts import labels
+
+    a = np.asarray(patch.resize((384, 384)).convert("RGB"))
+    votes = 0
+    for name in ("r18", "b0"):
+        found = labels(a, name)
+        eyes, mouth = [np.argwhere(np.isin(found, k)) for k in ([4, 5], [11, 12, 13])]
+        if len(eyes) >= 20 and len(mouth) >= 80:
+            down, across = mouth.mean(0) - eyes.mean(0)
+            votes += bool(down > abs(across))
+    return votes
+
+
 def groups(rows):
     """Collect repeated detections of the same face, largest detection first."""
     out = []
@@ -69,14 +85,28 @@ def groups(rows):
     return out
 
 
+def window(im, row):
+    x, y, span = row
+    half = max(8, int(0.8 * span))
+    box = (int(x) - half, int(y) - half, int(x) + half, int(y) + half)
+    return np.asarray(im.crop(box).resize((384, 384)).convert("RGB"))
+
+
+def is_object(im, row, skin=0.08):
+    """Camera lenses and other round things can pass for a face. They show almost no skin."""
+    from core.wholehead.parts import labels
+
+    face = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13]
+    return bool(np.isin(labels(window(im, row), "r18")[96:288, 96:288], face).mean() < skin)
+
+
 def is_person(im, row):
     """Both parsers must see no facial features before a detection is dismissed."""
     from core.wholehead.parts import labels
 
-    x, y, span = row
-    half = max(8, int(0.8 * span))
-    box = (int(x) - half, int(y) - half, int(x) + half, int(y) + half)
-    patch = np.asarray(im.crop(box).resize((384, 384)).convert("RGB"))
+    if is_object(im, row):
+        return False
+    patch = window(im, row)
     for name in ("r18", "b0"):
         center = labels(patch, name)[64:320, 64:320]
         if np.isin(center, [4, 5]).sum() >= 40 and np.isin(center, [10, 11, 12, 13]).sum() >= 150:
@@ -88,7 +118,10 @@ def resolve(im, rows):
     """Keep the main face. Stop when another person of similar size is present."""
     found = groups(rows)
     repeated = [g for g in found if len(g) > 1] or found
-    main = max(repeated, key=lambda g: np.median(g, 0)[2])
+    repeated = sorted(repeated, key=lambda g: -np.median(g, 0)[2])
+    main = repeated[0]
+    if len(found) > 1:
+        main = next((g for g in repeated if not is_object(im, np.median(g, 0))), main)
     x, y, span = np.median(main, 0)
     others = []
     for g in found:
@@ -128,7 +161,7 @@ def locate(detector, im):
                     (448, 448), Image.Resampling.LANCZOS
                 )
                 rows.extend(detect(detector, patch, (int(x), int(y), side, side), 0.01))
-    need(bool(rows), "No complete face detected. Try a clearer portrait or use --box.")
+    need(bool(rows), NO_FACE)
     kept, others = resolve(im, rows)
     return kept, "full+windows" if full else "windows", others
 
@@ -179,18 +212,51 @@ def crop(photo, folder, bounds=None):
         vs.FaceLandmarkerOptions(base_options=base, num_faces=4)
     ) as detector:
         if bounds is not None:
+            patch = im.crop(bounds)
             turns = quarter_turns(detector, im, bounds)
+            if turns or not reads_upright(patch):
+                votes = {n: reads_upright(patch.rotate(90 * n, expand=True)) for n in dict.fromkeys((turns, 2, 1, 3))}
+                best = max(votes, key=votes.get)
+                turns = best if votes[best] else turns
             return save(photo, folder, im, bounds, [], "manual", turns=turns)
-        rows, method, others = locate(detector, im)
-        bounds = around(rows, im)
-        turns = quarter_turns(detector, im, bounds)
-        if turns:
-            upright = im.rotate(90 * turns, expand=True)
-            try:
-                rows, method, others = locate(detector, upright)
-                im, bounds = upright, around(rows, upright)
-            except ValueError:
-                turns = 0
+
+        def attempt(n):
+            view = im.rotate(90 * n, expand=True) if n else im
+            found = locate(detector, view)
+            area = around(found[0], view)
+            return view, *found, area, quarter_turns(detector, view, area)
+
+        turns, lying = 0, 0
+        try:
+            best = attempt(0)
+            lying = best[-1]
+        except ValueError as error:
+            if str(error) != NO_FACE:
+                raise
+            best, refusal = None, error
+        if best is None or lying or not reads_upright(im.crop(best[4])):
+            # The detector can fit an upright face to a turned photo, or miss it. Follow the direction that the
+            # parsers read as upright, and leave the photo alone when they read none.
+            most = 0
+            for n in dict.fromkeys((lying, 2, 1, 3)):
+                if not n:
+                    continue
+                try:
+                    view = attempt(n)
+                except ValueError:
+                    continue
+                votes = 0 if view[-1] else reads_upright(view[0].crop(view[4]))
+                if votes and is_object(view[0], np.median(view[1], 0)):
+                    votes = 0
+                if votes > most or (n == lying and not most):
+                    best, turns, most = view, n, votes
+                if most == 2:
+                    break
+        if best is None:
+            raise refusal
+        im, rows, method, others, bounds, _ = best
+        # Nothing but an object was found, in any direction.
+        need(reads_upright(im.crop(bounds)) or not is_object(im, np.median(rows, 0), 0.25), NO_FACE)
     need(
         min(bounds[2] - bounds[0], bounds[3] - bounds[1]) >= 96,
         "Face too small. Choose a closer portrait.",

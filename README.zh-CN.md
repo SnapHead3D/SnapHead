@@ -3,7 +3,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.1"><img src="https://img.shields.io/badge/release-v0.2.1-08C?style=flat" alt="版本 v0.2.1"></a>
+  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.2"><img src="https://img.shields.io/badge/release-v0.2.2-08C?style=flat" alt="版本 v0.2.2"></a>
+  <a href="https://snaphead3d.github.io/zh/"><img src="https://img.shields.io/badge/%E9%A1%B9%E7%9B%AE%E9%A1%B5-%E5%9C%A8%E7%BA%BF%E7%9C%8B_3D-7C3AED?style=flat" alt="项目页：在线看 3D 效果"></a>
   <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="平台：Linux">
   <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="无需 GPU">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="许可：非商业学术研究"></a>
@@ -17,7 +18,7 @@
   为编程 Agent 打造。把人像照片交给 Claude Code、Codex、DeepSeek Harness 或 OpenCode，<br>就能得到带贴图、可继续编辑、可导入 Blender 的三维头模。
 </p>
 
-<h3 align="center"><a href="https://snaphead3d.github.io/zh/"><ins>在线看 3D 效果</ins></a> &nbsp;·&nbsp; <a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
+<h3 align="center"><a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
 
 <p align="center">
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="输入照片与重建头模的侧转视图，点击放大"></a>
@@ -126,7 +127,7 @@
 
 ### 用命令行安装
 
-[下载 Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz)并解压。在解压后的目录中运行以下命令，将 `portrait.jpg` 替换为照片路径。
+[下载 Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz)并解压。在解压后的目录中运行以下命令，将 `portrait.jpg` 替换为照片路径。
 
 ~~~sh
 ./install.sh &&
@@ -142,4 +143,4 @@
 
 ## 更多信息
 
-[使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.1) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/SHA256SUMS) · [许可](LICENSE)
+[使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.2) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS) · [许可](LICENSE)

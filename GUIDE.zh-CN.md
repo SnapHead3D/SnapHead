@@ -8,12 +8,12 @@
 
 支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 3.92 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
 
-下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
 
 ~~~sh
 grep -E '  snaphead-0[.]2[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.2.1-linux.tar.gz &&
-cd snaphead-0.2.1 &&
+tar -xzf snaphead-0.2.2-linux.tar.gz &&
+cd snaphead-0.2.2 &&
 ./install.sh
 ~~~
 
@@ -35,7 +35,7 @@ cd snaphead-0.2.1 &&
 
 输入支持 JPEG、PNG、WebP 和 MPO 首帧，最大 6500 万像素、100 MiB。建议使用双眼和下巴清晰可见、表情放松的近正面单人照。背景中明显较小的人脸会自动忽略。两个人大小接近时程序会停止，请加 `--box LEFT TOP RIGHT BOTTOM` 选定一人，按照片转正后的像素坐标框选，左上角为原点，保留额头和下巴。
 
-横躺的照片会自动转正。上下颠倒的照片请先自行旋转。
+横躺或上下颠倒的照片通常会自动转正，请在预览中确认。
 
 输出为静态中性头模，不含头发、配饰或动画绑定。后脑和遮挡区域由模型估计。详见[模型说明](MODEL_CARD.md)。
 

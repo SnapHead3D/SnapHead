@@ -22,7 +22,7 @@ def expression(c):
     return rest, m.decode(c) - rest
 
 
-def neutral(cage, coeff, blink=0.0):
+def neutral(cage, coeff, blink=0.0, lower=None):
     check(
         cage.shape == (24591, 3) and np.isfinite(cage).all(),
         "Expected an ICT Light cage",
@@ -42,6 +42,8 @@ def neutral(cage, coeff, blink=0.0):
         lids = np.zeros(153)
         lids[[m.names.tolist().index(k) for k in ("eyeBlink_L", "eyeBlink_R")]] = blink
         base[:14062] += (m.decode(lids) - m.decode(np.zeros(153)))[:14062]
+    if lower is not None:
+        base[: len(lower)] += lower
     raw, f, g, _, pn = refine(base)
     return raw + pn, f, g, refine(rest[:24591])
 

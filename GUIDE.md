@@ -8,12 +8,12 @@ To let a coding agent do this for you, see [agent installation](README.md#instal
 
 SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 3.92 GiB.
 
-Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
 grep -E '  snaphead-0[.]2[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.2.1-linux.tar.gz &&
-cd snaphead-0.2.1 &&
+tar -xzf snaphead-0.2.2-linux.tar.gz &&
+cd snaphead-0.2.2 &&
 ./install.sh
 ~~~
 
@@ -101,7 +101,7 @@ Supported formats are JPEG, PNG, WebP and the first frame of an MPO file. The li
 
 SnapHead ignores much smaller faces in the background. When two people are close in size, the build stops. Add `--box LEFT TOP RIGHT BOTTOM` to choose one. Use pixel coordinates from the top left of the upright image. Include the forehead and chin.
 
-A photo lying on its side is turned upright automatically. Rotate an upside-down photo yourself first.
+Photos lying on their side or upside down are usually turned upright automatically. Check the preview.
 
 ### Texture options
 

@@ -3,7 +3,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.1"><img src="https://img.shields.io/badge/release-v0.2.1-08C?style=flat" alt="Release v0.2.1"></a>
+  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.2"><img src="https://img.shields.io/badge/release-v0.2.2-08C?style=flat" alt="Release v0.2.2"></a>
+  <a href="https://snaphead3d.github.io/"><img src="https://img.shields.io/badge/project_page-view_in_3D-7C3AED?style=flat" alt="Project page: view the heads in 3D"></a>
   <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="Platform: Linux">
   <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="No GPU needed">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="License: noncommercial academic research"></a>
@@ -17,7 +18,7 @@
   Built for coding agents. Give a portrait to Claude Code, Codex,<br>DeepSeek Harness or OpenCode and get back a textured 3D head you can edit and open in Blender.
 </p>
 
-<h3 align="center"><a href="https://snaphead3d.github.io/"><ins>View in 3D</ins></a> &nbsp;·&nbsp; <a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
+<h3 align="center"><a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
 
 <p align="center">
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
@@ -126,7 +127,7 @@ Use SnapHead to turn portrait.jpg into a 3D head and export the GLB.
 
 ### Install from the command line
 
-[Download the Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz) and extract it. Run these commands in the extracted directory, replacing `portrait.jpg` with the path to your photo.
+[Download the Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz) and extract it. Run these commands in the extracted directory, replacing `portrait.jpg` with the path to your photo.
 
 ~~~sh
 ./install.sh &&
@@ -142,4 +143,4 @@ Hair generation is under development.
 
 ## Learn More
 
-[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.1) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/SHA256SUMS) · [License](LICENSE)
+[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.2) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS) · [License](LICENSE)

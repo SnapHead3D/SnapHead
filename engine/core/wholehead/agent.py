@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from . import atlas, show, audit, rest, repair, eyes
+from . import atlas, show, audit, rest, repair, eyes, lower
 from .atlas import head, look, read, sha, N
 from core.mesh.render import surround, camera, scene
 from headio.common import check
@@ -60,7 +60,14 @@ def build(args, controls):
     data = np.load(dest / "evidence.npz")
     plain = ctx[0] - rest.expression(coeff)[1][:24591]
     blink, lids = eyes.closing(data["p"], plain, data["cam"], read(dest / "eyes.json")["blend"])
-    raw, f, g, reference = rest.neutral(ctx[0], coeff, blink)
+    calm, offset = rest.expression(coeff)
+    auto, still = [
+        surround(calm, cage[:9409] - offset[:9409])[: lower.SKIN]
+        for cage in (np.load(base / "geometry.npz")["applied"], ctx[0])
+    ]
+    move, note = lower.apply(auto, np.load(base / "signals.npz")["id"], still)
+    (dest / "lower.json").write_text(json.dumps(note))
+    raw, f, g, reference = rest.neutral(ctx[0], coeff, blink, move)
     final, contact = rest.relax(raw, f, g, reference[0] + reference[4])
     show.atlas_for(dest, ctx[1], f, g, reference[3], data["eyes"])
     tc, tex, weight, views = rest.texture(dest, dest, final, f, g, coeff)

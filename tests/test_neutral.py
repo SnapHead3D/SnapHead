@@ -17,6 +17,8 @@ class StaticHead(unittest.TestCase):
         self.assertIn("engine/core/wholehead/rest.py", items)
         self.assertIn("engine/core/wholehead/eyes.py", items)
         self.assertIn("engine/core/wholehead/tone.py", items)
+        self.assertIn("engine/core/wholehead/lower.py", items)
+        self.assertEqual(len(json.loads((ROOT / "engine/resources/lower/average.json").read_text())["values"]), 11248)
         self.assertEqual({p for p in items if p.startswith("skills/")}, {"skills/snaphead/SKILL.md"})
 
     def test_arguments(self):
@@ -155,7 +157,7 @@ class StaticHead(unittest.TestCase):
                 self.assertFalse(jobs.working(rev))
 
     def test_compatible_projects(self):
-        self.assertLess({"0.1.0", "0.2.0"}, set(jobs.COMPATIBLE))
+        self.assertLess({"0.1.0", "0.2.0", "0.2.1"}, set(jobs.COMPATIBLE))
         self.assertIn(jobs.VERSION, jobs.COMPATIBLE)
 
     def test_input_types(self):
