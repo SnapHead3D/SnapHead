@@ -22,7 +22,7 @@ If `~/.local/bin/snaphead` already exists, run `~/.local/bin/snaphead --version`
 mkdir -p ~/snaphead-setup && cd ~/snaphead-setup &&
 curl -fLO https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz &&
 curl -fLO https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS &&
-grep -E '  snaphead-0[.]2[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+grep -E '  snaphead-0[.]2[.]2-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
 tar -xzf snaphead-0.2.2-linux.tar.gz
 ~~~
 

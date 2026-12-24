@@ -11,7 +11,7 @@
 下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
 
 ~~~sh
-grep -E '  snaphead-0[.]2[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+grep -E '  snaphead-0[.]2[.]2-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
 tar -xzf snaphead-0.2.2-linux.tar.gz &&
 cd snaphead-0.2.2 &&
 ./install.sh

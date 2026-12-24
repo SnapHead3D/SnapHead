@@ -11,7 +11,7 @@ SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 
 Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
-grep -E '  snaphead-0[.]2[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+grep -E '  snaphead-0[.]2[.]2-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
 tar -xzf snaphead-0.2.2-linux.tar.gz &&
 cd snaphead-0.2.2 &&
 ./install.sh
