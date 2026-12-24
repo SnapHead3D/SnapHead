@@ -7,7 +7,7 @@
   <a href="https://snaphead3d.github.io/zh/"><img src="https://img.shields.io/badge/%E9%A1%B9%E7%9B%AE%E9%A1%B5-%E5%9C%A8%E7%BA%BF%E7%9C%8B_3D-7C3AED?style=flat" alt="项目页：在线看 3D 效果"></a>
   <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="平台：Linux">
   <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="无需 GPU">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="许可：非商业学术研究"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-08C?style=flat" alt="许可：Apache-2.0"></a>
 </p>
 
 <p align="center"><sub><a href="README.md">English</a> · <strong>中文</strong></sub></p>
@@ -141,6 +141,12 @@
 
 头发生成正在开发中。
 
+## 许可与引用
+
+SnapHead 自身代码采用 [Apache-2.0](LICENSE) 开源许可。自带的脸型参数采用 [CC BY-NC 4.0](notices/REGRESSORS.md)，安装时下载的模型[各按原有条款](THIRD_PARTY.md)使用。
+
+如果 SnapHead 对你的研究有帮助，请[引用本项目](CITATION.cff)。
+
 ## 更多信息
 
-[使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.2) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS) · [许可](LICENSE)
+[使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.2) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS)

@@ -279,28 +279,28 @@
     "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260320/cpython-3.12.13%2B20260320-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
   },
   {
-    "bytes": 7621,
+    "bytes": 9638,
     "files": {
       "engine/resources/native/checks/bounds-7b4fa8b3643907a23f7f8853b508bf75500baab9a299149486f15eac79ffaa8c.so": "b5901050749b39bbb585b8b21d01442977d4e81b62bfaa7ad2d90b392bb3778c",
       "engine/snaphead/cache/raster_cpu.so": "69a88791150c3e36208a3f7f0faaf470296ac499bce9bb3254cb2603c1e541e8",
-      "notices/native/LICENSE": "46edc235fd2cfb8a9adf6508a81bf67fe95d47092c47c4ed2966e218928692f3",
-      "notices/native/README.md": "0ad3c2ebc64b194d826eeae77465a22dd59e8ce4f45fd1ac0cc37ee1770e36d9"
+      "notices/native/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "notices/native/README.md": "21beed6beda658327959ce3247e5df616651db53fa90c8cd016a2ca757ad6bcf"
     },
     "key": "snaphead-native.tar.gz",
     "kind": "release",
-    "sha256": "0fc13dea42568c23991d405242b1165a902db617ed0b36f03a4c58e448e46c71"
+    "sha256": "37deae4339dc14ae57d33606a86e8a0850e819e156e1a388c2a544b78e875f5f"
   },
   {
-    "bytes": 55006659,
+    "bytes": 54895401,
     "files": {
       "engine/resources/gain/weights.npz": "2e600c3f36bac1ecce391decb2fb3a9210ffe38d8d92e6f14fa9233293d0d2fe",
       "engine/resources/shape/learn/primary.npz": "7037fc75f716c8353671d94c4052134a7b98fb85797e9b119b7efb0993e25d54",
       "engine/resources/shape/stable/consistent.npz": "f6e395271b1dbb479fdf88f8b99cb8729b58b96b3e4d185569a896794235db7b",
-      "notices/regressors/README.md": "d923f92da2dfa7d46dd29b91360df062c59fd6ab600df373f2a2e544eca0fbf7"
+      "notices/regressors/README.md": "cffc4ac174692b6a23cfb392d912aa020f298e2c4c4f507b9716b2b400b220fe"
     },
     "key": "snaphead-regressors.tar.gz",
     "kind": "release",
-    "sha256": "d0d07bee3366a91a253c9de3cc19b71f07d47864454c857dcb7b8c15c6c80f2d"
+    "sha256": "74162766ae83afbcd2cd2f9fc0d0caebe80a3822d5fd1e434fefd09d839532e3"
   },
   {
     "bytes": 77709195,

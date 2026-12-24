@@ -7,7 +7,7 @@
   <a href="https://snaphead3d.github.io/"><img src="https://img.shields.io/badge/project_page-view_in_3D-7C3AED?style=flat" alt="Project page: view the heads in 3D"></a>
   <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="Platform: Linux">
   <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="No GPU needed">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="License: noncommercial academic research"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-08C?style=flat" alt="License: Apache-2.0"></a>
 </p>
 
 <p align="center"><sub><strong>English</strong> · <a href="README.zh-CN.md">中文</a></sub></p>
@@ -141,6 +141,12 @@ First-time setup downloads about 3.92 GiB of models and dependencies. See [syste
 
 Hair generation is under development.
 
+## License and Citation
+
+SnapHead's own code is open source under [Apache-2.0](LICENSE). The included shape parameters use [CC BY-NC 4.0](notices/REGRESSORS.md), and downloaded models keep [their own terms](THIRD_PARTY.md).
+
+If SnapHead helps your research, please [cite it](CITATION.cff).
+
 ## Learn More
 
-[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.2) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS) · [License](LICENSE)
+[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.2) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS)

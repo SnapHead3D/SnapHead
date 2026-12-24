@@ -1,6 +1,6 @@
 # Credits and licenses
 
-The [SnapHead license](LICENSE) covers original code and documentation. Each component below retains its own terms.
+SnapHead's original code and documentation use [Apache-2.0](LICENSE). Each component below retains its own terms.
 
 ## Included materials
 
@@ -9,7 +9,7 @@ The [SnapHead license](LICENSE) covers original code and documentation. Each com
 | [Converted head templates](notices/TEMPLATES.md) | USC Institute for Creative Technologies, ICT FaceKit Light ([MIT](notices/ICT-LICENSE)). Google GNM Head v4 ([Apache-2.0](notices/GNM-LICENSE)). Keep the ICT notice with exports that include substantial template material. |
 | [Regional shape parameters](notices/REGRESSORS.md) | SnapHead contributors, fitted using Ava-256 by Julieta Martinez et al., Meta Reality Labs ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)). |
 | Face cropping | Adapted from [3DDFA-V2](https://github.com/cleardusk/3DDFA_V2/blob/1b6c67601abffc1e9f248b291708aef0e43b55ae/utils/functions.py) by Jianzhu Guo et al. ([MIT](notices/3DDFA-V2-LICENSE)). |
-| [Native libraries](notices/NATIVE.md) | SnapHead contributors. See the [software license](LICENSE). |
+| [Native libraries](notices/NATIVE.md) | SnapHead contributors ([Apache-2.0](LICENSE)). |
 
 ## Downloads during installation
 

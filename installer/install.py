@@ -165,7 +165,7 @@ def main():
                     "Provide the matching release files with --assets, a populated cache, or --repository OWNER/REPO"
                 )
             print(
-                "SnapHead for noncommercial academic research. See THIRD_PARTY.md for model terms.",
+                "SnapHead is licensed under Apache-2.0. See THIRD_PARTY.md for model terms.",
                 flush=True,
             )
             with (cache / ".download.lock").open("a") as download:
