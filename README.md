@@ -1,0 +1,132 @@
+<h1 align="center">
+  <img src="docs/assets/logo.svg" alt="" width="56" valign="middle"> SnapHead
+</h1>
+
+<p align="center">
+  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/release-v0.1.0-08C?style=flat" alt="Release v0.1.0"></a>
+  <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="Platform: Linux">
+  <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="No GPU needed">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="License: noncommercial academic research"></a>
+</p>
+
+<p align="center"><sub><strong>English</strong> · <a href="README.zh-CN.md">中文</a></sub></p>
+
+<h2 align="center">Realistic 3D heads from a single photo.</h2>
+
+<p align="center">
+  Built for coding agents. Give a portrait to Claude Code, Codex or OpenCode<br>and get back a textured 3D head you can edit and open in Blender.
+</p>
+
+<h3 align="center"><a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
+
+<p align="center">
+  <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
+  <a href="examples/hsr0102.png"><img src="examples/hsr0102.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
+</p>
+
+<p align="center"><sub>Photo and 3D reconstruction · <a href="examples/README.md#credits">HSRD-100 credits</a></sub></p>
+
+## Features
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+### Ask Your Agent
+
+Hand over a photo and say what you want. The included Skill teaches your agent to build the head, check the preview, make edits and export the file.
+
+[Agent setup →](GUIDE.md#agent-integration)
+
+</td>
+<td width="50%"><img src="docs/assets/agent.jpg" width="100%" alt="Illustration of an agent chat that turns a portrait into a 3D head, shows front and turned views, and exports it"></td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Full-Head Textures
+
+One GLB holds the mesh with base color, normal and roughness maps for the face, scalp and neck. Import it straight into Blender.
+
+[Gallery →](examples/README.md)
+
+</td>
+<td width="50%"><img src="docs/assets/textures.jpg" width="100%" alt="One reconstructed head split into base color, normal, roughness and mesh views"></td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Edit by Region
+
+Adjust eight regions of the face, including the chin, jaw and cheekbones. Every edit is a new version, so you can compare results and go back.
+
+[Editing guide →](GUIDE.md#regional-edits)
+
+</td>
+<td width="50%"><img src="docs/assets/regions.jpg" width="100%" alt="Three heads with the areas moved by a chin, jaw and cheekbone edit highlighted in orange"></td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Runs on Your Machine
+
+Reconstruction uses the CPU and takes about three minutes on four cores. Once installed, it works offline.
+
+[Offline installation →](GUIDE.md#offline-installation)
+
+</td>
+<td width="50%"><img src="docs/assets/local.jpg" width="100%" alt="Timing of one reconstruction on four CPU cores, about three minutes in total"></td>
+</tr>
+</table>
+
+## Supported Agents
+
+Works as a Skill in these agents, or in any MCP client through the local server.
+
+<p>
+  <a href="https://docs.anthropic.com/en/docs/claude-code/overview"><kbd><img src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" alt="" width="16" valign="middle"> Claude Code</kbd></a> &nbsp;
+  <a href="https://github.com/openai/codex"><kbd><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" width="16" valign="middle"> Codex</kbd></a> &nbsp;
+  <a href="https://opencode.ai/docs/"><kbd><img src="https://www.google.com/s2/favicons?domain=opencode.ai&amp;sz=64" alt="" width="16" valign="middle"> OpenCode</kbd></a> &nbsp;
+  <a href="GUIDE.md#mcp"><kbd>+ any MCP client</kbd></a>
+</p>
+
+## Install
+
+### Install with your agent
+
+Paste this into Claude Code, Codex or OpenCode on your Linux machine. Your agent checks the system, installs SnapHead with its Skill, and builds a sample head to confirm that it works.
+
+~~~text
+Install SnapHead on this machine and verify that it works.
+
+1. Read these instructions and follow them step by step:
+   https://raw.githubusercontent.com/SnapHead3D/SnapHead/main/AGENT_INSTALL.md
+2. Ask me before you use sudo or change anything outside my home directory.
+3. When you finish, show me the preview of the sample head.
+~~~
+
+Then start a new session and ask for your first head.
+
+~~~text
+Use SnapHead to turn portrait.jpg into a 3D head and export the GLB.
+~~~
+
+### Install from the command line
+
+[Download the Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz) and extract it. Run these commands in the extracted directory, replacing `portrait.jpg` with the path to your photo.
+
+~~~sh
+./install.sh &&
+~/.local/bin/snaphead build \
+  "portrait.jpg" --wait
+~~~
+
+First-time setup downloads about 3.92 GiB of models and dependencies. See [system requirements](GUIDE.md#installation).
+
+## What's Next
+
+Hair generation is under development.
+
+## Learn More
+
+[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.1.0) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/SHA256SUMS) · [License](LICENSE)

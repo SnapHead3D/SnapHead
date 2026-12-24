@@ -1,0 +1,148 @@
+"""SnapHead generates a realistic, editable 3D head from a single photo."""
+
+import sys
+import os
+import argparse
+import json
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import jobs as j
+import setup_local as setup
+
+
+def run():
+    if len(sys.argv) == 5 and sys.argv[1] == "_worker":
+        j.worker(sys.argv[2], sys.argv[3], int(sys.argv[4]))
+        return
+    p = argparse.ArgumentParser(description=__doc__, prog="snaphead")
+    p.add_argument("--version", action="version", version=j.VERSION)
+    cmd = p.add_subparsers(dest="action", required=True)
+    cmd.add_parser("doctor", help="Check installed runtime").add_argument(
+        "--full", action="store_true"
+    )
+    for k in ["install", "uninstall"]:
+        q = cmd.add_parser(k, help=("Create CLI and optional Skill links" if k == "install" else "Remove CLI and requested Skill links, keeping projects"))
+        for host in setup.HOSTS:
+            q.add_argument("--" + host, action="store_true")
+    cmd.add_parser(
+        "connect", help="Print optional host MCP registration command"
+    ).add_argument("host", choices=setup.HOSTS)
+    cmd.add_parser("mcp", help="Start local stdio MCP")
+    cmd.add_parser("capabilities", help="List face regions, edit modes and preview views")
+    q = cmd.add_parser(
+        "build", help="Create a head from one portrait"
+    )
+    q.add_argument("photo", help="Path to a JPEG, PNG, WebP or MPO portrait")
+    q.add_argument(
+        "--brow-prior",
+        type=float,
+        default=0.34,
+        help="Estimated brow strength under complete occlusion (0 to 0.65)",
+    )
+    q.add_argument(
+        "--smile-fade",
+        type=float,
+        default=1.0,
+        help="Extra smile shadow correction (0 to 1)",
+    )
+    q.add_argument(
+        "--keep-eyes", action="store_true", help="Preserve the initial eye texture"
+    )
+    q.add_argument(
+        "--box", type=int, nargs=4, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"), help="Face rectangle in upright image pixels"
+    )
+    q.add_argument("--wait", action="store_true", help="Wait for the result and print model and review paths")
+    for k in [
+        "status",
+        "inspect",
+        "history",
+        "edit",
+        "select",
+        "resume",
+        "export",
+        "check",
+    ]:
+        q = cmd.add_parser(k, help={
+            "status": "Show progress and output paths",
+            "inspect": "Verify a version and list its preview images",
+            "history": "List versions and the current selection",
+            "edit": "Try a shape change in a new version",
+            "select": "Switch the selected version",
+            "resume": "Continue an interrupted job",
+            "export": "Copy a GLB from the selected or specified version",
+            "check": "Verify project files and show the model checksum",
+        }[k])
+        q.add_argument("project")
+        if k not in ["history", "edit"]:
+            q.add_argument("--version", required=k == "select")
+        if k == "edit":
+            q.add_argument("--parent", required=True)
+            q.add_argument(
+                "--set",
+                dest="changes",
+                action="append",
+                required=True,
+                metavar="REGION=MODE",
+                help="For example, chin=full. See snaphead capabilities.",
+            )
+        if k == "select":
+            q.add_argument("--expected", required=True)
+        if k in ["edit", "resume"]:
+            q.add_argument("--wait", action="store_true", help="Wait for the result and print model and review paths")
+        if k == "export":
+            q.add_argument("--out", help="New .glb path outside the project folder")
+    a = p.parse_args()
+    k = a.action
+    if k == "mcp":
+        import protocol
+
+        return protocol.serve()
+    if k == "capabilities":
+        import protocol
+
+        return protocol.capabilities()
+    if k == "doctor":
+        return setup.doctor(a.full)
+    if k == "connect":
+        return setup.connect(a.host)
+    if k in ["install", "uninstall"]:
+        return setup.install(
+            [h for h in setup.HOSTS if getattr(a, h)], k == "uninstall"
+        )
+    if k == "build":
+        return j.create(a.photo, a.box, a.wait, a.brow_prior, a.smile_fade, a.keep_eyes)
+    if k == "edit":
+        items = dict(e.split("=", 1) for e in a.changes)
+        j.require(len(items) == len(a.changes), "Repeated region")
+        return j.edit(a.project, a.parent, items, a.wait)
+    if k == "resume":
+        return j.resume(a.project, a.version, a.wait)
+    if k == "history":
+        return j.history(a.project)
+    if k == "select":
+        return j.select(a.project, a.version, a.expected)
+    if k == "export":
+        return j.export(a.project, a.version, a.out)
+    if k == "check":
+        r = j.inspect(a.project, a.version)
+        return dict(
+            project=a.project, version=r["version"], verified=True, sha256=r["sha256"]
+        )
+    return getattr(j, k)(a.project, a.version)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    try:
+        result = run()
+        if result is not None:
+            print(json.dumps(result, ensure_ascii=False, allow_nan=False))
+            if isinstance(result, dict) and result.get("state") == "failed":
+                sys.exit(1)
+    except Exception as e:
+        print(
+            json.dumps(dict(error=str(e), kind=type(e).__name__), ensure_ascii=False),
+            file=sys.stderr,
+        )
+        sys.exit(2)

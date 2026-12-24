@@ -1,0 +1,17 @@
+/assets/
+/cache/
+/dist/
+/projects/
+__pycache__/
+*.py[cod]
+*.so
+*.onnx
+*.tflite
+*.task
+*.pth
+*.pkl
+*.npz
+*.glb
+*.log
+.env
+.venv/

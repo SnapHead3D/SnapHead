@@ -1,0 +1,132 @@
+<h1 align="center">
+  <img src="docs/assets/logo.svg" alt="" width="56" valign="middle"> SnapHead
+</h1>
+
+<p align="center">
+  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/release-v0.1.0-08C?style=flat" alt="版本 v0.1.0"></a>
+  <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="平台：Linux">
+  <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="无需 GPU">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="许可：非商业学术研究"></a>
+</p>
+
+<p align="center"><sub><a href="README.md">English</a> · <strong>中文</strong></sub></p>
+
+<h2 align="center">一张照片，生成写实三维头模。</h2>
+
+<p align="center">
+  为编程 Agent 打造。把人像照片交给 Claude Code、Codex 或 OpenCode，<br>就能得到带贴图、可继续编辑、可导入 Blender 的三维头模。
+</p>
+
+<h3 align="center"><a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
+
+<p align="center">
+  <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="输入照片与重建头模的侧转视图，点击放大"></a>
+  <a href="examples/hsr0102.png"><img src="examples/hsr0102.png" width="49%" alt="输入照片与重建头模的侧转视图，点击放大"></a>
+</p>
+
+<p align="center"><sub>原照与重建头模（侧转） · <a href="examples/README.md#credits">HSRD-100 图像来源</a></sub></p>
+
+## 功能
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+### 交给 Agent
+
+给一张照片，说出你的要求。随附的 Skill 会教 Agent 建模、检查预览、修改脸型并导出文件。
+
+[接入 Agent →](GUIDE.zh-CN.md#接入智能体)
+
+</td>
+<td width="50%"><img src="docs/assets/agent.jpg" width="100%" alt="示意图：Agent 根据人像照片生成三维头模，展示正面和侧转效果并导出"></td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 全头材质
+
+单个 GLB 文件包含网格，以及覆盖面部、头皮和颈部的基础色、法线与粗糙度贴图，可直接导入 Blender。
+
+[查看图库 →](examples/README.md)
+
+</td>
+<td width="50%"><img src="docs/assets/textures.jpg" width="100%" alt="同一个头模的基础色、法线、粗糙度和网格"></td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 分区编辑
+
+可单独调整下巴、下颌、颧骨等八个区域。每次编辑都会生成新版本，方便对比和回退。
+
+[编辑指南 →](GUIDE.zh-CN.md#局部编辑)
+
+</td>
+<td width="50%"><img src="docs/assets/regions.jpg" width="100%" alt="三个头模，橙色标出编辑下巴、下颌和颧骨时发生变化的区域"></td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 本地运行
+
+使用 CPU 完成重建，四个核心约需三分钟。安装完成后可离线使用。
+
+[离线安装 →](GUIDE.zh-CN.md#离线安装)
+
+</td>
+<td width="50%"><img src="docs/assets/local.jpg" width="100%" alt="一次重建在四个 CPU 核心上的各阶段耗时，合计约三分钟"></td>
+</tr>
+</table>
+
+## 支持的 Agent
+
+以下 Agent 可通过 Skill 使用，其他 MCP 客户端可连接本地服务。
+
+<p>
+  <a href="https://docs.anthropic.com/en/docs/claude-code/overview"><kbd><img src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" alt="" width="16" valign="middle"> Claude Code</kbd></a> &nbsp;
+  <a href="https://github.com/openai/codex"><kbd><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" width="16" valign="middle"> Codex</kbd></a> &nbsp;
+  <a href="https://opencode.ai/docs/"><kbd><img src="https://www.google.com/s2/favicons?domain=opencode.ai&amp;sz=64" alt="" width="16" valign="middle"> OpenCode</kbd></a> &nbsp;
+  <a href="GUIDE.zh-CN.md#接入智能体"><kbd>+ 其他 MCP 客户端</kbd></a>
+</p>
+
+## 安装
+
+### 让 Agent 安装
+
+在 Linux 电脑上，把下面的内容发给 Claude Code、Codex 或 OpenCode。Agent 会检查系统、安装 SnapHead 和对应的 Skill，再生成一个样例头模，确认安装可用。
+
+~~~text
+请在这台电脑上安装 SnapHead，并验证它能正常使用。
+
+1. 阅读下面的安装说明，按步骤执行：
+   https://raw.githubusercontent.com/SnapHead3D/SnapHead/main/AGENT_INSTALL.md
+2. 使用 sudo 或修改主目录以外的内容前，先问我。
+3. 完成后给我看样例头模的预览图，并用中文说明结果。
+~~~
+
+安装完成后新建会话，就可以生成第一个头模。
+
+~~~text
+用 SnapHead 把 portrait.jpg 做成三维头模，并导出 GLB。
+~~~
+
+### 用命令行安装
+
+[下载 Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz)并解压。在解压后的目录中运行以下命令，将 `portrait.jpg` 替换为照片路径。
+
+~~~sh
+./install.sh &&
+~/.local/bin/snaphead build \
+  "portrait.jpg" --wait
+~~~
+
+首次安装会下载约 3.92 GiB 的模型和依赖。详见[系统要求](GUIDE.zh-CN.md#安装)。
+
+## 后续计划
+
+头发生成正在开发中。
+
+## 更多信息
+
+[使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.1.0) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/SHA256SUMS) · [许可](LICENSE)

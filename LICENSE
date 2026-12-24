@@ -1,0 +1,43 @@
+SnapHead Noncommercial Academic Research License 1.0
+
+Copyright 2026 SnapHead contributors. All rights reserved except as granted below.
+
+1. Scope
+
+This license covers the original SnapHead software, including the command-line
+tools, installer, native modules, Skill, tests and accompanying documentation.
+Third-party materials and separately licensed data are governed by their own
+terms, as described in THIRD_PARTY.md. This license does not restrict rights
+granted independently by their respective rightsholders.
+
+2. Permission
+
+The contributors grant you a worldwide, royalty-free, nonexclusive license to
+use, reproduce, study, modify and redistribute the covered software, in source
+or binary form, solely for noncommercial academic research. This includes
+independent scholarly investigation, teaching in a noncommercial academic
+setting, evaluation, publication of research results and reproducibility.
+
+Noncommercial academic research means scholarly activity that is not primarily
+intended for or directed toward commercial advantage or monetary compensation.
+Affiliation with an academic institution does not by itself determine whether
+a particular use qualifies. Commercial product development, commercial
+services and paid deployment of the software require separate authorization.
+
+3. Conditions
+
+Keep this license and all applicable copyright, attribution and third-party
+notices with every redistribution. Identify changes made to the software.
+Redistributions of the covered software must retain these terms. You may
+not offer the covered software under broader terms without authorization.
+
+No rights to a person's likeness, input data, trademarks, or separate models
+are granted here. Obtain the rights required for your own inputs, outputs
+and uses. This license imposes no ownership claim over your research results.
+
+4. Warranty and liability
+
+The software is provided as is, without warranty of any kind, express or
+implied, including fitness for a particular purpose and noninfringement.
+To the maximum extent permitted by law, the contributors are not liable
+for damages arising from the use of, or inability to use, the software.

@@ -1,0 +1,888 @@
+[
+  {
+    "bytes": 72002672,
+    "copy": {
+      "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/INSTALLER": "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/INSTALLER",
+      "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/METADATA": "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/METADATA",
+      "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/REQUESTED": "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/REQUESTED",
+      "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/WHEEL": "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/WHEEL",
+      "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/direct_url.json": "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/direct_url.json",
+      "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/licenses/LICENSE.txt": "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/licenses/LICENSE.txt",
+      "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/top_level.txt": "lib/python3.12/site-packages/jaxlib-0.12.1.dist-info/top_level.txt",
+      "lib/python3.12/site-packages/jaxlib/__init__.py": "lib/python3.12/site-packages/jaxlib/__init__.py",
+      "lib/python3.12/site-packages/jaxlib/_hlo.so": "lib/python3.12/site-packages/jaxlib/_hlo.so",
+      "lib/python3.12/site-packages/jaxlib/_ifrt_proxy.so": "lib/python3.12/site-packages/jaxlib/_ifrt_proxy.so",
+      "lib/python3.12/site-packages/jaxlib/_jax.so": "lib/python3.12/site-packages/jaxlib/_jax.so",
+      "lib/python3.12/site-packages/jaxlib/_pathways.so": "lib/python3.12/site-packages/jaxlib/_pathways.so",
+      "lib/python3.12/site-packages/jaxlib/_pretty_printer.so": "lib/python3.12/site-packages/jaxlib/_pretty_printer.so",
+      "lib/python3.12/site-packages/jaxlib/_profile_data.so": "lib/python3.12/site-packages/jaxlib/_profile_data.so",
+      "lib/python3.12/site-packages/jaxlib/_profiler.so": "lib/python3.12/site-packages/jaxlib/_profiler.so",
+      "lib/python3.12/site-packages/jaxlib/_sdy_mpmd.so": "lib/python3.12/site-packages/jaxlib/_sdy_mpmd.so",
+      "lib/python3.12/site-packages/jaxlib/_xla.so": "lib/python3.12/site-packages/jaxlib/_xla.so",
+      "lib/python3.12/site-packages/jaxlib/cpu/_lapack.so": "lib/python3.12/site-packages/jaxlib/cpu/_lapack.so",
+      "lib/python3.12/site-packages/jaxlib/cpu/_math.so": "lib/python3.12/site-packages/jaxlib/cpu/_math.so",
+      "lib/python3.12/site-packages/jaxlib/cpu/_sparse.so": "lib/python3.12/site-packages/jaxlib/cpu/_sparse.so",
+      "lib/python3.12/site-packages/jaxlib/cpu_feature_guard.so": "lib/python3.12/site-packages/jaxlib/cpu_feature_guard.so",
+      "lib/python3.12/site-packages/jaxlib/cpu_sparse.py": "lib/python3.12/site-packages/jaxlib/cpu_sparse.py",
+      "lib/python3.12/site-packages/jaxlib/gpu_common_utils.py": "lib/python3.12/site-packages/jaxlib/gpu_common_utils.py",
+      "lib/python3.12/site-packages/jaxlib/gpu_linalg.py": "lib/python3.12/site-packages/jaxlib/gpu_linalg.py",
+      "lib/python3.12/site-packages/jaxlib/gpu_prng.py": "lib/python3.12/site-packages/jaxlib/gpu_prng.py",
+      "lib/python3.12/site-packages/jaxlib/gpu_rnn.py": "lib/python3.12/site-packages/jaxlib/gpu_rnn.py",
+      "lib/python3.12/site-packages/jaxlib/gpu_solver.py": "lib/python3.12/site-packages/jaxlib/gpu_solver.py",
+      "lib/python3.12/site-packages/jaxlib/gpu_sparse.py": "lib/python3.12/site-packages/jaxlib/gpu_sparse.py",
+      "lib/python3.12/site-packages/jaxlib/gpu_triton.py": "lib/python3.12/site-packages/jaxlib/gpu_triton.py",
+      "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/api.h": "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/api.h",
+      "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/c_api.h": "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/c_api.h",
+      "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/collectives_api.h": "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/collectives_api.h",
+      "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/collectives_c_api.h": "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/collectives_c_api.h",
+      "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/ffi.h": "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/ffi.h",
+      "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/kernel_api.h": "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/kernel_api.h",
+      "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/kernel_c_api.h": "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/kernel_c_api.h",
+      "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/record_api.h": "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/record_api.h",
+      "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/record_c_api.h": "lib/python3.12/site-packages/jaxlib/include/xla/ffi/api/record_c_api.h",
+      "lib/python3.12/site-packages/jaxlib/lapack.py": "lib/python3.12/site-packages/jaxlib/lapack.py",
+      "lib/python3.12/site-packages/jaxlib/libjax_common.so": "lib/python3.12/site-packages/jaxlib/libjax_common.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/__init__.py": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/__init__.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_chlo.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_chlo.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_chlo.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_chlo.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_jax_mlir_ext.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_jax_mlir_ext.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_jax_mlir_ext.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_jax_mlir_ext.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir/__init__.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir/__init__.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir/ir.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir/ir.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir/passmanager.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir/passmanager.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir/rewrite.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlir/rewrite.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsGPU.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsGPU.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsGPU.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsGPU.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsLLVM.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsLLVM.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsLLVM.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsLLVM.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsNVGPU.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsNVGPU.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsNVGPU.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsNVGPU.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsSparseTensor.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsSparseTensor.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsSparseTensor.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirDialectsSparseTensor.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirGPUPasses.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirGPUPasses.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirHlo.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirHlo.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirHlo.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirHlo.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirSparseTensorPasses.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mlirSparseTensorPasses.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mosaic_gpu_ext.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mosaic_gpu_ext.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mosaic_gpu_ext.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_mosaic_gpu_ext.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_sdy.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_sdy.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_sdy.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_sdy.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_sdyMpmd.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_sdyMpmd.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_sdyMpmd.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_sdyMpmd.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_stablehlo.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_stablehlo.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_stablehlo.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_stablehlo.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_thunky_ext.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_thunky_ext.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_thunky_ext.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_thunky_ext.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_tpu_ext.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_tpu_ext.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_tpu_ext.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_tpu_ext.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_triton_ext.pyi": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_triton_ext.pyi",
+      "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_triton_ext.so": "lib/python3.12/site-packages/jaxlib/mlir/_mlir_libs/_triton_ext.so",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_arith_enum_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_arith_enum_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_arith_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_arith_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_builtin_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_builtin_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_cf_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_cf_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_chlo_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_chlo_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_func_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_func_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_gpu_enum_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_gpu_enum_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_gpu_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_gpu_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_llvm_enum_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_llvm_enum_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_llvm_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_llvm_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_math_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_math_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_memref_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_memref_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_mhlo_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_mhlo_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_mpmd_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_mpmd_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_nvgpu_enum_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_nvgpu_enum_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_nvgpu_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_nvgpu_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_nvvm_enum_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_nvvm_enum_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_nvvm_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_nvvm_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_ods_common.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_ods_common.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_scf_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_scf_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_sdy_enums_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_sdy_enums_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_sdy_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_sdy_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_sparse_tensor_enum_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_sparse_tensor_enum_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_sparse_tensor_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_sparse_tensor_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_stablehlo_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_stablehlo_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_vector_enum_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_vector_enum_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/_vector_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/_vector_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/arith.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/arith.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/builtin.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/builtin.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/cf.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/cf.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/chlo.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/chlo.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/func.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/func.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/gpu/__init__.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/gpu/__init__.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/gpu/passes/__init__.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/gpu/passes/__init__.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/llvm.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/llvm.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/math.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/math.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/memref.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/memref.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/mhlo.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/mhlo.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/mpmd.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/mpmd.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/nvgpu.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/nvgpu.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/nvvm.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/nvvm.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/scf.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/scf.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/sdy.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/sdy.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/sparse_tensor.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/sparse_tensor.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/stablehlo.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/stablehlo.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/dialects/vector.py": "lib/python3.12/site-packages/jaxlib/mlir/dialects/vector.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/extras/meta.py": "lib/python3.12/site-packages/jaxlib/mlir/extras/meta.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/extras/types.py": "lib/python3.12/site-packages/jaxlib/mlir/extras/types.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/ir.py": "lib/python3.12/site-packages/jaxlib/mlir/ir.py",
+      "lib/python3.12/site-packages/jaxlib/mlir/passmanager.py": "lib/python3.12/site-packages/jaxlib/mlir/passmanager.py",
+      "lib/python3.12/site-packages/jaxlib/mosaic/dialect/gpu/_mosaic_gpu_gen_enums.py": "lib/python3.12/site-packages/jaxlib/mosaic/dialect/gpu/_mosaic_gpu_gen_enums.py",
+      "lib/python3.12/site-packages/jaxlib/mosaic/dialect/gpu/_mosaic_gpu_gen_ops.py": "lib/python3.12/site-packages/jaxlib/mosaic/dialect/gpu/_mosaic_gpu_gen_ops.py",
+      "lib/python3.12/site-packages/jaxlib/mosaic/python/_tpu_enum_gen.py": "lib/python3.12/site-packages/jaxlib/mosaic/python/_tpu_enum_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mosaic/python/_tpu_ops_gen.py": "lib/python3.12/site-packages/jaxlib/mosaic/python/_tpu_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/mosaic/python/layout_defs.py": "lib/python3.12/site-packages/jaxlib/mosaic/python/layout_defs.py",
+      "lib/python3.12/site-packages/jaxlib/mosaic/python/mosaic_gpu.py": "lib/python3.12/site-packages/jaxlib/mosaic/python/mosaic_gpu.py",
+      "lib/python3.12/site-packages/jaxlib/mosaic/python/tpu.py": "lib/python3.12/site-packages/jaxlib/mosaic/python/tpu.py",
+      "lib/python3.12/site-packages/jaxlib/plugin_support.py": "lib/python3.12/site-packages/jaxlib/plugin_support.py",
+      "lib/python3.12/site-packages/jaxlib/py.typed": "lib/python3.12/site-packages/jaxlib/py.typed",
+      "lib/python3.12/site-packages/jaxlib/thunky/dialect/_thunky_ops_gen.py": "lib/python3.12/site-packages/jaxlib/thunky/dialect/_thunky_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/thunky/python/thunky.py": "lib/python3.12/site-packages/jaxlib/thunky/python/thunky.py",
+      "lib/python3.12/site-packages/jaxlib/triton/__init__.py": "lib/python3.12/site-packages/jaxlib/triton/__init__.py",
+      "lib/python3.12/site-packages/jaxlib/triton/_triton_enum_gen.py": "lib/python3.12/site-packages/jaxlib/triton/_triton_enum_gen.py",
+      "lib/python3.12/site-packages/jaxlib/triton/_triton_ops_gen.py": "lib/python3.12/site-packages/jaxlib/triton/_triton_ops_gen.py",
+      "lib/python3.12/site-packages/jaxlib/triton/dialect.py": "lib/python3.12/site-packages/jaxlib/triton/dialect.py",
+      "lib/python3.12/site-packages/jaxlib/utils.so": "lib/python3.12/site-packages/jaxlib/utils.so",
+      "lib/python3.12/site-packages/jaxlib/version.py": "lib/python3.12/site-packages/jaxlib/version.py",
+      "lib/python3.12/site-packages/jaxlib/weakref_lru_cache.so": "lib/python3.12/site-packages/jaxlib/weakref_lru_cache.so",
+      "lib/python3.12/site-packages/jaxlib/xla_client.py": "lib/python3.12/site-packages/jaxlib/xla_client.py"
+    },
+    "key": "jaxlib-0.12.1-cpu_py312heaf0e44_3.conda",
+    "kind": "conda",
+    "license": "Apache-2.0",
+    "sha256": "5ffbdd55dc9dd1e6ae65ea6ebb8ff9c56ac9cb73155f6c1d0294b6cc3396d8c5",
+    "url": "https://conda.anaconda.org/conda-forge/linux-64/jaxlib-0.12.1-cpu_py312heaf0e44_3.conda"
+  },
+  {
+    "bytes": 1059928,
+    "copy": {
+      "lib/libgcc_s.so.1": "lib/libgcc_s.so.1"
+    },
+    "key": "libgcc-16.2.0-ha9f2e26_8.conda",
+    "kind": "conda",
+    "license": "GPL-3.0-only WITH GCC-exception-3.1",
+    "sha256": "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618",
+    "url": "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda"
+  },
+  {
+    "bytes": 6616511,
+    "copy": {
+      "lib/libstdc++.so.6.0.36": "lib/libstdc++.so.6"
+    },
+    "key": "libstdcxx-16.2.0-h934c35e_8.conda",
+    "kind": "conda",
+    "license": "GPL-3.0-only WITH GCC-exception-3.1",
+    "sha256": "c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399",
+    "url": "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda"
+  },
+  {
+    "bytes": 11341123,
+    "copy": {
+      "lib/libdnnl.so.3.14": "lib/libdnnl.so.3"
+    },
+    "key": "onednn-3.14.2-threadpool_h2b436bf_2.conda",
+    "kind": "conda",
+    "license": "Apache-2.0",
+    "sha256": "657b7551ff3024139c2581608c5259cc4e7097535117a56bc059f67b1a4111d5",
+    "url": "https://conda.anaconda.org/conda-forge/linux-64/onednn-3.14.2-threadpool_h2b436bf_2.conda"
+  },
+  {
+    "bytes": 13755269,
+    "key": "mb1_120x120.pth",
+    "kind": "convert",
+    "sha256": "a45a946c6e9b16f8d3cf2e69376da9560a7cf9afae671bebceb7e437a405ea79",
+    "url": "https://raw.githubusercontent.com/cleardusk/3DDFA_V2/1b6c67601abffc1e9f248b291708aef0e43b55ae/weights/mb1_120x120.pth"
+  },
+  {
+    "bytes": 713,
+    "key": "param_mean_std_62d_120x120.pkl",
+    "kind": "convert",
+    "sha256": "090d7150f77cb66c29ddae21e4508fbde59123dcd1dea7facc24a7ed06d1c795",
+    "url": "https://raw.githubusercontent.com/cleardusk/3DDFA_V2/1b6c67601abffc1e9f248b291708aef0e43b55ae/configs/param_mean_std_62d_120x120.pkl"
+  },
+  {
+    "bytes": 45310496,
+    "key": "gnm",
+    "kind": "google-src",
+    "sha256": "e9d08adaf77f8fea43baaef601adc44a227e81ff48d43857563efc72ecbdd48d",
+    "url": "https://codeload.github.com/google/GNM/zip/b59175f5fb5bac72da2c0a030c780913c1c433f1"
+  },
+  {
+    "bytes": 3758596,
+    "key": "engine/snaphead/assets/face_landmarker.task",
+    "kind": "model",
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+  },
+  {
+    "bytes": 781618,
+    "key": "engine/snaphead/assets/hair.tflite",
+    "kind": "model",
+    "sha256": "2628cf3ce5f695f604cbea2841e00befcaa3624bf80caf3664bef2656d59bf84",
+    "url": "https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/1/hair_segmenter.tflite"
+  },
+  {
+    "bytes": 38696353,
+    "key": "engine/resources/face/external/sface.onnx",
+    "kind": "model",
+    "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+    "url": "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_recognition_sface/face_recognition_sface_2021dec.onnx"
+  },
+  {
+    "bytes": 74506,
+    "key": "engine/resources/gnm/models/glr-v4/v4_0/tflite/glr_head_large/metadata.json",
+    "kind": "model",
+    "sha256": "6e3426d4e9d84eeef0fc6fd29b00ed01ce7ea57d7da85e729a00c16bf41102b2",
+    "url": "https://huggingface.co/google/glr-v4/resolve/e7139c988ea7c1c6f0fc481fc0a5d7198f0f217a/v4_0/tflite/glr_head_large/metadata.json"
+  },
+  {
+    "bytes": 1587717808,
+    "key": "engine/resources/gnm/models/glr-v4/v4_0/tflite/glr_head_large/model.tflite",
+    "kind": "model",
+    "sha256": "78a9d416fa61f290d0c1a22be8a60626e0b6ce4befab048b8f8ba0e5039459cc",
+    "url": "https://huggingface.co/google/glr-v4/resolve/e7139c988ea7c1c6f0fc481fc0a5d7198f0f217a/v4_0/tflite/glr_head_large/model.tflite"
+  },
+  {
+    "bytes": 1615,
+    "key": "engine/resources/gnm/models/gmr-v4/v4_0/tflite/gmr_head/metadata.json",
+    "kind": "model",
+    "sha256": "2f5a27643cbf29a6d534668f2228aa8b86e2d701e61c9c78d19225025dad15e8",
+    "url": "https://huggingface.co/google/gmr-v4/resolve/d035e2875e132e7b82924862c5e05974b041364c/v4_0/tflite/gmr_head/metadata.json"
+  },
+  {
+    "bytes": 1872660656,
+    "key": "engine/resources/gnm/models/gmr-v4/v4_0/tflite/gmr_head/model.tflite",
+    "kind": "model",
+    "sha256": "6ad55f8ce0404940b7ac1da758ec7a663f7b433de20f6d3146c41506ddf7e877",
+    "url": "https://huggingface.co/google/gmr-v4/resolve/d035e2875e132e7b82924862c5e05974b041364c/v4_0/tflite/gmr_head/model.tflite"
+  },
+  {
+    "bytes": 53838789,
+    "key": "engine/resources/gnm/models/gnm-v4/v4_0/gnm_head.npz",
+    "kind": "model",
+    "sha256": "89bfb586614cf9baf7afbbe552877d6e96ea9d1877117fb8d01ebca0b0a2fc44",
+    "url": "https://huggingface.co/google/gnm-v4/resolve/e79c193317f634d9d608118cd15035fe7ed69a03/v4_0/gnm_head.npz"
+  },
+  {
+    "bytes": 29840996,
+    "key": "cpu",
+    "kind": "python",
+    "sha256": "92940a1bb748262da34872b027228165fb2d421618492875ad9fe135da19e360",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260320/cpython-3.10.20%2B20260320-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+  },
+  {
+    "bytes": 33861127,
+    "key": "predict",
+    "kind": "python",
+    "sha256": "bdabcacc426ab3f04dc65ff26dffb4abaddd16ae8797f8aa50479de0c566245e",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260320/cpython-3.12.13%2B20260320-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+  },
+  {
+    "bytes": 7621,
+    "files": {
+      "engine/resources/native/checks/bounds-7b4fa8b3643907a23f7f8853b508bf75500baab9a299149486f15eac79ffaa8c.so": "b5901050749b39bbb585b8b21d01442977d4e81b62bfaa7ad2d90b392bb3778c",
+      "engine/snaphead/cache/raster_cpu.so": "69a88791150c3e36208a3f7f0faaf470296ac499bce9bb3254cb2603c1e541e8",
+      "notices/native/LICENSE": "46edc235fd2cfb8a9adf6508a81bf67fe95d47092c47c4ed2966e218928692f3",
+      "notices/native/README.md": "0ad3c2ebc64b194d826eeae77465a22dd59e8ce4f45fd1ac0cc37ee1770e36d9"
+    },
+    "key": "snaphead-native.tar.gz",
+    "kind": "release",
+    "sha256": "0fc13dea42568c23991d405242b1165a902db617ed0b36f03a4c58e448e46c71"
+  },
+  {
+    "bytes": 55006659,
+    "files": {
+      "engine/resources/gain/weights.npz": "2e600c3f36bac1ecce391decb2fb3a9210ffe38d8d92e6f14fa9233293d0d2fe",
+      "engine/resources/shape/learn/primary.npz": "7037fc75f716c8353671d94c4052134a7b98fb85797e9b119b7efb0993e25d54",
+      "engine/resources/shape/stable/consistent.npz": "f6e395271b1dbb479fdf88f8b99cb8729b58b96b3e4d185569a896794235db7b",
+      "notices/regressors/README.md": "d923f92da2dfa7d46dd29b91360df062c59fd6ab600df373f2a2e544eca0fbf7"
+    },
+    "key": "snaphead-regressors.tar.gz",
+    "kind": "release",
+    "sha256": "d0d07bee3366a91a253c9de3cc19b71f07d47864454c857dcb7b8c15c6c80f2d"
+  },
+  {
+    "bytes": 77709195,
+    "files": {
+      "engine/resources/shape/learn/geo0.npz": "a3d9bcd6bf12e76a24154e32eacc5c19312f45cadd0371a7d68cd87899d5ffb4",
+      "engine/resources/transfer/map.npz": "21ab355a78640e3e77f967acb3b4cc200520b0a065fef1db812e606f909db20f",
+      "engine/snaphead/assets/ICT-LICENSE": "b20a78d8fc51657e14f3e00c8abb538d786ad00aa63210328c22565e583167e1",
+      "engine/snaphead/assets/head.npz": "bb08830123deab15e08d2e95583109a4ff8a537c551d5ecf91190a14df975391",
+      "engine/snaphead/assets/uv.npz": "3928b8c7d7c8b698abd9839475069c1778a169fb96924b309d334231f08b3990",
+      "engine/snaphead/assets/vertex_indices.json": "4f9b35306299980dd46bee4a6b79bb95dfae1953693b74b35a64f7febfd081a5",
+      "notices/templates/Apache-2.0": "ba12fffb7f905c67daa3e0d9656e8638d3a0d0eee70862ec17da7db429be19f0",
+      "notices/templates/README.md": "dcfaf5e10bd5a3a629a2a3007be9e433ab17177b570ec58b5d004f381433e1ac"
+    },
+    "key": "snaphead-templates.tar.gz",
+    "kind": "release",
+    "sha256": "cb172815e853a4e271895b27caee547016f9ce6908011abfdde72302429fd020"
+  },
+  {
+    "bytes": 16046244,
+    "key": "onnx==1.17.0",
+    "kind": "wheel-build",
+    "sha256": "3193a3672fc60f1a18c0f4c93ac81b761bc72fd8a6c2035fa79ff5969f07713e",
+    "url": "https://files.pythonhosted.org/packages/dd/5b/c4f95dbe652d14aeba9afaceb177e9ffc48ac3c03048dd3f872f26f07e34/onnx-1.17.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+  },
+  {
+    "bytes": 319942,
+    "key": "protobuf==5.29.5",
+    "kind": "wheel-build",
+    "sha256": "63848923da3325e1bf7e9003d680ce6e14b07e55d0473253a690c3a8b8fd6e61",
+    "url": "https://files.pythonhosted.org/packages/85/e4/07c80521879c2d15f321465ac24c70efe2381378c00bf5e56a0f4fbac8cd/protobuf-5.29.5-cp38-abi3-manylinux2014_x86_64.whl"
+  },
+  {
+    "bytes": 5556583,
+    "key": "zstandard==0.25.0",
+    "kind": "wheel-build",
+    "sha256": "4b6d83057e713ff235a12e73916b6d356e3084fd3d14ced499d84240f3eecee0",
+    "url": "https://files.pythonhosted.org/packages/fd/e5/6d36f92a197c3c17729a2125e29c169f460538a7d939a27eaaa6dcfcba8e/zstandard-0.25.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+  },
+  {
+    "bytes": 135811,
+    "key": "absl-py==2.3.1",
+    "kind": "wheel-cpu",
+    "sha256": "eeecf07f0c2a93ace0772c92e596ace6d3d3996c042b2128459aaae2a76de11d",
+    "url": "https://files.pythonhosted.org/packages/8f/aa/ba0014cc4659328dc818a28827be78e6d97312ab0cb98105a770924dc11e/absl_py-2.3.1-py3-none-any.whl"
+  },
+  {
+    "bytes": 218742,
+    "key": "cffi==2.1.1",
+    "kind": "wheel-cpu",
+    "sha256": "194cffa889098ced9976c3fc6340305e43f6303657d298da55366907c05c22d6",
+    "url": "https://files.pythonhosted.org/packages/75/77/60bebf6f818bec84210ac5b6979ce4eeadce6fbbaabc9c7ab23e506d1ce5/cffi-2.1.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+  },
+  {
+    "bytes": 1150106,
+    "key": "daqp==0.12.1",
+    "kind": "wheel-cpu",
+    "sha256": "88b1d93fedd34323dd2ad99911e40fbd4c55ee2060677d4ec2fc41ac5852ec49",
+    "url": "https://files.pythonhosted.org/packages/73/c3/42d0e32bc5080a882ce11f41dbc31269b3d69931d3eb5b8fba64b10ad0ff/daqp-0.12.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 26661,
+    "key": "flatbuffers==25.12.19",
+    "kind": "wheel-cpu",
+    "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+    "url": "https://files.pythonhosted.org/packages/e8/2d/d2a548598be01649e2d46231d151a6c56d10b964d94043a335ae56ea2d92/flatbuffers-25.12.19-py2.py3-none-any.whl"
+  },
+  {
+    "bytes": 13899966,
+    "key": "libigl==2.6.3",
+    "kind": "wheel-cpu",
+    "sha256": "a27f0bb4b8b4d09b663c2b3ec7dfd40269f5f7be08ac5cdd56d8973caf20bbe3",
+    "url": "https://files.pythonhosted.org/packages/d9/8b/b7301db9fbe233aeec747287b258a80ae13849aeb154bce5a77cec465ec7/libigl-2.6.3-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 10316058,
+    "key": "mediapipe==0.10.31",
+    "kind": "wheel-cpu",
+    "sha256": "360de896205822419b14d7574c2812e08946769228f7548c31dd871b150d9bcc",
+    "url": "https://files.pythonhosted.org/packages/07/ce/fe29a74c6af4dae88b0146b4a8c4a79b4ca3cf400ae08dd401a13f52305a/mediapipe-0.10.31-py3-none-manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 16801050,
+    "key": "numpy==2.2.6",
+    "kind": "wheel-cpu",
+    "sha256": "fc7b73d02efb0e18c000e9ad8b83480dfcd5dfd11065997ed4c6747470ae8915",
+    "url": "https://files.pythonhosted.org/packages/b4/63/3de6a34ad7ad6646ac7d2f55ebc6ad439dbbf9c4370017c50cf403fb19b5/numpy-2.2.6-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+  },
+  {
+    "bytes": 16000498,
+    "key": "onnxruntime==1.21.1",
+    "kind": "wheel-cpu",
+    "sha256": "15656a2d0126f4f66295381e39c8812a6d845ccb1bb1f7bf6dd0a46d7d602e7f",
+    "url": "https://files.pythonhosted.org/packages/a9/fb/76597b77785b2012317ffdd817101ccfab784e2c125645d002c4c9cd377b/onnxruntime-1.21.1-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 54023419,
+    "key": "opencv-python-headless==4.12.0.88",
+    "kind": "wheel-cpu",
+    "sha256": "236c8df54a90f4d02076e6f9c1cc763d794542e886c576a6fee46ec8ff75a7a9",
+    "url": "https://files.pythonhosted.org/packages/89/53/e19c21e0c4eb1275c3e2c97b081103b6dfb3938172264d283a519bf728b9/opencv_python_headless-4.12.0.88-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+  },
+  {
+    "bytes": 6631840,
+    "key": "pillow==11.3.0",
+    "kind": "wheel-cpu",
+    "sha256": "4445fa62e15936a028672fd48c4c11a66d641d2c05726c7ec1f8ba6a572036ae",
+    "url": "https://files.pythonhosted.org/packages/f0/16/1a6bf01fb622fb9cf5c91683823f073f053005c849b1f52ed613afcf8dae/pillow-11.3.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 51178,
+    "key": "pycparser==3.11",
+    "kind": "wheel-cpu",
+    "sha256": "51d5a8ba2be0bbe440b99d2112604c95bbbc3c2748a64260186c541e1729cd80",
+    "url": "https://files.pythonhosted.org/packages/90/11/0e6f11117525ff0eec40ebac3d313376f102df93ca44ad9e893ee85e4f89/pycparser-3.11-py3-none-any.whl"
+  },
+  {
+    "bytes": 37662964,
+    "key": "scipy==1.15.3",
+    "kind": "wheel-cpu",
+    "sha256": "9e2abc762b0811e09a0d3258abee2d98e0c703eee49464ce0069590846f31d40",
+    "url": "https://files.pythonhosted.org/packages/8e/6d/41991e503e51fc1134502694c5fa7a1671501a17ffa12716a4a9151af3df/scipy-1.15.3-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+  },
+  {
+    "bytes": 32670,
+    "key": "sounddevice==0.5.3",
+    "kind": "wheel-cpu",
+    "sha256": "ea7738baa0a9f9fef7390f649e41c9f2c8ada776180e56c2ffd217133c92a806",
+    "url": "https://files.pythonhosted.org/packages/73/e7/9020e9f0f3df00432728f4c4044387468a743e3d9a4f91123d77be10010e/sounddevice-0.5.3-py3-none-any.whl"
+  },
+  {
+    "bytes": 22191,
+    "key": "Deprecated==3.0.1",
+    "kind": "wheel-predict",
+    "sha256": "eda314c115e8bc0fe52b90a6869e19240ac3cedb7449adfdba5981cf9ef693e1",
+    "url": "https://files.pythonhosted.org/packages/82/f0/07de837adfa09d592747b82fd74316e88285d2d7057551f30e4b5ef81bd8/deprecated-3.0.1-py3-none-any.whl"
+  },
+  {
+    "bytes": 328689,
+    "key": "ImageIO==2.38.2",
+    "kind": "wheel-predict",
+    "sha256": "d71174e7af8369a4f73525c5b1c0d2621eb2827ed3cfd7327560be02ac1b4084",
+    "url": "https://files.pythonhosted.org/packages/30/34/7fb055831d4dd5aa9994cc296b61e341f4cd5221c8119b15b0617c721c61/imageio-2.38.2-py3-none-any.whl"
+  },
+  {
+    "bytes": 1250147,
+    "key": "Pygments==2.21.0",
+    "kind": "wheel-predict",
+    "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+    "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 137673,
+    "key": "absl-py==2.5.1",
+    "kind": "wheel-predict",
+    "sha256": "721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8",
+    "url": "https://files.pythonhosted.org/packages/b3/7d/01e62f59e4166af1be6238d9f2b7f3453630c51b8044b412d05b5606532a/absl_py-2.5.1-py3-none-any.whl"
+  },
+  {
+    "bytes": 20433151,
+    "key": "ai-edge-litert==2.5.0",
+    "kind": "wheel-predict",
+    "sha256": "6d3ece7af6b2bb80442740f0c7f65da4947501528ff34bce819abe1ac0f8300c",
+    "url": "https://files.pythonhosted.org/packages/68/ea/3a8ed4e44849d5f5b8364073ed32ded4322b35c22bd1242c846860c53ad1/ai_edge_litert-2.5.0-cp312-cp312-manylinux_2_27_x86_64.whl"
+  },
+  {
+    "bytes": 28702,
+    "key": "asttokens==3.0.2",
+    "kind": "wheel-predict",
+    "sha256": "9da13157f5b28becde0bd374fc677dcd3c290614264eff096f167c469cd9f933",
+    "url": "https://files.pythonhosted.org/packages/d4/2b/04b8a15f3a1c77bc79ddf5c73875327f34b4fa75982df2b76e45e402d364/asttokens-3.0.2-py3-none-any.whl"
+  },
+  {
+    "bytes": 8304,
+    "key": "backports.strenum==1.3.1",
+    "kind": "wheel-predict",
+    "sha256": "cdcfe36dc897e2615dc793b7d3097f54d359918fc448754a517e6f23044ccf83",
+    "url": "https://files.pythonhosted.org/packages/d6/50/56cf20e2ee5127b603b81d5a69580a1a325083e2b921aa8f067da83927c0/backports_strenum-1.3.1-py3-none-any.whl"
+  },
+  {
+    "bytes": 102275,
+    "key": "chex==0.1.92",
+    "kind": "wheel-predict",
+    "sha256": "f34989d9bff7954edfab09fba7757e3d62404da34577bff0d253599ec5b4f93d",
+    "url": "https://files.pythonhosted.org/packages/de/42/5d8282d6dc4cd9971f865eb5cc767d180d1564475826e43150d1ea1dba51/chex-0.1.92-py3-none-any.whl"
+  },
+  {
+    "bytes": 383243,
+    "key": "contourpy==1.4.0",
+    "kind": "wheel-predict",
+    "sha256": "875f42444c9cf48d56f724f2637e60d0f73b3b12c9041e1484580a233edf9591",
+    "url": "https://files.pythonhosted.org/packages/78/f9/b6831508960d559581c448532ba4df312217072975486dbf2b24fcc5b76f/contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 8321,
+    "key": "cycler==0.12.1",
+    "kind": "wheel-predict",
+    "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+    "url": "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl"
+  },
+  {
+    "bytes": 28686,
+    "key": "dataclasses-json==0.6.7",
+    "kind": "wheel-predict",
+    "sha256": "0dbf33f26c8d5305befd61b39d2b3414e8a407bedc2834dea9b8d642666fb40a",
+    "url": "https://files.pythonhosted.org/packages/c3/be/d0d44e092656fe7a06b55e6103cbce807cdbdee17884a5367c68c9860853/dataclasses_json-0.6.7-py3-none-any.whl"
+  },
+  {
+    "bytes": 65638,
+    "key": "einops==0.8.2",
+    "kind": "wheel-predict",
+    "sha256": "54058201ac7087911181bfec4af6091bb59380360f069276601256a76af08193",
+    "url": "https://files.pythonhosted.org/packages/2a/09/f8d8f8f31e4483c10a906437b4ce31bdf3d6d417b73fe33f1a8b59e34228/einops-0.8.2-py3-none-any.whl"
+  },
+  {
+    "bytes": 177402,
+    "key": "etils==1.15.0",
+    "kind": "wheel-predict",
+    "sha256": "b9e7f3d7ab980c564245cd54e2b928e6abcb0521d6042ad3fdb13eea725309f0",
+    "url": "https://files.pythonhosted.org/packages/0f/67/95b34e8557551d01e35005dc3059f13d1380bb46867cd580beed8bf95171/etils-1.15.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 29393,
+    "key": "executing==2.3.0",
+    "kind": "wheel-predict",
+    "sha256": "736e859c9f8701f11fcf516856f26f562e04776387824b43a35a1dfe21c84122",
+    "url": "https://files.pythonhosted.org/packages/4d/dd/8bc67e7d5ffc1d88aa5af511189dfb76dc4e1e5b808fab186146ef2663e5/executing-2.3.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 30962,
+    "key": "flatbuffers==26.12.11",
+    "kind": "wheel-predict",
+    "sha256": "d66fbef33012bcb895eed8254f91ced8c3d5ef4ed6019ae3fe96195edd53e6b3",
+    "url": "https://files.pythonhosted.org/packages/e6/7f/bcc7654037a71c703a330be75a85a76b0b548c8d0edbfe092a662d268724/flatbuffers-26.12.11-py3-none-any.whl"
+  },
+  {
+    "bytes": 6740113,
+    "key": "fonttools==4.69.1",
+    "kind": "wheel-predict",
+    "sha256": "b5d90b9fac1989a85661c3e4b2a9d482f98b62b7fdc817178f117a26e7329118",
+    "url": "https://files.pythonhosted.org/packages/ba/5e/f81d7eb69048a5216b28b32f24c85f4ec6d3502cef7e2ebcb968b6a8e1fb/fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+  },
+  {
+    "bytes": 5000,
+    "key": "immutabledict==4.3.1",
+    "kind": "wheel-predict",
+    "sha256": "c9facdc0ff30fdb8e35bd16532026cac472a549e182c94fa201b51b25e4bf7bf",
+    "url": "https://files.pythonhosted.org/packages/a3/ce/f9018bf69ae91b273b6391a095e7c93fa5e1617f25b6ba81ad4b20c9df10/immutabledict-4.3.1-py3-none-any.whl"
+  },
+  {
+    "bytes": 37232,
+    "key": "importlib_resources==7.1.0",
+    "kind": "wheel-predict",
+    "sha256": "1bd7b48b4088eddb2cd16382150bb515af0bd2c70128194392725f82ad2c96a1",
+    "url": "https://files.pythonhosted.org/packages/8a/db/55a262f3606bebcae07cc14095338471ad7c0bbcaa37707e6f0ee49725b7/importlib_resources-7.1.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 649865,
+    "key": "ipython==9.19.1",
+    "kind": "wheel-predict",
+    "sha256": "06158707d8bb83f0bb0f03cc358de185dcf2fe99187bbce03e9971c22616a7c5",
+    "url": "https://files.pythonhosted.org/packages/06/1f/e56e6060d8607af0ef806d026914dd8e9ba77c8abd633eef94ce6d9eb529/ipython-9.19.1-py3-none-any.whl"
+  },
+  {
+    "bytes": 8746,
+    "key": "ipython_pygments_lexers==1.2.0",
+    "kind": "wheel-predict",
+    "sha256": "6e3bff09c54a4f39050fcf99b4da5e07442831ba14cd1d1537728adf5222ad1f",
+    "url": "https://files.pythonhosted.org/packages/af/01/dcd28874ec2754588980cba7d957322b08e1ce916373353fa9a41433a979/ipython_pygments_lexers-1.2.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 3660228,
+    "key": "jax==0.12.1",
+    "kind": "wheel-predict",
+    "sha256": "617d896256e0e3781f5e6b0e5bcdbe49b038d63f69d37dd8de1edf0f1c9f0573",
+    "url": "https://files.pythonhosted.org/packages/63/90/6ff27c51857224b6dc89a5b4d5b61cb921ef7e7294e895df74f853d8daa4/jax-0.12.1-py3-none-any.whl"
+  },
+  {
+    "bytes": 56593,
+    "key": "jaxtyping==0.3.11",
+    "kind": "wheel-predict",
+    "sha256": "8a4bedc4e3f963fa82df41bd13c7ebc2bad925601eb48614c65798f21329d4e3",
+    "url": "https://files.pythonhosted.org/packages/8b/38/c66bbdc5047f4776c2bd3e47e5295a350e3fa44d5b8942105e71c2a876a0/jaxtyping-0.3.11-py3-none-any.whl"
+  },
+  {
+    "bytes": 4886924,
+    "key": "jedi==0.20.2",
+    "kind": "wheel-predict",
+    "sha256": "cd9f187fc3e25f7ebe0f512b436369db1f9d8b7c242a0b23159a7c0fd012fb1b",
+    "url": "https://files.pythonhosted.org/packages/23/e3/9128c281649c71379718df4f3bf56ab9963a328a51ced875182047fb3e92/jedi-0.20.2-py2.py3-none-any.whl"
+  },
+  {
+    "bytes": 1477929,
+    "key": "kiwisolver==1.5.1",
+    "kind": "wheel-predict",
+    "sha256": "34633ecf50d16187ab8e5528b7a2530f2feb4e23f300db4672538b51cfc5cd38",
+    "url": "https://files.pythonhosted.org/packages/fc/f4/dadfec469313c7f428efa7e84b4aba9732f813c13ea7131a24b7b008ef57/kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+  },
+  {
+    "bytes": 12580,
+    "key": "lazy-importer==0.1.0",
+    "kind": "wheel-predict",
+    "sha256": "bd93fab7bef18e842eea02b839410954d37889140dc64ca4d9680aec6880c739",
+    "url": "https://files.pythonhosted.org/packages/0a/28/7ded071d0975dcc6d5d106ffbf7b3ca420f7caa3b8a235fa604b6e37032a/lazy_importer-0.1.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 50964,
+    "key": "marshmallow==3.26.2",
+    "kind": "wheel-predict",
+    "sha256": "013fa8a3c4c276c24d26d84ce934dc964e2aa794345a0f8c7e5a7191482c8a73",
+    "url": "https://files.pythonhosted.org/packages/be/2f/5108cb3ee4ba6501748c4908b908e55f42a5b66245b4cfe0c99326e1ef6e/marshmallow-3.26.2-py3-none-any.whl"
+  },
+  {
+    "bytes": 9534,
+    "key": "matplotlib-inline==0.2.2",
+    "kind": "wheel-predict",
+    "sha256": "3c821cf1c209f59fb2d2d64abbf5b23b67bcb2210d663f9918dd851c6da1fcf6",
+    "url": "https://files.pythonhosted.org/packages/41/09/5b161152e2d90f7b87f781c2e1267494aef9c32498df793f73ad0a0a494a/matplotlib_inline-0.2.2-py3-none-any.whl"
+  },
+  {
+    "bytes": 9860353,
+    "key": "matplotlib==3.11.2",
+    "kind": "wheel-predict",
+    "sha256": "df4f7784aca81a94f254c0a2767d592ee25f407e488f5fa7203e51093fb6ca27",
+    "url": "https://files.pythonhosted.org/packages/b8/90/2b3fd67ee273163faeda6d514be70b5596eaa0fd77b60ffc294ad0b34f5f/matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+  },
+  {
+    "bytes": 28015,
+    "key": "mediapy==1.2.7",
+    "kind": "wheel-predict",
+    "sha256": "fc81a9190d9724b02286efac4e7a67f384024e078fda0a3cac9fdf25e2f8878f",
+    "url": "https://files.pythonhosted.org/packages/10/70/eeb41d81fea2b3165cfe7ae1c662f9dc6310b14b230a96260376c2891cc7/mediapy-1.2.7-py3-none-any.whl"
+  },
+  {
+    "bytes": 463670,
+    "key": "ml_dtypes==0.7.0",
+    "kind": "wheel-predict",
+    "sha256": "3c4e47f553a04d33886160a9600e2313e5bee8c1c3da997baa23c8fecbfab189",
+    "url": "https://files.pythonhosted.org/packages/98/cc/d6949ae90ff708e8b9f1889f4e6bdb74c31b2603fa29936a97b52dd784fa/ml_dtypes-0.7.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 5114,
+    "key": "mypy_extensions==1.2.0",
+    "kind": "wheel-predict",
+    "sha256": "993e7a20aa5671eb41a7132cf555af30062da99729601601b9a8382b11cae768",
+    "url": "https://files.pythonhosted.org/packages/b5/99/7b1adac7e97ce7bbda34792dc6e9b2f5cc5cffd1875883f78a818b2a2687/mypy_extensions-1.2.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 16606086,
+    "key": "numpy==2.3.5",
+    "kind": "wheel-predict",
+    "sha256": "0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28",
+    "url": "https://files.pythonhosted.org/packages/b6/23/2a1b231b8ff672b4c450dac27164a8b2ca7d9b7144f9c02d2396518352eb/numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 63704594,
+    "key": "opencv-python-headless==5.1.0.95",
+    "kind": "wheel-predict",
+    "sha256": "7d387d4a64abe0c737440d38b5a90822f9bbcc10c8ce06a35904d6ecf7a2fb30",
+    "url": "https://files.pythonhosted.org/packages/c2/be/cdf44e32b580af6c0e8f237665c538e6a5a37872f865e92e08fb854d5fd9/opencv_python_headless-5.1.0.95-cp37-abi3-manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 71932,
+    "key": "opt_einsum==3.4.0",
+    "kind": "wheel-predict",
+    "sha256": "69bb92469f86a1565195ece4ac0323943e83477171b91d24c35afe028a90d7cd",
+    "url": "https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 416967,
+    "key": "optax==0.2.9",
+    "kind": "wheel-predict",
+    "sha256": "ec037b3975685e2550f9cc4994feda1492162ff9b812a0ea5face18c8fdf2948",
+    "url": "https://files.pythonhosted.org/packages/07/18/3ebc9263daccd4c41a5d90785f467eb24d450355f8c7089906d154677797/optax-0.2.9-py3-none-any.whl"
+  },
+  {
+    "bytes": 140049,
+    "key": "packaging==26.4",
+    "kind": "wheel-predict",
+    "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl"
+  },
+  {
+    "bytes": 107240,
+    "key": "parso==0.8.8",
+    "kind": "wheel-predict",
+    "sha256": "240c5454e1bd2bcde472260640c1bd2ca64ca208f9e774296275fe9ee231b98c",
+    "url": "https://files.pythonhosted.org/packages/3f/fc/0a927d03596f10033d4c46170e06428475e2c805dcd374c1ddb605c561cf/parso-0.8.8-py2.py3-none-any.whl"
+  },
+  {
+    "bytes": 63772,
+    "key": "pexpect==4.9.0",
+    "kind": "wheel-predict",
+    "sha256": "7236d1e080e4936be2dc3e326cec0af72acf9212a7e1d060210e70a47e253523",
+    "url": "https://files.pythonhosted.org/packages/9e/c3/059298687310d527a58bb01f3b1965787ee3b40dce76752eda8b44e9a2c5/pexpect-4.9.0-py2.py3-none-any.whl"
+  },
+  {
+    "bytes": 7144542,
+    "key": "pillow==13.0.0",
+    "kind": "wheel-predict",
+    "sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca",
+    "url": "https://files.pythonhosted.org/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 392288,
+    "key": "prompt_toolkit==3.0.53",
+    "kind": "wheel-predict",
+    "sha256": "01c0891d7f9237d5e339f7d3e42cdae80b7534abb1c7c0e3352efba6231492f2",
+    "url": "https://files.pythonhosted.org/packages/54/6f/84908cad2d6aa5144abcf7b42709fe4fdb459bc640ec7ac5786e7693dabc/prompt_toolkit-3.0.53-py3-none-any.whl"
+  },
+  {
+    "bytes": 360691,
+    "key": "protobuf==7.37.1",
+    "kind": "wheel-predict",
+    "sha256": "bd78ca54d30a0569dafd4230d20891906145c06a98343e83bf71b186fca81417",
+    "url": "https://files.pythonhosted.org/packages/75/4d/b7a3fe939b2401acba4492e7b19881c001cc3de7a2e500147cb7832b880c/protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl"
+  },
+  {
+    "bytes": 155560,
+    "key": "psutil==7.2.2",
+    "kind": "wheel-predict",
+    "sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9",
+    "url": "https://files.pythonhosted.org/packages/b5/70/5d8df3b09e25bce090399cf48e452d25c935ab72dad19406c77f4e828045/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 13993,
+    "key": "ptyprocess==0.7.0",
+    "kind": "wheel-predict",
+    "sha256": "4b41f3967fce3af57cc7e94b888626c18bf37a083e3651ca8feeb66d492fef35",
+    "url": "https://files.pythonhosted.org/packages/22/a6/858897256d0deac81a172289110f31629fc4cee19b6f01283303e18c8db3/ptyprocess-0.7.0-py2.py3-none-any.whl"
+  },
+  {
+    "bytes": 11893,
+    "key": "pure_eval==0.2.4",
+    "kind": "wheel-predict",
+    "sha256": "96cae060a313cfaad51bb761278bfb0e62dc0248d9315a81173752dc546cd37a",
+    "url": "https://files.pythonhosted.org/packages/6d/18/83376915176eb058cb86470eb7396388a13350b09a8f233a79303bbcbc5b/pure_eval-0.2.4-py3-none-any.whl"
+  },
+  {
+    "bytes": 27557,
+    "key": "pygltflib==1.16.5",
+    "kind": "wheel-predict",
+    "sha256": "41d3349c59dcf1586faeaee29c967be07ac2bf7cecdb8ae2b527da1f25afdaac",
+    "url": "https://files.pythonhosted.org/packages/91/d6/7eb8a0e4eb30add2b76c957a41107a5f2ba26472d656e2733728bec0476b/pygltflib-1.16.5-py3-none-any.whl"
+  },
+  {
+    "bytes": 124815,
+    "key": "pyparsing==3.3.4",
+    "kind": "wheel-predict",
+    "sha256": "908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac",
+    "url": "https://files.pythonhosted.org/packages/ec/8b/ce4d6756098c77d74e9a6d7c9c3f705d72c66f9e05f4af7a0305c6a2dbb3/pyparsing-3.3.4-py3-none-any.whl"
+  },
+  {
+    "bytes": 92853,
+    "key": "python-dateutil==4.0.0",
+    "kind": "wheel-predict",
+    "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+    "url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 507644,
+    "key": "rtree==1.4.1",
+    "kind": "wheel-predict",
+    "sha256": "12de4578f1b3381a93a655846900be4e3d5f4cd5e306b8b00aa77c1121dc7e8c",
+    "url": "https://files.pythonhosted.org/packages/d1/75/e5d44be90525cd28503e7f836d077ae6663ec0687a13ba7810b4114b3668/rtree-1.4.1-py3-none-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 35676692,
+    "key": "scipy==1.16.3",
+    "kind": "wheel-predict",
+    "sha256": "72d1717fd3b5e6ec747327ce9bda32d5463f472c9dce9f54499e81fbd50245a1",
+    "url": "https://files.pythonhosted.org/packages/79/2e/415119c9ab3e62249e18c2b082c07aff907a273741b3f8160414b0e9193c/scipy-1.16.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+  },
+  {
+    "bytes": 24521,
+    "key": "stack-data==0.6.3",
+    "kind": "wheel-predict",
+    "sha256": "d5558e0c25a4cb0853cddad3d77da9891a08cb85dd9f9f91b9f8cd66e511e695",
+    "url": "https://files.pythonhosted.org/packages/f1/7b/ce1eafaf1a76852e2ec9b22edecf1daa58175c090266e9f6c64afcd81d91/stack_data-0.6.3-py3-none-any.whl"
+  },
+  {
+    "bytes": 60789,
+    "key": "toolz==1.2.0",
+    "kind": "wheel-predict",
+    "sha256": "890f820b1cb8152785aaf9386d8707770110809035800985ca65cb24ce1120ef",
+    "url": "https://files.pythonhosted.org/packages/db/17/4c8beb6c8c4176c6bf143bfd7e1e4dd6719b00ced90738c7ac471b71c1df/toolz-1.2.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 80326,
+    "key": "tqdm==4.70.2",
+    "kind": "wheel-predict",
+    "sha256": "5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e",
+    "url": "https://files.pythonhosted.org/packages/62/3b/1be88874b4a3ba59026e1eb28bf3a1e9b56641162e86cbfd38baeb3282d9/tqdm-4.70.2-py3-none-any.whl"
+  },
+  {
+    "bytes": 86211,
+    "key": "traitlets==5.16.1",
+    "kind": "wheel-predict",
+    "sha256": "f775618166caa0396c8e337099240f2bd3e5e917d203b2e6fbe21a58d3cb1f6b",
+    "url": "https://files.pythonhosted.org/packages/ad/66/0d785f0bc5e4315a96c989bb476d0fc07ea4f85132550c7b156ca2035d52/traitlets-5.16.1-py3-none-any.whl"
+  },
+  {
+    "bytes": 758714,
+    "key": "trimesh==5.2.5",
+    "kind": "wheel-predict",
+    "sha256": "4e0bc8cfa393a2367d3a08a442f9f41e2de36537cb9f258ce7d7cba2d523f503",
+    "url": "https://files.pythonhosted.org/packages/ba/d3/d63f4c5f659f873ae726cfb98638f85264ab1c6f54c45e984dc5172e1129/trimesh-5.2.5-py3-none-any.whl"
+  },
+  {
+    "bytes": 17605,
+    "key": "typeguard==2.13.3",
+    "kind": "wheel-predict",
+    "sha256": "5e3e3be01e887e7eafae5af63d1f36c849aaa94e3a0112097312aabfa16284f1",
+    "url": "https://files.pythonhosted.org/packages/9a/bb/d43e5c75054e53efce310e79d63df0ac3f25e34c926be5dffb7d283fb2a8/typeguard-2.13.3-py3-none-any.whl"
+  },
+  {
+    "bytes": 8827,
+    "key": "typing-inspect==0.9.0",
+    "kind": "wheel-predict",
+    "sha256": "9ee6fc59062311ef8547596ab6b955e1b8aa46242d854bfc78f4f6b0eff35f9f",
+    "url": "https://files.pythonhosted.org/packages/65/f3/107a22063bf27bdccf2024833d3445f4eea42b2e598abfbd46f6a63b6cb0/typing_inspect-0.9.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 45571,
+    "key": "typing_extensions==4.16.0",
+    "kind": "wheel-predict",
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+  },
+  {
+    "bytes": 348210,
+    "key": "tzdata==2026.6",
+    "kind": "wheel-predict",
+    "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+    "url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl"
+  },
+  {
+    "bytes": 20840,
+    "key": "wadler_lindig==0.1.8",
+    "kind": "wheel-predict",
+    "sha256": "8671e8c98449ae3f4e4ba720eccd63a502b3983042f8d112b49a9c6be49e8d92",
+    "url": "https://files.pythonhosted.org/packages/00/0b/b170089cd44848f25dbc9efda08e5aa4a8402d9a13f0d4d0f3d7808be539/wadler_lindig-0.1.8-py3-none-any.whl"
+  },
+  {
+    "bytes": 827267,
+    "key": "wcwidth==0.9.6",
+    "kind": "wheel-predict",
+    "sha256": "d71521ccee1bf117a6cc7d1fed8c8d926e908e5b8cda9bc6f84fef386be7233b",
+    "url": "https://files.pythonhosted.org/packages/b8/5e/bdc1d849bea14c735c8a9f467c7b807e6618b63a7dba2e90bee43a122492/wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+  },
+  {
+    "bytes": 250614,
+    "key": "wrapt==2.5.2",
+    "kind": "wheel-predict",
+    "sha256": "092472b7b1494deef40dac5e9f6295013a9d51b112b5fbc4350f64dc2574e46a",
+    "url": "https://files.pythonhosted.org/packages/dd/26/a6caa9a84ef5db4a273787949cea7ab51f6001d2548768af4c8e3c49debd/wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
+  },
+  {
+    "bytes": 1164345,
+    "key": "clarabel==0.11.1",
+    "kind": "wheel-cpu",
+    "sha256": "c8c41aaa6f3f8c0f3bd9d86c3e568dcaee079562c075bd2ec9fb3a80287380ef",
+    "url": "https://files.pythonhosted.org/packages/6b/a9/c76edf781ca3283186ff4b54a9a4fb51367fd04313a68e2b09f062407439/clarabel-0.11.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+  },
+  {
+    "bytes": 7819105,
+    "key": "engine/resources/visibility/hand_landmarker.task",
+    "kind": "model",
+    "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+    "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+  },
+  {
+    "bytes": 53374205,
+    "key": "engine/resources/visibility/resnet18_v2.onnx",
+    "kind": "model",
+    "sha256": "e2be78c67f667d59d2ab4a21071b00954824c4c3b329dd92593afd319dd70a16",
+    "url": "https://github.com/yakhyo/face-parsing/releases/download/weights/resnet18_v2.onnx"
+  },
+  {
+    "bytes": 15708210,
+    "key": "engine/resources/visibility/segformer_b0.onnx",
+    "kind": "model",
+    "sha256": "4054872cbc2e7a3c3c7249ecc5339ea3ee0781df20bf6a9210ba2cd26d42c04a",
+    "url": "https://github.com/yakhyo/face-parsing/releases/download/weights/segformer_b0.onnx"
+  }
+]

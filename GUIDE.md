@@ -1,0 +1,137 @@
+# SnapHead user guide
+
+[SnapHead](README.md) · [简体中文](GUIDE.zh-CN.md) · [Regional edits](#regional-edits) · [Offline installation](#offline-installation)
+
+## Installation
+
+To let a coding agent do this for you, see [agent installation](README.md#install-with-your-agent).
+
+SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 3.92 GiB.
+
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
+
+~~~sh
+grep -E '  snaphead-0[.]1[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.1.0-linux.tar.gz &&
+cd snaphead-0.1.0 &&
+./install.sh
+~~~
+
+The default installation provides the CLI. To install a Skill at the same time, add `--codex`, `--claude` or `--opencode` to the last line.
+
+## Reconstruction
+
+Run the following command in the directory containing your photo, replacing `portrait.jpg` with its filename. Use a near-frontal photo with a relaxed expression and both eyes and chin in frame.
+
+~~~sh
+~/.local/bin/snaphead build portrait.jpg --wait
+~~~
+
+| Field | Result |
+| --- | --- |
+| `model` | Path to the GLB, ready to import into Blender |
+| `review` | Path to a preview with the input crop and two views of the model |
+| `project` | ID for editing, exporting and restoring versions |
+
+The result is a static head without hair, accessories or an animation rig. The back of the head and occluded areas are estimates. See [model notes](MODEL_CARD.md).
+
+## Agent integration
+
+The CLI and Skill use the same local installation. To add a Skill after installing the CLI, run the command for your agent and start a new session.
+
+| Agent | Skill installation |
+| --- | --- |
+| Codex | `~/.local/bin/snaphead install --codex` |
+| Claude Code | `~/.local/bin/snaphead install --claude` |
+| OpenCode | `~/.local/bin/snaphead install --opencode` |
+
+> Use SnapHead to reconstruct a head from `portrait.jpg`, export the GLB and return its path.
+
+### MCP
+
+SnapHead also provides a local MCP server over stdio. Run `~/.local/bin/snaphead connect codex` to print the registration command, then execute that command. Substitute `claude` or `opencode` for other clients.
+
+### Project storage
+
+Projects include the source portrait, facial measurements, meshes and previews. The default directory is `~/.local/share/snaphead/projects`. The CLI processes images locally. An agent may send previews to its own model provider depending on its configuration.
+
+## Input images
+
+Supported formats are JPEG, PNG, WebP and the first frame of an MPO file. The limits are 65 megapixels and 100 MiB per file.
+
+For a group photo, add `--box LEFT TOP RIGHT BOTTOM` to `build`. Use pixel coordinates from the top left of the upright image. Include the forehead and chin.
+
+### Texture options
+
+Set these options when running `build`. Subsequent edits inherit them.
+
+| Option | Effect |
+| --- | --- |
+| `--smile-fade 0.5` | Retain more of the cheek creases. |
+| `--brow-prior 0` | Disable eyebrow estimation when both brows are hidden. |
+| `--keep-eyes` | Preserve the initial eye texture. |
+
+## Regional edits
+
+Each edit creates a new version. The selected version stays active until you run `select`.
+
+The following example uses a fresh project from [single-image reconstruction](#reconstruction). Replace `h-0123456789abcdef` with its `project` ID. The edit restores the initial chin prediction in `v002` and keeps `v001` selected.
+
+~~~sh
+project=h-0123456789abcdef
+hf="$HOME/.local/bin/snaphead"
+"$hf" edit "$project" --parent v001 --set chin=full --wait
+"$hf" inspect "$project" --version v002
+~~~
+
+Compare the two `review` images. To keep the edit, run the next commands in the same shell. Export requires a new filename outside the project directory.
+
+~~~sh
+"$hf" select "$project" --expected v001 --version v002 &&
+"$hf" export "$project" --out "$PWD/head.glb"
+~~~
+
+### Restore a version
+
+~~~sh
+"$hf" select "$project" --expected v002 --version v001
+~~~
+
+The exported `head.glb` stays unchanged. For an existing project, run `"$hf" history "$project"` to find the selected version. Its ID must match `--expected`.
+
+### Shape controls
+
+Use `--set REGION=MODE` for each change. Regions overlap near their boundaries. Available regions are `forehead`, `orbit` (eye area), `nose`, `cheek`, `malar` (cheekbone), `mouth`, `chin` and `jaw`.
+
+| Mode | Effect |
+| --- | --- |
+| `direction` | Adjust both direction and strength. This is the default. |
+| `stable` | Use a fit trained on paired views. |
+| `full` | Use the initial prediction for the region. |
+| `zero` | Move the region toward the template. |
+| `prior` | Scale the initial shape by the estimated regional strength. |
+| `positive` or `signed` | Fit strength along the initial direction. Of these two modes, only `signed` allows reversal. |
+| `turn` | Keep the regional strength and adjust the direction. |
+
+## Offline installation
+
+On a connected Linux machine, run `./install.sh --prefetch --cache "$PWD/cache"` from the extracted Linux bundle. Copy the directory, including `cache`, to the offline machine for your own use. From the copy, run `./install.sh --offline --cache "$PWD/cache"`.
+
+For a source-only installation, supply `--repository OWNER/REPO` or point `--assets` at the directory holding `snaphead-native.tar.gz`, `snaphead-regressors.tar.gz` and `snaphead-templates.tar.gz` from the matching release.
+
+## Troubleshooting
+
+| Problem | Resolution |
+| --- | --- |
+| Interrupted download | Repeat the installation command. Verified files are reused. |
+| Interrupted build | Check `~/.local/bin/snaphead status PROJECT`, then run `~/.local/bin/snaphead resume PROJECT --wait` with your project ID. |
+| Command missing | Use `~/.local/bin/snaphead` or add `~/.local/bin` to your `PATH`. |
+| Missing or modified files | Run `~/.local/bin/snaphead doctor --full` to check the installation. |
+
+## Uninstall and rollback
+
+Remove any MCP registration in your agent. Run `~/.local/bin/snaphead uninstall` with the same agent flags used to install the Skill. Codex and OpenCode share one Skill link. Uninstall removes the CLI and requested links, leaving projects, installed versions and cache on disk.
+
+Run `./install.sh --rollback` with the same agent flags to reactivate the previously installed release.
+
+[Software license](LICENSE) · [Third-party credits](THIRD_PARTY.md)

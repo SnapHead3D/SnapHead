@@ -1,0 +1,125 @@
+# SnapHead 使用指南
+
+[项目首页](README.zh-CN.md) · [接入智能体](#接入智能体) · [局部编辑](#局部编辑) · [离线安装](#离线安装) · [English](GUIDE.md)
+
+## 安装
+
+想让 Agent 代为安装，见[让 Agent 安装](README.zh-CN.md#让-agent-安装)。
+
+支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 3.92 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
+
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
+
+~~~sh
+grep -E '  snaphead-0[.]1[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.1.0-linux.tar.gz &&
+cd snaphead-0.1.0 &&
+./install.sh
+~~~
+
+默认只安装命令行工具。要同时安装 Skill，在最后一行添加 `--codex`、`--claude` 或 `--opencode`。
+
+## 单图重建
+
+在照片所在目录运行以下命令，将 `portrait.jpg` 替换为实际文件名。
+
+~~~sh
+~/.local/bin/snaphead build portrait.jpg --wait
+~~~
+
+| 返回字段 | 内容 |
+| --- | --- |
+| `model` | 可直接导入 Blender 的 GLB 文件路径 |
+| `review` | 原图裁切、正面和侧转视图组成的预览图路径 |
+| `project` | 用于继续编辑、导出和恢复版本的项目编号 |
+
+输入支持 JPEG、PNG、WebP 和 MPO 首帧，最大 6500 万像素、100 MiB。建议使用双眼和下巴清晰可见、表情放松的近正面单人照。多人照片可加 `--box LEFT TOP RIGHT BOTTOM`，按照片转正后的像素坐标框选目标，左上角为原点，保留额头和下巴。
+
+输出为静态中性头模，不含头发、配饰或动画绑定。后脑和遮挡区域由模型估计。详见[模型说明](MODEL_CARD.md)。
+
+### 贴图选项
+
+在 `build` 时指定以下选项，后续编辑沿用这些设置。
+
+| 参数 | 作用 |
+| --- | --- |
+| `--smile-fade 0.5` | 保留更多面颊褶皱 |
+| `--brow-prior 0` | 双眉均不可见时关闭眉形估计 |
+| `--keep-eyes` | 保留初始眼周贴图 |
+
+## 接入智能体
+
+已有命令行工具时，执行对应命令添加 Skill，然后新开会话。
+
+| 工具 | 安装命令 |
+| --- | --- |
+| Codex | `~/.local/bin/snaphead install --codex` |
+| Claude Code | `~/.local/bin/snaphead install --claude` |
+| OpenCode | `~/.local/bin/snaphead install --opencode` |
+
+> 用 SnapHead 根据当前目录的 `portrait.jpg` 重建头模，导出 GLB 并返回文件路径。
+
+如需本地 MCP 服务，执行 `~/.local/bin/snaphead connect codex` 获取注册命令，核对后运行。其他客户端将 `codex` 替换为 `claude` 或 `opencode`。MCP 使用标准输入输出。
+
+默认项目目录为 `~/.local/share/snaphead/projects`，其中包含原始照片、面部测量值、网格和预览。重建在本机完成。外部智能体可能按其自身配置将预览发送给模型服务商。
+
+## 局部编辑
+
+新项目从 `v001` 开始。以下示例在新版本中恢复下巴的初始预测，原版本仍处于选中状态。运行前将 `h-0123456789abcdef` 替换为 `build` 返回的 `project`。
+
+~~~sh
+project=h-0123456789abcdef
+hf="$HOME/.local/bin/snaphead"
+"$hf" edit "$project" --parent v001 --set chin=full --wait
+"$hf" inspect "$project" --version v002
+~~~
+
+对比两版 `review` 预览图后，如需采用新版，在同一终端执行以下命令。导出位置应在项目目录外，文件名不能与现有文件重复。
+
+~~~sh
+"$hf" select "$project" --expected v001 --version v002 &&
+"$hf" export "$project" --out "$PWD/head.glb"
+~~~
+
+恢复原版时，已导出的 `head.glb` 不受影响。
+
+~~~sh
+"$hf" select "$project" --expected v002 --version v001
+~~~
+
+已有项目可用 `"$hf" history "$project"` 查看版本。`--expected` 必须与当前选中的版本一致。
+
+### 区域与模式
+
+每个 `--set 区域=模式` 改动一处，相邻区域之间有平滑过渡。区域名为 `forehead` 额头、`orbit` 眼周、`nose` 鼻部、`cheek` 面颊、`malar` 颧骨、`mouth` 口周、`chin` 下巴、`jaw` 下颌。
+
+| 模式 | 形变 |
+| --- | --- |
+| `direction` | 默认模式，同时调整方向和幅度 |
+| `stable` | 使用从配对视图学习的形状估计 |
+| `full` | 恢复该区域的初始预测 |
+| `zero` | 向基础模板收敛 |
+| `prior` | 按该区域估计的幅度缩放初始形变 |
+| `positive`、`signed` | 沿初始方向调整幅度，后者允许反向 |
+| `turn` | 保留分区幅度，调整形变方向 |
+
+## 离线安装
+
+在联网的 Linux 机器上，从主包解压目录运行 `./install.sh --prefetch --cache "$PWD/cache"`。将含 `cache` 的整个目录复制到离线机器，在该目录执行 `./install.sh --offline --cache "$PWD/cache"`。
+
+若从源码安装，使用 `--repository OWNER/REPO` 指定发布仓库，或用 `--assets` 指向存放 `snaphead-native.tar.gz`、`snaphead-regressors.tar.gz` 和 `snaphead-templates.tar.gz` 的目录。
+
+## 常见问题
+
+- 下载中断后重新执行原安装命令。安装器会复用已校验的文件。
+- 建模中断后用 `~/.local/bin/snaphead status PROJECT` 查看状态，执行 `~/.local/bin/snaphead resume PROJECT --wait` 继续。将 `PROJECT` 替换为项目编号。
+- 终端找不到命令时，使用 `~/.local/bin/snaphead`，或将 `~/.local/bin` 加入 `PATH`。
+- 运行 `~/.local/bin/snaphead doctor --full` 检查安装完整性。
+
+## 卸载与版本回退
+
+先在客户端移除已注册的 MCP 服务，再执行 `~/.local/bin/snaphead uninstall`，附上安装 Skill 时使用的客户端选项。Codex 和 OpenCode 共享同一个 Skill 链接。卸载会移除命令行与指定的 Skill 链接，保留项目、已安装版本和缓存。
+
+如需切换回已安装的上一个版本，运行 `./install.sh --rollback` 并附上相同的客户端选项。
+
+[软件许可](LICENSE) · [第三方材料与署名](THIRD_PARTY.md)

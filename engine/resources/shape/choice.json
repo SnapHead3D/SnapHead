@@ -1,0 +1,9 @@
+{
+  "choice": {
+    "anchor": "signed",
+    "kernel": 0,
+    "amount": 1.0
+  },
+  "seal": "5c23facab7db6ede837b949d4f762672d3120745d7cdc56075b8aaa316ea73aa",
+  "id": "be5e130afa33de052f6e2f33484a7b8cc2eb04e0dabe5887ad8683f36a3991c2"
+}

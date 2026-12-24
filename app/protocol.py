@@ -1,0 +1,201 @@
+"""MCP stdio. No listener, shell commands, arbitrary file reads or image uploads."""
+
+import sys
+import json
+from pathlib import Path
+import jobs as j
+
+
+def capabilities():
+    return dict(
+        version=j.VERSION,
+        engine="local CPU",
+        network="none",
+        output="static ICT Light GLB",
+        regions=j.REGIONS,
+        modes=j.MODES,
+        views=j.VIEWS,
+        scope="One near-frontal portrait. Static head without hair or accessories.",
+        review="Open the local review image to compare versions. Hidden surfaces are estimates.",
+    )
+
+
+ID = {"type": "string", "pattern": "^h-[a-f0-9]{16}$"}
+VER = {"type": "string", "pattern": "^v[0-9]{3,6}$"}
+base = {"project_id": ID, "version": VER}
+TOOLS = {
+    "capabilities": (
+        capabilities,
+        "Get installed controls, scope and review limitations.",
+        {},
+        [],
+    ),
+    "build": (
+        j.create,
+        "Start a private local head project from one absolute image path. Returns immediately. Optional box after EXIF correction, L T R B.",
+        {
+            "photo": {
+                "type": "string",
+                "description": "Absolute local path on the host running SnapHead",
+            },
+            "brow_prior": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.65,
+                "description": "Estimated brow strength when both are hidden, 0 disables.",
+            },
+            "smile_fade": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Additional smile shadow reduction.",
+            },
+            "keep_eyes": {
+                "type": "boolean",
+                "description": "Keep original eye textures.",
+            },
+            "box": {
+                "type": "array",
+                "items": {"type": "integer"},
+                "minItems": 4,
+                "maxItems": 4,
+            },
+        },
+        ["photo"],
+    ),
+    "status": (
+        j.status,
+        "Query progress or error and paths. Defaults to latest version.",
+        base,
+        ["project_id"],
+    ),
+    "history": (
+        j.history,
+        "List revisions with parents and current selection.",
+        {"project_id": ID},
+        ["project_id"],
+    ),
+    "inspect": (
+        j.inspect,
+        "Check integrity and return local preview paths, geometric checks and warnings. No image bytes.",
+        base,
+        ["project_id"],
+    ),
+    "edit": (
+        j.edit,
+        "Edit regions in a new version. The parent stays selected.",
+        dict(
+            project_id=ID,
+            parent=VER,
+            regions={
+                "type": "object",
+                "minProperties": 1,
+                "properties": {
+                    k: {"type": "string", "enum": list(j.MODES)} for k in j.REGIONS
+                },
+                "additionalProperties": False,
+            },
+        ),
+        ["project_id", "parent", "regions"],
+    ),
+    "select": (
+        j.select,
+        "Select or roll back to a verified version. expected must match the current selected version.",
+        dict(**base, expected=VER),
+        ["project_id", "version", "expected"],
+    ),
+    "resume": (
+        j.resume,
+        "Resume an interrupted or failed job from its last verified stage.",
+        base,
+        ["project_id"],
+    ),
+    "export": (
+        j.export,
+        "Export checked static GLB in the project exports folder. Defaults to selected.",
+        base,
+        ["project_id"],
+    ),
+}
+
+
+def descriptions():
+    return [
+        dict(
+            name="snaphead_" + k,
+            description=desc,
+            inputSchema=dict(
+                type="object",
+                properties=props,
+                required=req,
+                additionalProperties=False,
+            ),
+        )
+        for k, (_, desc, props, req) in TOOLS.items()
+    ]
+
+
+def call(name, args):
+    try:
+        j.require(name.startswith("snaphead_") and name.removeprefix("snaphead_") in TOOLS, "Unknown tool")
+        fn, _, props, req = TOOLS[name.removeprefix("snaphead_")]
+        j.require(
+            isinstance(args, dict) and set(req) <= args.keys() <= props.keys(),
+            "Check arguments",
+        )
+        for k, v in args.items():
+            if props[k]["type"] == "string":
+                j.require(isinstance(v, str) and v, "Expected string for " + k)
+        if "photo" in args:
+            j.require(
+                Path(args["photo"]).is_absolute(), "Use absolute local photo path"
+            )
+        value = fn(**args)
+        if isinstance(value, list):
+            value = {"items": value}
+        return dict(
+            content=[dict(type="text", text=json.dumps(value, ensure_ascii=False))],
+            structuredContent=value,
+            isError=False,
+        )
+    except Exception as e:
+        return dict(content=[dict(type="text", text=str(e))], isError=True)
+
+
+def serve():
+    versions = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")
+    for line in sys.stdin.buffer:
+        req = None
+        try:
+            req = json.loads(line)
+            if not isinstance(req, dict) or req.get("jsonrpc") != "2.0":
+                raise ValueError
+            if "id" not in req:
+                continue
+            method = req["method"]
+            params = req.get("params", {})
+            res = dict(jsonrpc="2.0", id=req["id"])
+            if method == "initialize":
+                client = params.get("protocolVersion")
+                res["result"] = dict(
+                    protocolVersion=client if client in versions else versions[-1],
+                    capabilities={"tools": {"listChanged": False}},
+                    serverInfo=dict(name="snaphead", version=j.VERSION),
+                )
+            elif method == "tools/list":
+                res["result"] = {"tools": descriptions()}
+            elif method == "tools/call":
+                res["result"] = call(params["name"], params.get("arguments", {}))
+            elif method == "ping":
+                res["result"] = {}
+            else:
+                res["error"] = dict(code=-32601, message="Method not found")
+        except Exception:
+            res = dict(
+                jsonrpc="2.0",
+                id=req.get("id") if isinstance(req, dict) else None,
+                error=dict(
+                    code=-32700 if req is None else -32600, message="Invalid request"
+                ),
+            )
+        print(json.dumps(res, ensure_ascii=False, allow_nan=False), flush=True)

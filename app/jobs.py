@@ -1,0 +1,460 @@
+"""Local, immutable revision inputs with resumable, isolated inference stages."""
+
+import hashlib
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = (
+    (ROOT / "VERSION").read_text().strip()
+    if (ROOT / "VERSION").is_file()
+    else "unknown"
+)
+REGIONS = ("forehead", "orbit", "nose", "cheek", "malar", "mouth", "chin", "jaw")
+MODES = (
+    "direction",
+    "stable",
+    "full",
+    "zero",
+    "prior",
+    "positive",
+    "signed",
+    "turn",
+)
+VIEWS = (
+    "review",
+    "front",
+    "turn",
+    "profile",
+    "back",
+    "clay",
+    "oblique",
+    "eye",
+    "mouth",
+)
+HOME = (
+    Path(os.environ.get("SNAPHEAD_HOME", Path.home() / ".local/share/snaphead"))
+    .expanduser()
+    .resolve()
+)
+STORE = HOME / "projects"
+
+
+def require(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+
+def sha(p):
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for data in iter(lambda: f.read(1048576), b""):
+            h.update(data)
+    return h.hexdigest()
+
+
+def load(p):
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def write(p, o):
+    tmp = p.with_name("." + secrets.token_hex(10))
+    tmp.write_text(
+        json.dumps(o, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    tmp.replace(p)
+
+
+def project(key):
+    require(
+        isinstance(key, str) and re.fullmatch(r"h-[0-9a-f]{16}", key),
+        "Invalid project ID",
+    )
+    p = STORE / key
+    require(p.is_dir() and not p.is_symlink(), "Project not found")
+    return p
+
+
+def revision(p, key):
+    require(
+        isinstance(key, str) and re.fullmatch("v[0-9]{3,6}", key), "Invalid revision"
+    )
+    path = p / key
+    require(path.is_dir() and not path.is_symlink(), "Unknown revision")
+    return path
+
+
+def acquire(folder, filename=".lock"):
+    f = (folder / filename).open("a+b")
+    f.seek(0)
+    try:
+        import fcntl
+
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        raise ValueError("Busy, query status first") from None
+    return f
+
+
+def tree(path):
+    result = {}
+    for f in sorted(path.rglob("*")):
+        require(not f.is_symlink(), "Unexpected symlink")
+        if f.is_file():
+            result[str(f.relative_to(path))] = sha(f)
+    require(result, "Missing stage " + path.name)
+    return result
+
+
+def verify(rev, final=True):
+    p = rev.parent
+    state = load(rev / "status.json")
+    require(state["plan"] == sha(rev / "plan.json"), "Changed plan")
+    plan = load(rev / "plan.json")
+    require(
+        plan["version"] == VERSION and plan["photo"] == sha(p / "input"),
+        "Wrong release or photo",
+    )
+    if final:
+        require(state["state"] == "ready", "Revision is not ready")
+    for stage, files in state["completed"].items():
+        require(
+            stage in ("crop", "vector", "head", "skin", "preview", "check"),
+            "Unknown stage",
+        )
+        if stage != "check":
+            require(tree(rev / stage) == files, stage + " has changed")
+    if final:
+        require(set(state["completed"]) == set(stages(rev)), "Incomplete output")
+        require(
+            sha(rev / "skin/skin.glb")
+            == load(rev / "skin/receipt.json")["model"]["export"],
+            "Wrong export",
+        )
+    return plan
+
+
+def stages(rev):
+    return (["crop"] if rev.name == "v001" else []) + [
+        "vector",
+        "head",
+        "skin",
+        "check",
+        "preview",
+    ]
+
+
+def preview(rev, view):
+    require(view in VIEWS, "Invalid view")
+    if view in ("clay", "oblique", "eye", "mouth"):
+        return rev / "head" / ("whole-" + view + ".png")
+    return rev / "preview" / ("review.jpg" if view == "review" else view + ".png")
+
+
+def status(project_id, version=None):
+    p = project(project_id)
+    meta = load(p / "project.json")
+    rev = revision(p, version or meta["latest"])
+    s = load(rev / "status.json")
+    label = s["state"]
+    if label == "running":
+        try:
+            acquire(rev).close()
+        except ValueError:
+            pass
+        else:
+            s = load(rev / "status.json")
+            label = "interrupted" if s["state"] == "running" else s["state"]
+    plan = load(rev / "plan.json")
+    result = dict(
+        project=p.name,
+        version=rev.name,
+        state=label,
+        selected=meta["selected"],
+        latest=meta["latest"],
+        parent=plan["parent"],
+        stage=s["stage"],
+        completed=list(s["completed"]),
+        timing_s=s["seconds"],
+        log=str(rev / "run.log"),
+    )
+    if s.get("error"):
+        result["error"] = s["error"]
+    if label == "ready":
+        result.update(
+            model=str(rev / "skin/skin.glb"),
+            review=str(preview(rev, "review")),
+            sha256=s["completed"]["skin"]["skin.glb"],
+            visual_review="required",
+        )
+    return result
+
+
+def inspect(project_id, version=None):
+    r = status(project_id, version)
+    rev = revision(project(project_id), r["version"])
+    verify(rev)
+    report = load(rev / "vector/decision.json")["advice"]
+    return dict(
+        **r,
+        views={k: str(preview(rev, k)) for k in VIEWS},
+        scope=report["scope"],
+        regions=report["regions"],
+        checks=report["checks"],
+        neutral=load(rev / "head/detail.json"),
+        warning=report["warning"],
+    )
+
+
+def history(project_id):
+    p = project(project_id)
+    return [
+        status(project_id, x.name)
+        for x in sorted(p.glob("v[0-9]*"))
+        if (x / "status.json").is_file()
+    ]
+
+
+def select(project_id, version, expected):
+    p = project(project_id)
+    with acquire(p):
+        meta = load(p / "project.json")
+        require(meta["selected"] == expected, "Selection changed, refresh history")
+        verify(revision(p, version))
+        meta["selected"] = version
+        meta["history"].append([time.time(), version])
+        write(p / "project.json", meta)
+    return status(project_id, version)
+
+
+def export(project_id, version=None, output=None):
+    p = project(project_id)
+    rev = revision(p, version or load(p / "project.json")["selected"])
+    verify(rev)
+    src = rev / "skin/skin.glb"
+    dst = (
+        Path(output).expanduser().absolute()
+        if output
+        else p / "exports" / (rev.name + ".glb")
+    )
+    require(dst.suffix.lower() == ".glb", "Expected .glb output")
+    if output:
+        require(
+            not dst.resolve().is_relative_to(STORE),
+            "Use an output outside the project store",
+        )
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if output or not dst.exists():
+        with src.open("rb") as inp, dst.open("xb") as out:
+            shutil.copyfileobj(inp, out)
+    require(not dst.is_symlink() and sha(dst) == sha(src), "Export verification failed")
+    return dict(
+        file=str(dst), version=rev.name, sha256=sha(dst), bytes=dst.stat().st_size
+    )
+
+
+def initialize(rev, plan):
+    rev.mkdir(mode=0o700)
+    write(rev / "plan.json", plan)
+    write(
+        rev / "status.json",
+        dict(
+            plan=sha(rev / "plan.json"),
+            completed={},
+            seconds={},
+            stage=None,
+            state="pending",
+        ),
+    )
+
+
+def create(
+    photo, box=None, wait=False, brow_prior=0.34, smile_fade=1.0, keep_eyes=False
+):
+    require(
+        type(brow_prior) in (int, float)
+        and 0 <= brow_prior <= 0.65
+        and type(smile_fade) in (int, float)
+        and 0 <= smile_fade <= 1
+        and type(keep_eyes) is bool,
+        "Invalid texture options",
+    )
+    material = dict(prior=brow_prior, strength=smile_fade, align=not keep_eyes)
+    from PIL import Image
+
+    path = Path(photo).expanduser().resolve(strict=True)
+    require(
+        path.is_file() and 0 < path.stat().st_size <= 100 * 1024 * 1024,
+        "Expected a local photo up to 100 MiB",
+    )
+    with Image.open(path) as im:
+        require(
+            im.format in ("JPEG", "MPO", "PNG", "WEBP") and im.width * im.height <= 65000000,
+            "Use a JPEG, MPO, PNG or WebP up to 65 MP",
+        )
+        im.verify()
+    if box is not None:
+        require(
+            isinstance(box, list)
+            and len(box) == 4
+            and all(type(i) is int for i in box),
+            "Invalid crop rectangle",
+        )
+    p = STORE / ("h-" + secrets.token_hex(8))
+    p.mkdir(mode=0o700, parents=True)
+    shutil.copyfile(path, p / "input")
+    rev = p / "v001"
+    initialize(
+        rev,
+        dict(
+            version=VERSION,
+            parent=None,
+            photo=sha(p / "input"),
+            box=box,
+            regions={},
+            material=material,
+        ),
+    )
+    write(p / "project.json", dict(selected=None, latest=rev.name, history=[]))
+    return resume(p.name, rev.name, wait)
+
+
+def edit(project_id, parent, regions, wait=False):
+    require(
+        isinstance(regions, dict)
+        and regions
+        and all(k in REGIONS and v in MODES for k, v in regions.items()),
+        "Invalid region or mode",
+    )
+    p = project(project_id)
+    with acquire(p):
+        meta = load(p / "project.json")
+        require(meta["selected"] == parent, "Stale parent. Select that version first.")
+        plan = verify(revision(p, parent))
+        plan.update(parent=parent, regions={**plan["regions"], **regions})
+        rev = p / f"v{int(meta['latest'][1:]) + 1:03d}"
+        initialize(rev, plan)
+        meta["latest"] = rev.name
+        write(p / "project.json", meta)
+    return resume(p.name, rev.name, wait)
+
+
+def child_env(home):
+    env = {k: os.environ[k] for k in ("TEMP", "TMP", "TMPDIR") if k in os.environ}
+    env.update(
+        PATH=os.defpath,
+        LC_ALL="C.UTF-8",
+        OMP_NUM_THREADS="1",
+        OPENBLAS_NUM_THREADS="1",
+        MKL_NUM_THREADS="1",
+        CUDA_VISIBLE_DEVICES="",
+        HOME=str(home),
+        MPLCONFIGDIR=str(home / "cache"),
+    )
+    return env
+
+
+def resume(project_id, version=None, wait=False):
+    p = project(project_id)
+    rev = revision(p, version or load(p / "project.json")["latest"])
+    with acquire(rev) as lock:
+        state = load(rev / "status.json")
+        if state["state"] != "ready":
+            verify(rev, False)
+            state.update(state="running", error=None)
+            write(rev / "status.json", state)
+            with (rev / "run.log").open("ab") as log:
+                worker = subprocess.Popen(
+                    [
+                        sys.executable,
+                        "-X",
+                        "utf8",
+                        "-IB",
+                        str(ROOT / "app/main.py"),
+                        "_worker",
+                        p.name,
+                        rev.name,
+                        str(lock.fileno()),
+                    ],
+                    stdin=subprocess.DEVNULL,
+                    stdout=log,
+                    stderr=log,
+                    pass_fds=(lock.fileno(),),
+                    start_new_session=True,
+                )
+            if wait:
+                worker.wait()
+    return status(p.name, rev.name)
+
+
+def worker(project_id, version, fd):
+    p = project(project_id)
+    rev = revision(p, version)
+    require(
+        os.path.samestat(os.fstat(fd), (rev / ".lock").stat()), "Invalid worker lock"
+    )
+    os.set_inheritable(fd, False)
+    return _compute(p, rev, version, fd)
+
+
+def _compute(p, rev, version, fd):
+    import traceback
+
+    record = rev / "status.json"
+    s = load(record)
+    try:
+        plan = verify(rev, False)
+        if plan["parent"]:
+            verify(p / "v001")
+        env = child_env(rev)
+        for stage in stages(rev):
+            if stage in s["completed"]:
+                continue
+            s.update(stage=stage)
+            write(record, s)
+            start = time.monotonic()
+            if (rev / stage).exists():
+                (rev / stage).rename(
+                    rev / (".partial-" + stage + "-" + secrets.token_hex(5))
+                )
+            print("START", stage, flush=True)
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-X",
+                    "utf8",
+                    "-IB",
+                    str(ROOT / "app/steps.py"),
+                    stage,
+                    str(rev),
+                ],
+                env=env,
+                stdout=sys.stderr,
+                pass_fds=(fd,),
+                check=True,
+            )
+            s["completed"][stage] = {} if stage == "check" else tree(rev / stage)
+            s["seconds"][stage] = round(time.monotonic() - start, 3)
+            write(record, s)
+        with acquire(p):
+            meta = load(p / "project.json")
+            if meta["selected"] is None:
+                meta["selected"] = version
+                meta["history"].append([time.time(), version])
+                write(p / "project.json", meta)
+        s.update(state="ready", stage="complete")
+        write(record, s)
+    except Exception as exc:
+        traceback.print_exc()
+        s.update(state="failed", error=str(exc)[-600:])
+        write(record, s)
+        raise

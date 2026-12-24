@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "Please cite SnapHead if you use it in your research."
+type: software
+title: "SnapHead: Realistic 3D Heads from a Single Photo"
+authors:
+  - name: "SnapHead contributors"
+version: "0.1.0"
