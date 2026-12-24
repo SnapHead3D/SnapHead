@@ -22,6 +22,6 @@ Modified for orientation, cropping, resizing, reconstruction and rendering. The 
 
 ![Iris, input portrait, front view and turned view](iris-review.jpg)
 
-[Iris](iris.png) is a fictional adult created with OpenAI image generation. [Download the model](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-iris.zip) as GLB and USDZ.
+[Iris](iris.png) is a fictional adult created with OpenAI image generation. [Download the model](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-sample.zip) as GLB and USDZ.
 
-[Iris](iris.png) 是用 OpenAI 图像生成工具创作的虚构成人肖像。[下载三维模型](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-iris.zip)，含 GLB 和 USDZ。
+[Iris](iris.png) 是用 OpenAI 图像生成工具创作的虚构成人肖像。[下载三维模型](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-sample.zip)，含 GLB 和 USDZ。
