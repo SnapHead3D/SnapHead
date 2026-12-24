@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "installer"))
 from fetch import fetch, digest
 from assemble import path_under
-from install import safe_version, github_slug
+from install import HOSTS, SHARED, safe_version, github_slug
 
 
 class InstallTests(unittest.TestCase):
@@ -56,6 +56,9 @@ class InstallTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fetch(self.spec, self.root, True, source)
         self.assertFalse(self.path.exists())
+
+    def test_hosts_known_to_earlier_releases(self):
+        self.assertLessEqual({SHARED.get(k, k) for k in HOSTS}, {"codex", "opencode", "claude"})
 
     def test_path_validation(self):
         for k in ["../file", "/invalid/entry", "folder/../../outside"]:

@@ -92,5 +92,6 @@ def export(folder, v, f, tc, g):
             tex=tex,
             uv=keys[:, 1:] / 65535 * [1, -1] + [0, 1],
             N=n[ids],
+            rough=0.16 if name == "Eyes" else 0.88,
         )
     s.save(folder / "whole.glb")

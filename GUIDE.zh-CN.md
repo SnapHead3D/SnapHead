@@ -8,16 +8,16 @@
 
 支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 3.92 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
 
-下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
 
 ~~~sh
-grep -E '  snaphead-0[.]2[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.2.0-linux.tar.gz &&
-cd snaphead-0.2.0 &&
+grep -E '  snaphead-0[.]2[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.2.1-linux.tar.gz &&
+cd snaphead-0.2.1 &&
 ./install.sh
 ~~~
 
-默认只安装命令行工具。要同时安装 Skill，在最后一行添加 `--codex`、`--claude` 或 `--opencode`。
+默认只安装命令行工具。要同时安装 Skill，在最后一行添加 `--codex`、`--claude`、`--dsh` 或 `--opencode`。
 
 ## 单图重建
 
@@ -33,7 +33,9 @@ cd snaphead-0.2.0 &&
 | `review` | 原图裁切、正面和侧转视图组成的预览图路径 |
 | `project` | 用于继续编辑、导出和恢复版本的项目编号 |
 
-输入支持 JPEG、PNG、WebP 和 MPO 首帧，最大 6500 万像素、100 MiB。建议使用双眼和下巴清晰可见、表情放松的近正面单人照。多人照片可加 `--box LEFT TOP RIGHT BOTTOM`，按照片转正后的像素坐标框选目标，左上角为原点，保留额头和下巴。
+输入支持 JPEG、PNG、WebP 和 MPO 首帧，最大 6500 万像素、100 MiB。建议使用双眼和下巴清晰可见、表情放松的近正面单人照。背景中明显较小的人脸会自动忽略。两个人大小接近时程序会停止，请加 `--box LEFT TOP RIGHT BOTTOM` 选定一人，按照片转正后的像素坐标框选，左上角为原点，保留额头和下巴。
+
+横躺的照片会自动转正。上下颠倒的照片请先自行旋转。
 
 输出为静态中性头模，不含头发、配饰或动画绑定。后脑和遮挡区域由模型估计。详见[模型说明](MODEL_CARD.md)。
 
@@ -57,8 +59,8 @@ cd snaphead-0.2.0 &&
 
 | 格式 | 面 | 贴图 | 单位 |
 | --- | --- | --- | --- |
-| `glb` | 三角面 | 基础色、法线、粗糙度，全部在一个文件内 | 米 |
-| `usdz` | 四边面 | 基础色、法线、粗糙度，全部在一个文件内 | 米 |
+| `glb` | 三角面 | 基础色、法线、粗糙度、环境遮蔽，全部在一个文件内 | 米 |
+| `usdz` | 四边面 | 基础色、法线、粗糙度、环境遮蔽，全部在一个文件内 | 米 |
 | `fbx` | 四边面 | 已关联基础色和法线图，粗糙度图保存在同一目录 | 厘米 |
 | `obj` | 四边面 | 已关联基础色图，法线和粗糙度图保存在同一目录 | 米 |
 
@@ -80,11 +82,28 @@ cd snaphead-0.2.0 &&
 | --- | --- |
 | Codex | `~/.local/bin/snaphead install --codex` |
 | Claude Code | `~/.local/bin/snaphead install --claude` |
+| DeepSeek Harness | `~/.local/bin/snaphead install --dsh` |
 | OpenCode | `~/.local/bin/snaphead install --opencode` |
 
 > 用 SnapHead 根据当前目录的 `portrait.jpg` 重建头模，导出四边面 FBX 并返回文件路径。
 
 如需本地 MCP 服务，执行 `~/.local/bin/snaphead connect codex` 获取注册命令，核对后运行。其他客户端将 `codex` 替换为 `claude` 或 `opencode`。MCP 使用标准输入输出。
+
+### DeepSeek Harness
+
+DeepSeek Harness 默认只允许命令写入工作区，而 SnapHead 的项目保存在自己的目录。在 `dsh web` 中生成或编辑头模时，点“允许一次”即可。
+
+想省去确认，可以注册 MCP 服务：执行 `~/.local/bin/snaphead connect dsh`，把输出的 `entry` 加到所列文件，再重启 `dsh`。
+
+无界面运行时无法确认，需要在命令中放行项目目录：
+
+~~~sh
+dsh headless --add-dir ~/.local/share/snaphead "用 SnapHead 把 portrait.jpg 做成三维头模，在当前目录导出 head.fbx。"
+~~~
+
+如需 Agent 自己查看预览图，请选择支持图片输入的模型，例如 DeepSeek-V4.1-Flash。
+
+### 项目目录
 
 默认项目目录为 `~/.local/share/snaphead/projects`，其中包含原始照片、面部测量值、网格和预览。重建在本机完成。外部智能体可能按其自身配置将预览发送给模型服务商。
 
@@ -143,7 +162,7 @@ hf="$HOME/.local/bin/snaphead"
 
 ## 卸载与版本回退
 
-先在客户端移除已注册的 MCP 服务，再执行 `~/.local/bin/snaphead uninstall`，附上安装 Skill 时使用的客户端选项。Codex 和 OpenCode 共享同一个 Skill 链接。卸载会移除命令行与指定的 Skill 链接，保留项目、已安装版本和缓存。
+先在客户端移除已注册的 MCP 服务，再执行 `~/.local/bin/snaphead uninstall`，附上安装 Skill 时使用的客户端选项。Codex、DeepSeek Harness 和 OpenCode 共享同一个 Skill 链接。卸载会移除命令行与指定的 Skill 链接，保留项目、已安装版本和缓存。
 
 如需切换回已安装的上一个版本，运行 `./install.sh --rollback` 并附上相同的客户端选项。
 

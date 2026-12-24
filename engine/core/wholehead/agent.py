@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from . import atlas, show, audit, rest, repair
+from . import atlas, show, audit, rest, repair, eyes
 from .atlas import head, look, read, sha, N
 from core.mesh.render import surround, camera, scene
 from headio.common import check
@@ -57,11 +57,13 @@ def build(args, controls):
     mat = atlas.make("draft", dest, ctx)
     (dest / "material.json").write_text(json.dumps(mat, indent=2))
     coeff = np.load(base / "gain/surface.npz")["coeff"]
-    raw, f, g, reference = rest.neutral(ctx[0], coeff)
-    final, contact = rest.relax(raw, f, g, reference[0] + reference[4])
     data = np.load(dest / "evidence.npz")
+    plain = ctx[0] - rest.expression(coeff)[1][:24591]
+    blink, lids = eyes.closing(data["p"], plain, data["cam"], read(dest / "eyes.json")["blend"])
+    raw, f, g, reference = rest.neutral(ctx[0], coeff, blink)
+    final, contact = rest.relax(raw, f, g, reference[0] + reference[4])
     show.atlas_for(dest, ctx[1], f, g, reference[3], data["eyes"])
-    tc, tex, weight = rest.texture(dest, dest, final, f, g, coeff)
+    tc, tex, weight, views = rest.texture(dest, dest, final, f, g, coeff)
     texture, report = repair.process(
         dict(
             rgb=np.asarray(Image.open(ctx[3]).convert("RGB")),
@@ -75,6 +77,8 @@ def build(args, controls):
         ),
         **controls,
     )
+    xyz, inside = look.skin_uv(N, final[:24591])
+    texture[:N, :N] = eyes.lash_line(texture[:N, :N], xyz, inside, views)
     Image.fromarray(texture).save(dest / "newAtlas.png")
     show.export(dest, final, f, tc, g)
     for key, yaw, span, center in [
@@ -102,6 +106,7 @@ def build(args, controls):
                 controls=controls,
                 contact=contact,
                 crease_weight=weight,
+                lids=lids,
                 mode="neutral_static",
             ),
             allow_nan=False,

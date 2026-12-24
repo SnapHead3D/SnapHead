@@ -8,16 +8,16 @@ To let a coding agent do this for you, see [agent installation](README.md#instal
 
 SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 3.92 GiB.
 
-Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
-grep -E '  snaphead-0[.]2[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.2.0-linux.tar.gz &&
-cd snaphead-0.2.0 &&
+grep -E '  snaphead-0[.]2[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.2.1-linux.tar.gz &&
+cd snaphead-0.2.1 &&
 ./install.sh
 ~~~
 
-The default installation provides the CLI. To install a Skill at the same time, add `--codex`, `--claude` or `--opencode` to the last line.
+The default installation provides the CLI. To install a Skill at the same time, add `--codex`, `--claude`, `--dsh` or `--opencode` to the last line.
 
 ## Reconstruction
 
@@ -45,8 +45,8 @@ The result is a static head without hair, accessories or an animation rig. The b
 
 | Format | Faces | Textures | Units |
 | --- | --- | --- | --- |
-| `glb` | Triangles | Base color, normal and roughness in one file | Meters |
-| `usdz` | Quads | Base color, normal and roughness in one file | Meters |
+| `glb` | Triangles | Base color, normal, roughness and ambient occlusion in one file | Meters |
+| `usdz` | Quads | Base color, normal, roughness and ambient occlusion in one file | Meters |
 | `fbx` | Quads | Linked base color and normal files. Roughness is saved beside them. | Centimeters |
 | `obj` | Quads | Linked base color file. Normal and roughness are saved beside it. | Meters |
 
@@ -68,6 +68,7 @@ The CLI and Skill use the same local installation. To add a Skill after installi
 | --- | --- |
 | Codex | `~/.local/bin/snaphead install --codex` |
 | Claude Code | `~/.local/bin/snaphead install --claude` |
+| DeepSeek Harness | `~/.local/bin/snaphead install --dsh` |
 | OpenCode | `~/.local/bin/snaphead install --opencode` |
 
 > Use SnapHead to reconstruct a head from `portrait.jpg`, export an FBX with quads and return its path.
@@ -75,6 +76,20 @@ The CLI and Skill use the same local installation. To add a Skill after installi
 ### MCP
 
 SnapHead also provides a local MCP server over stdio. Run `~/.local/bin/snaphead connect codex` to print the registration command, then execute that command. Substitute `claude` or `opencode` for other clients.
+
+### DeepSeek Harness
+
+DeepSeek Harness lets commands write only to your workspace, while SnapHead keeps projects in its own folder. When the agent builds or edits a head in `dsh web`, choose **Allow once**.
+
+To skip these prompts, register the MCP server. Run `~/.local/bin/snaphead connect dsh`, add the printed `entry` to the listed file and restart `dsh`.
+
+A headless run cannot ask, so allow the project folder in the command.
+
+~~~sh
+dsh headless --add-dir ~/.local/share/snaphead "Use SnapHead to turn portrait.jpg into a 3D head and export head.fbx here."
+~~~
+
+To let the agent check the previews, choose a model with image input, such as DeepSeek-V4.1-Flash.
 
 ### Project storage
 
@@ -84,7 +99,9 @@ Projects include the source portrait, facial measurements, meshes and previews. 
 
 Supported formats are JPEG, PNG, WebP and the first frame of an MPO file. The limits are 65 megapixels and 100 MiB per file.
 
-For a group photo, add `--box LEFT TOP RIGHT BOTTOM` to `build`. Use pixel coordinates from the top left of the upright image. Include the forehead and chin.
+SnapHead ignores much smaller faces in the background. When two people are close in size, the build stops. Add `--box LEFT TOP RIGHT BOTTOM` to choose one. Use pixel coordinates from the top left of the upright image. Include the forehead and chin.
+
+A photo lying on its side is turned upright automatically. Rotate an upside-down photo yourself first.
 
 ### Texture options
 
@@ -155,7 +172,7 @@ For a source-only installation, supply `--repository OWNER/REPO` or point `--ass
 
 ## Uninstall and rollback
 
-Remove any MCP registration in your agent. Run `~/.local/bin/snaphead uninstall` with the same agent flags used to install the Skill. Codex and OpenCode share one Skill link. Uninstall removes the CLI and requested links, leaving projects, installed versions and cache on disk.
+Remove any MCP registration in your agent. Run `~/.local/bin/snaphead uninstall` with the same agent flags used to install the Skill. Codex, DeepSeek Harness and OpenCode share one Skill link. Uninstall removes the CLI and requested links, leaving projects, installed versions and cache on disk.
 
 Run `./install.sh --rollback` with the same agent flags to reactivate the previously installed release.
 

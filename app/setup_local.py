@@ -10,7 +10,7 @@ import secrets
 from pathlib import Path
 from jobs import ROOT, HOME, VERSION, require, sha, load, child_env
 
-HOSTS = ("codex", "claude", "opencode")
+HOSTS = ("codex", "claude", "opencode", "dsh")
 CLI = "snaphead"
 
 
@@ -72,7 +72,7 @@ def doctor(full=False):
 def paths(hosts):
     home = Path.home()
     links = {home / ".local/bin" / CLI: Path(CLI)}
-    if "codex" in hosts or "opencode" in hosts:
+    if {"codex", "opencode", "dsh"} & set(hosts):
         links[home / ".agents/skills/snaphead"] = Path("skills/snaphead")
     if "claude" in hosts:
         links[
@@ -99,6 +99,8 @@ def install(hosts, remove=False):
     links = paths(hosts)
     if not remove:
         doctor(True)
+        # Agent sandboxes can only allow a folder that exists.
+        (HOME / "projects").mkdir(mode=0o700, parents=True, exist_ok=True)
     previous = os.environ.get("SNAPHEAD_SWITCH_FROM")
     old = Path(previous).resolve() if previous and not remove else None
     if old:
@@ -162,6 +164,23 @@ def install(hosts, remove=False):
 
 
 def connect(host):
+    installed = Path.home() / ".local/bin" / CLI
+    target = installed if owned(installed, Path(CLI), ROOT) else ROOT / CLI
+    config = {"command": str(target), "args": ["mcp"]}
+    if host == "dsh":
+        # DeepSeek Harness has no registration command, only a patch file for each profile.
+        home = Path(os.environ.get("DSH_HOME") or Path.home() / ".dsh")
+        quoted = "'" + str(target).replace("'", "''") + "'"
+        return dict(
+            host=host,
+            file=str(home / "profiles/web/cordis.patch.yml"),
+            entry="- insert: [{id: mcp-snaphead, name: '@deepseek-ai/dsh-mcp-client', "
+            "config: {serverName: snaphead, transport: stdio, command: "
+            + quoted
+            + ", args: [mcp]}}]",
+            config=config,
+            info="Preview only. Add the entry to the file as a new line, replacing [] if the list is empty, then restart dsh.",
+        )
     cmd = {
         "codex": ["codex", "mcp", "add", "snaphead"],
         "claude": [
@@ -176,13 +195,11 @@ def connect(host):
         ],
         "opencode": ["opencode", "mcp", "add", "snaphead", "--global"],
     }[host]
-    installed = Path.home() / ".local/bin" / CLI
-    target = installed if owned(installed, Path(CLI), ROOT) else ROOT / CLI
     cmd += ["--", str(target), "mcp"]
     command = shlex.join(cmd)
     return dict(
         host=host,
         command=command,
-        config={"command": str(target), "args": ["mcp"]},
+        config=config,
         info="Preview only. Execute the command once to register local MCP.",
     )

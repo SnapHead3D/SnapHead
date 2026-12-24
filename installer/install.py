@@ -10,7 +10,9 @@ from fetch import digest, populate
 from assemble import assemble
 
 VERSION = (ROOT / "VERSION").read_text().strip()
-HOSTS = ("codex", "opencode", "claude")
+HOSTS = ("codex", "opencode", "dsh", "claude")
+# Same Skill link as Codex. Recorded that way so a rollback to 0.2.0 or earlier still works.
+SHARED = {"dsh": "codex"}
 
 
 def safe_version(v):
@@ -114,7 +116,10 @@ def main():
         }[flag])
     for host in HOSTS:
         parser.add_argument(
-            "--" + host, action="store_true", help="Register the Skill for " + host
+            "--" + host,
+            action="store_true",
+            help="Register the Skill for "
+            + ("DeepSeek Harness" if host == "dsh" else host),
         )
     args = parser.parse_args()
     if sys.platform != "linux" or platform.machine() != "x86_64":
@@ -122,7 +127,7 @@ def main():
     entries = json.loads((HERE / "sources.json").read_text())
     base = args.root.expanduser().resolve()
     cache = (args.cache or base / "cache").expanduser().resolve()
-    hosts = ["--" + k for k in HOSTS if getattr(args, k)]
+    hosts = ["--" + SHARED.get(k, k) for k in HOSTS if getattr(args, k)]
     slug = github_slug(args.repository) if not args.offline else None
     if slug:
         for item in entries:

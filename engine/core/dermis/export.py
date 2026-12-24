@@ -60,7 +60,7 @@ def export(src, dest):
     assert views[0] == (src / "newAtlas.png").read_bytes()
     views[0] = (dest / "base.png").read_bytes()
     doc["images"][0]["name"] = "BaseColor"
-    for name in ["normal", "roughness"]:
+    for name in ["normal", "roughness", "occlusion"]:
         doc["textures"].append(dict(sampler=0, source=len(doc["images"])))
         doc["images"].append(
             dict(name=name, mimeType="image/png", bufferView=len(views))
@@ -70,6 +70,7 @@ def export(src, dest):
     for mat in doc["materials"]:
         if mat["name"] in ["Skin", "Scalp"]:
             mat["normalTexture"] = dict(index=1)
+            mat["occlusionTexture"] = dict(index=3)
             mat["pbrMetallicRoughness"].update(
                 roughnessFactor=1,
                 metallicFactor=0,
@@ -121,7 +122,7 @@ def verify(src, dest):
         )
     for key in ["nodes", "scenes", "meshes", "samplers"]:
         assert a[key] == b[key]
-    for i, key in enumerate(["base", "normal", "roughness"]):
+    for i, key in enumerate(["base", "normal", "roughness", "occlusion"]):
         assert (
             new[b["images"][b["textures"][i]["source"]]["bufferView"]]
             == (dest / (key + ".png")).read_bytes()
@@ -129,6 +130,7 @@ def verify(src, dest):
     for m0, m in zip(a["materials"], b["materials"], strict=True):
         if m["name"] in ("Skin", "Scalp"):
             assert m["normalTexture"]["index"] == 1
+            assert m["occlusionTexture"]["index"] == 3
             assert m["pbrMetallicRoughness"]["metallicRoughnessTexture"]["index"] == 2
         else:
             assert m0 == m

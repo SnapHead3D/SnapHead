@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/release-v0.2.0-08C?style=flat" alt="版本 v0.2.0"></a>
+  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.1"><img src="https://img.shields.io/badge/release-v0.2.1-08C?style=flat" alt="版本 v0.2.1"></a>
   <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="平台：Linux">
   <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="无需 GPU">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="许可：非商业学术研究"></a>
@@ -14,10 +14,10 @@
 <h2 align="center">一张照片，生成写实三维头模。</h2>
 
 <p align="center">
-  为编程 Agent 打造。把人像照片交给 Claude Code、Codex 或 OpenCode，<br>就能得到带贴图、可继续编辑、可导入 Blender 的三维头模。
+  为编程 Agent 打造。把人像照片交给 Claude Code、Codex、DeepSeek Harness 或 OpenCode，<br>就能得到带贴图、可继续编辑、可导入 Blender 的三维头模。
 </p>
 
-<h3 align="center"><a href="https://snaphead3d.github.io/zh/"><ins>在线看 3D 效果</ins></a> &nbsp;·&nbsp; <a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
+<h3 align="center"><a href="https://snaphead3d.github.io/zh/"><ins>在线看 3D 效果</ins></a> &nbsp;·&nbsp; <a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
 
 <p align="center">
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="输入照片与重建头模的侧转视图，点击放大"></a>
@@ -98,6 +98,7 @@
 <p>
   <a href="https://docs.anthropic.com/en/docs/claude-code/overview"><kbd><img src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" alt="" width="16" valign="middle"> Claude Code</kbd></a> &nbsp;
   <a href="https://github.com/openai/codex"><kbd><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" width="16" valign="middle"> Codex</kbd></a> &nbsp;
+  <a href="https://github.com/deepseek-ai/deepseek-harness"><kbd><img src="https://www.google.com/s2/favicons?domain=deepseek.com&amp;sz=64" alt="" width="16" valign="middle"> DeepSeek Harness</kbd></a> &nbsp;
   <a href="https://opencode.ai/docs/"><kbd><img src="https://www.google.com/s2/favicons?domain=opencode.ai&amp;sz=64" alt="" width="16" valign="middle"> OpenCode</kbd></a> &nbsp;
   <a href="GUIDE.zh-CN.md#接入智能体"><kbd>+ 其他 MCP 客户端</kbd></a>
 </p>
@@ -106,7 +107,7 @@
 
 ### 让 Agent 安装
 
-在 Linux 电脑上，把下面的内容发给 Claude Code、Codex 或 OpenCode。Agent 会检查系统、安装 SnapHead 和对应的 Skill，再生成一个样例头模，确认安装可用。
+在 Linux 电脑上，把下面的内容发给 Claude Code、Codex、DeepSeek Harness 或 OpenCode。Agent 会检查系统、安装 SnapHead 和对应的 Skill，再生成一个样例头模，确认安装可用。
 
 ~~~text
 请在这台电脑上安装 SnapHead，并验证它能正常使用。
@@ -125,7 +126,7 @@
 
 ### 用命令行安装
 
-[下载 Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz)并解压。在解压后的目录中运行以下命令，将 `portrait.jpg` 替换为照片路径。
+[下载 Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz)并解压。在解压后的目录中运行以下命令，将 `portrait.jpg` 替换为照片路径。
 
 ~~~sh
 ./install.sh &&
@@ -141,4 +142,4 @@
 
 ## 更多信息
 
-[使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.0) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/SHA256SUMS) · [许可](LICENSE)
+[使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.1) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/SHA256SUMS) · [许可](LICENSE)

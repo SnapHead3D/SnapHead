@@ -5,6 +5,8 @@ description: Create a textured 3D head from one portrait, edit facial regions an
 
 Use the local `snaphead` CLI or its `snaphead_` MCP tools. If needed, use `~/.local/bin/snaphead`. Keep photos and previews local unless the user authorizes sharing.
 
+Projects are stored in `~/.local/share/snaphead`. If your sandbox blocks that folder, request access for `build`, `edit`, `resume` and `select`. Other commands only read it, including `export` when `--out` points to your working directory. Keep `--wait` in a sandbox, because background work can stop when the command returns.
+
 1. Run `snaphead build "/absolute/path/to/portrait.jpg" --wait`. For multiple faces, confirm the subject and use `--box LEFT TOP RIGHT BOTTOM` in upright image pixels. For existing work, use `snaphead history PROJECT`.
 2. Use the returned project ID in place of `PROJECT`. For a background or MCP build, poll `status` until ready. Resume an interrupted job with `snaphead resume PROJECT --wait`.
 3. Open the `review` image or provide its local path. Use `snaphead inspect PROJECT --version v001` for other views. Hidden surfaces are estimates.

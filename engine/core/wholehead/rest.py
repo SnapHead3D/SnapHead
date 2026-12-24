@@ -11,6 +11,7 @@ from core.mesh.render import surround
 from .lip import basis, web, rounded
 from .lip import propose, assert_locked
 from .lip import counts
+from .eyes import EYES, lash_line, tiles
 from core.constrained.bounds import Query
 
 
@@ -21,7 +22,7 @@ def expression(c):
     return rest, m.decode(c) - rest
 
 
-def neutral(cage, coeff):
+def neutral(cage, coeff, blink=0.0):
     check(
         cage.shape == (24591, 3) and np.isfinite(cage).all(),
         "Expected an ICT Light cage",
@@ -35,6 +36,12 @@ def neutral(cage, coeff):
         "Cage is not the photo-state input",
     )
     base = surround(rest, face)[:24591]
+    if blink:
+        # Resting lid height. The eyeballs, teeth and gums keep their place.
+        m = head.model()
+        lids = np.zeros(153)
+        lids[[m.names.tolist().index(k) for k in ("eyeBlink_L", "eyeBlink_R")]] = blink
+        base[:14062] += (m.decode(lids) - m.decode(np.zeros(153)))[:14062]
     raw, f, g, _, pn = refine(base)
     return raw + pn, f, g, refine(rest[:24591])
 
@@ -152,12 +159,13 @@ def _solve(v, f, g, rest, center):
 
 def centered(v, f, g, tc):
     t = tc.copy()
-    for start in (21451, 23021):
+    for eye in EYES:
+        start = eye["start"]
         hit = (g >= 5) & (f.min(1) >= start) & (f.max(1) < start + 1570)
         x = v[start : start + 1570]
         a = x[x[:, 2].argmax(), :2]
-        eye = np.clip((v[f[hit], :2] - a) / 31 + 0.5, 0, 1)
-        t[hit] = (draw.uvpix(eye, 512) + [16, N + 16] + 0.5) / [2 * N, N + 544]
+        plane = np.clip((v[f[hit], :2] - a) / 31 + 0.5, 0, 1)
+        t[hit] = (draw.uvpix(plane, 512) + [eye["left"], N + 16] + 0.5) / [2 * N, N + 544]
     return np.rint(t * 65535).astype("u2")
 
 
@@ -198,8 +206,10 @@ def texture(parent, dest, v, f, g, coeff):
             .clip(0, 255)
             .astype("u1")
         )
+    evidence = np.load(dest / "evidence.npz")
+    views = tiles(tex, v, f, g, dict(iris=evidence["iris"], white=evidence["white"]))
     Image.fromarray(tex).save(dest / "newAtlas.png")
-    return coded / 65535.0, tex, strength
+    return coded / 65535.0, tex, strength, views
 
 
 class UnresolvedContact(ValueError):

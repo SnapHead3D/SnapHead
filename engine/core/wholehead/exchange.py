@@ -16,6 +16,12 @@ OBJECTS = (("Head", (0, 1, 2)), ("Gums", (3,)), ("Teeth", (4,)), ("Eyes", (5,)))
 DETAIL = ("Skin", "Scalp")
 ROUGH = 0.88
 SKIN_ROUGH = 0.72
+EYE_ROUGH = 0.16
+
+
+def average(name):
+    """Average roughness of a material, for formats without a roughness map."""
+    return SKIN_ROUGH if name in DETAIL else EYE_ROUGH if name == "Eyes" else ROUGH
 
 
 def subset(mesh, parts):
@@ -33,8 +39,12 @@ def subset(mesh, parts):
     return dict(v=v, n=n, uv=uv, f=f, ft=ft, part=mesh["part"][pick])
 
 
-def textures(skin, out, stem):
-    names = {k: f"{stem}_{k}.png" for k in ("base", "normal", "roughness")}
+def textures(skin, out, stem, kind):
+    keys = ["base", "normal", "roughness"]
+    # Heads built before 0.2.1 have no occlusion map.
+    if kind == "usdz" and (skin / "occlusion.png").is_file():
+        keys.append("occlusion")
+    names = {k: f"{stem}_{k}.png" for k in keys}
     for key, name in names.items():
         shutil.copyfile(skin / (key + ".png"), out / name)
     return names
@@ -66,7 +76,7 @@ def obj(mesh, out, stem, maps):
         lines += ["", "newmtl " + name, "Kd 1 1 1", "Ks 0.25 0.25 0.25", "illum 2", f"map_Kd {maps['base']}"]
         # Blender reads map_Pr and map_Bump as sRGB color, which corrupts both data maps.
         # Use an average roughness and the norm key, which importers either support or skip.
-        lines.append(f"Pr {SKIN_ROUGH if name in DETAIL else ROUGH}")
+        lines.append(f"Pr {average(name)}")
         if name in DETAIL:
             lines.append(f"norm {maps['normal']}")
     (out / (stem + ".mtl")).write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -166,7 +176,7 @@ def fbx(mesh, out, stem, maps):
         # The specular product is the usual 4% reflectance of skin. Splitting it keeps
         # importers that read only one of the two values close to the GLB.
         # The exponent matches the average roughness. FBX has no portable roughness slot.
-        shine = 100 * (1 - (SKIN_ROUGH if name in DETAIL else ROUGH)) ** 2
+        shine = 100 * (1 - average(name)) ** 2
         objects.append(
             node("Material", key, named(name, "Material"), "", children=[
                 node("Version", 102),
@@ -331,14 +341,19 @@ def shader(name, maps):
         surface += f"""
                 normal3f inputs:normal.connect = <{path}/normal.outputs:rgb>
                 float inputs:roughness.connect = <{path}/roughness.outputs:r>"""
+        if "occlusion" in maps:
+            surface += f"""
+                float inputs:occlusion.connect = <{path}/occlusion.outputs:r>"""
         scale = """
                 float4 inputs:scale = (2, 2, 2, 1)
                 float4 inputs:bias = (-1, -1, -1, 0)"""
         nodes += texture("normal", "float3 outputs:rgb", "raw", scale)
         nodes += texture("roughness", "float outputs:r", "raw")
+        if "occlusion" in maps:
+            nodes += texture("occlusion", "float outputs:r", "raw")
     else:
         surface += f"""
-                float inputs:roughness = {ROUGH}"""
+                float inputs:roughness = {average(name)}"""
     return f"""
         def Material "{name}"
         {{
@@ -444,7 +459,7 @@ WRITERS = dict(obj=obj, fbx=fbx, usdz=usdz)
 def write(rev, out, stem, kind):
     rev, out = Path(rev), Path(out)
     mesh = build(*load(rev / "head"))
-    maps = textures(rev / "skin", out, stem)
+    maps = textures(rev / "skin", out, stem, kind)
     WRITERS[kind](mesh, out, stem, maps)
     quads = int((mesh["f"][:, 3] >= 0).sum())
     return dict(

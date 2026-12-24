@@ -86,6 +86,7 @@ class Scene:
         N=None,
         N2=None,
         visible=True,
+        rough=0.88,
     ):
         n = normals(v, f) if N is None else N
         weak = np.linalg.norm(n, axis=1) < 0.9
@@ -98,7 +99,7 @@ class Scene:
         if colors is not None:
             attr["COLOR_0"] = self.accessor(linear(colors))
         pbr = dict(
-            roughnessFactor=0.88,
+            roughnessFactor=rough,
             metallicFactor=0,
             baseColorFactor=linear(tint).tolist() + [1.0],
         )

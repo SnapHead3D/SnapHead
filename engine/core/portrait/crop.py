@@ -10,73 +10,105 @@ root = c.ROOT
 import mediapipe as mp
 from mediapipe.tasks.python import vision as vs
 
-AMBIGUOUS = "Multiple faces. Use --box LEFT TOP RIGHT BOTTOM to select one."
+AMBIGUOUS = (
+    "The photo shows more than one person of similar size. "
+    "Use --box LEFT TOP RIGHT BOTTOM to select one."
+)
+# A second face counts from this fraction of the main face size.
+RIVAL = 0.35
 
 
 def detect(detector, patch, offset, margin):
     found = detector.detect(
         mp.Image(image_format=mp.ImageFormat.SRGB, data=np.asarray(patch))
     )
-    need(len(found.face_landmarks) <= 1, AMBIGUOUS)
-    if not found.face_landmarks:
-        return []
-    p = np.array([[v.x, v.y] for v in found.face_landmarks[0]])
-    if (
-        not p.size
-        or not np.isfinite(p).all()
-        or np.any(p < margin)
-        or np.any(p > 1 - margin)
-    ):
-        return []
     x, y, w, h = offset
-    p = p * [w, h] + [x, y]
-    a, b = p.min(0), p.max(0)
-    span = float(max(b - a))
-    return [[*((a + b) / 2), span]] if span > 0 else []
+    rows = []
+    for face in found.face_landmarks:
+        p = np.array([[v.x, v.y] for v in face])
+        if (
+            not p.size
+            or not np.isfinite(p).all()
+            or np.any(p < margin)
+            or np.any(p > 1 - margin)
+        ):
+            continue
+        p = p * [w, h] + [x, y]
+        a, b = p.min(0), p.max(0)
+        span = float(max(b - a))
+        if span > 0:
+            rows.append([*((a + b) / 2), span])
+    return rows
 
 
-def background_patch(im, row):
-    """Require agreement from two independent parsers before dismissing a small outlier."""
+def quarter_turns(detector, im, bounds):
+    """Counterclockwise quarter turns that bring a sideways face upright. Small tilts stay."""
+    found = detector.detect(
+        mp.Image(image_format=mp.ImageFormat.SRGB, data=np.asarray(im.crop(bounds)))
+    )
+    if not found.face_landmarks:
+        return 0
+    w, h = bounds[2] - bounds[0], bounds[3] - bounds[1]
+    face = max(found.face_landmarks, key=lambda f: np.ptp([v.y for v in f]) + np.ptp([v.x for v in f]))
+    a, b = [np.array([face[i].x * w, face[i].y * h]) for i in (33, 263)]
+    roll = np.degrees(np.arctan2(*(b - a)[::-1]))
+    return int(np.floor((roll + 45) / 90)) % 4 if abs(roll) > 50 else 0
+
+
+def groups(rows):
+    """Collect repeated detections of the same face, largest detection first."""
+    out = []
+    for row in sorted(rows, key=lambda r: -r[2]):
+        for g in out:
+            x, y, span = np.median(g, 0)
+            if np.hypot(row[0] - x, row[1] - y) < 0.35 * span:
+                g.append(row)
+                break
+        else:
+            out.append([row])
+    return out
+
+
+def is_person(im, row):
+    """Both parsers must see no facial features before a detection is dismissed."""
     from core.wholehead.parts import labels
 
     x, y, span = row
-    half = int(0.8 * span)
-    bounds = (int(x) - half, int(y) - half, int(x) + half, int(y) + half)
-    if half < 1 or bounds[0] < 0 or bounds[1] < 0 or bounds[2] > im.width or bounds[3] > im.height:
-        return False
-    patch = np.asarray(im.crop(bounds).resize((384, 384)).convert("RGB"))
+    half = max(8, int(0.8 * span))
+    box = (int(x) - half, int(y) - half, int(x) + half, int(y) + half)
+    patch = np.asarray(im.crop(box).resize((384, 384)).convert("RGB"))
     for name in ("r18", "b0"):
-        center = labels(patch, name)[96:288, 96:288]
-        if np.mean(center == 0) < 0.97 or np.isin(center, [4, 5, 10, 11, 12, 13]).any():
-            return False
-    return True
+        center = labels(patch, name)[64:320, 64:320]
+        if np.isin(center, [4, 5]).sum() >= 40 and np.isin(center, [10, 11, 12, 13]).sum() >= 150:
+            return True
+    return False
 
 
-def resolve(im, full, rows):
-    """Never discard a second face seen in the full image or in multiple windows."""
-    if not full or len(rows) < 4:
-        return rows
-    anchor = np.asarray(full[0])
-    dist = np.linalg.norm(np.asarray(rows)[:, :2] - anchor[:2], axis=1)
-    far = np.flatnonzero(dist >= 0.35 * anchor[2])
-    if len(far) != 1:
-        return rows
-    idx = int(far[0])
-    row = rows[idx]
-    rest = rows[:idx] + rows[idx + 1:]
-    if row[2] >= 0.25 * anchor[2] or any(abs(v[2] / anchor[2] - 1) > 0.2 for v in rest):
-        return rows
-    if not background_patch(im, row):
-        return rows
-    return rest
+def resolve(im, rows):
+    """Keep the main face. Stop when another person of similar size is present."""
+    found = groups(rows)
+    repeated = [g for g in found if len(g) > 1] or found
+    main = max(repeated, key=lambda g: np.median(g, 0)[2])
+    x, y, span = np.median(main, 0)
+    others = []
+    for g in found:
+        if g is main:
+            continue
+        row = np.median(g, 0)
+        others.append([float(v) for v in row])
+        # A window that cuts the main face can report a smaller face inside it.
+        if np.hypot(row[0] - x, row[1] - y) < 0.55 * span or row[2] < RIVAL * span:
+            continue
+        need(not is_person(im, row), AMBIGUOUS)
+    return main, others
 
 
 def locate(detector, im):
     w, h = im.size
     full = detect(detector, im, (0, 0, w, h), 0.0)
     # A small face may be one of several. Search other windows before selecting it.
-    if full and full[0][-1] >= min(w, h) * 0.5 and max(w, h) <= 1.8 * min(w, h):
-        return full, "full"
+    if len(full) == 1 and full[0][-1] >= min(w, h) * 0.5 and max(w, h) <= 1.8 * min(w, h):
+        return full, "full", []
     rows = list(full)
     for f in [1.0, 0.76, 0.47, 0.30]:
         side = int(min(w, h) * f)
@@ -97,17 +129,27 @@ def locate(detector, im):
                 )
                 rows.extend(detect(detector, patch, (int(x), int(y), side, side), 0.01))
     need(bool(rows), "No complete face detected. Try a clearer portrait or use --box.")
-    kept = resolve(im, full, rows)
-    method = "windows" if not full else "full+windows"
-    if len(kept) != len(rows):
-        method += "+background-filter"
-    rows = kept
+    kept, others = resolve(im, rows)
+    return kept, "full+windows" if full else "windows", others
+
+
+def around(rows, im):
     x, y, span = np.median(rows, 0)
-    need(
-        max(np.linalg.norm(np.array(rows)[:, :2] - [x, y], axis=1)) < 0.35 * span,
-        AMBIGUOUS,
-    )
-    return rows, method
+    return [
+        int(t)
+        for t in (
+            max(0, x - 0.88 * span),
+            max(0, y - 1.01 * span),
+            min(im.width, x + 0.88 * span),
+            min(im.height, y + 0.81 * span),
+        )
+    ]
+
+
+def note(folder, turns):
+    """Record that the box refers to the photo after quarter turns counterclockwise."""
+    path = folder / "box.json"
+    path.write_text(json.dumps(dict(json.loads(path.read_text()), turned=90 * turns), indent=1))
 
 
 def crop(photo, folder, bounds=None):
@@ -130,35 +172,40 @@ def crop(photo, folder, bounds=None):
             0 <= x < u <= w and 0 <= y < v <= h and min(u - x, v - y) >= 96,
             "Keep the box within the image and at least 96 pixels wide and tall.",
         )
-        return save(photo, folder, im, bounds, [], "manual")
     base = mp.tasks.BaseOptions(
         model_asset_path=str(root / "snaphead/assets/face_landmarker.task")
     )
     with vs.FaceLandmarker.create_from_options(
         vs.FaceLandmarkerOptions(base_options=base, num_faces=4)
     ) as detector:
-        rows, method = locate(detector, im)
-    x, y, span = np.median(rows, 0)
-    bounds = [
-        int(t)
-        for t in (
-            max(0, x - 0.88 * span),
-            max(0, y - 1.01 * span),
-            min(w, x + 0.88 * span),
-            min(h, y + 0.81 * span),
-        )
-    ]
+        if bounds is not None:
+            turns = quarter_turns(detector, im, bounds)
+            return save(photo, folder, im, bounds, [], "manual", turns=turns)
+        rows, method, others = locate(detector, im)
+        bounds = around(rows, im)
+        turns = quarter_turns(detector, im, bounds)
+        if turns:
+            upright = im.rotate(90 * turns, expand=True)
+            try:
+                rows, method, others = locate(detector, upright)
+                im, bounds = upright, around(rows, upright)
+            except ValueError:
+                turns = 0
     need(
         min(bounds[2] - bounds[0], bounds[3] - bounds[1]) >= 96,
         "Face too small. Choose a closer portrait.",
     )
-    return save(photo, folder, im, bounds, rows, method)
+    dest = save(photo, folder, im, bounds, rows, method, others)
+    if turns:
+        note(folder, turns)
+    return dest
 
 
-def save(photo, folder, im, bounds, rows, method):
+def save(photo, folder, im, bounds, rows, method, others=(), turns=0):
     folder.mkdir(parents=True)
     dest = folder / "source.png"
-    im.crop(bounds).save(dest)
+    patch = im.crop(bounds)
+    (patch.rotate(90 * turns, expand=True) if turns else patch).save(dest)
     (folder / "box.json").write_text(
         json.dumps(
             dict(
@@ -168,6 +215,8 @@ def save(photo, folder, im, bounds, rows, method):
                 observations=rows,
                 mode="automatic" if rows else "specified",
                 method=method,
+                ignored=list(others),
+                **(dict(turned=90 * turns) if turns else {}),
             ),
             indent=1,
         )

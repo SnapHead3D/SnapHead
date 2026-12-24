@@ -5,10 +5,12 @@ from scipy.ndimage import distance_transform_edt
 from core.wholehead.atlas import draw, head, ramp
 from PIL import Image
 from pathlib import Path
+from core.wholehead import tone
 from .junction import match
 
 SIZE = 1280
 PITCH = 6
+SHADE = 0.7
 
 
 def unit(x):
@@ -54,14 +56,15 @@ def donors(v, f, g, uv, original, weight):
             candidates.append((score, x, y, contrast, resid))
     if not candidates:
         raise ValueError("未找到可复用的皮肤样本")
-    keep = sorted(candidates)[:16]
+    # Prefer even patches. Creases and stubble would repeat all over the scalp.
+    keep = sorted(candidates)[:8]
     median = float(np.median([r[3] for r in keep]))
     tex = []
     for score, x, y, contrast, sample in keep:
         c = max(1, contrast)
         centered = sample[6:-6, 6:-6]
         centered -= centered.mean((0, 1))
-        tex.append(np.clip(centered / c, -2.35, 2.35))
+        tex.append(np.clip(centered / c, -1.5, 1.7))
     return (
         tex,
         dict(
@@ -136,8 +139,8 @@ def tile(samples, stats, seed):
     ]
     lum = standardized(rgb.mean(2))
     chroma = rgb - rgb.mean(2, keepdims=True)
-    melanin = cloud(14) * 1.95 + cloud(4.2) * 1.45
-    flush = cloud(19) * 1.25 + cloud(6) * 0.88
+    melanin = cloud(14) * 1.45 + cloud(4.2) * 1.1
+    flush = cloud(19) * 0.7 + cloud(6) * 0.5
     amp = stats["amplitude"]
     local = np.clip(1 + 0.13 * clump, 0.65, 1.4)
     pigment = (
@@ -189,7 +192,7 @@ def world_field(xyz, n, patterns):
     return (tone, slopes, gloss)
 
 
-def raster(v, f, g, uv, tile, n):
+def raster(v, f, g, uv, tile, n, light):
     idx = g == tile
     face = f[idx]
     (a, b, c) = v[face].transpose(1, 0, 2)
@@ -206,6 +209,7 @@ def raster(v, f, g, uv, tile, n):
             head.normals(v, f)[face.ravel()],
             np.repeat(unit(tangent) * sign, 3, axis=0),
             np.repeat(unit(cross) * sign, 3, axis=0),
+            light[face.ravel()],
         ]
     )
     p = np.column_stack([st.reshape(-1, 2) * (n / SIZE) - 0.5, np.zeros(face.size)])
@@ -213,6 +217,24 @@ def raster(v, f, g, uv, tile, n):
         p, np.arange(len(p)).reshape(-1, 3), (n, n), attrs, both=True
     )
     return (field, z > -1)
+
+
+def fine_level(photo, support, extra, xyz):
+    """Scale the synthetic skin so its fine contrast follows the person's own cheeks."""
+    x, y, z = np.abs(xyz[..., 0]), xyz[..., 1], xyz[..., 2]
+    luma = np.array([0.299, 0.587, 0.114], "f")
+
+    def fine(img, area):
+        lum = img.astype("f") @ luma
+        band = (lum - cv2.GaussianBlur(lum, (0, 0), 4))[area]
+        low, high = np.percentile(band, [16, 84])
+        return (high - low) / 2
+
+    cheek = (support >= 200) & (z > 60) & (x > 22) & (x < 48) & (y > -14) & (y < 16)
+    side = (support < 40) & (z > 16) & (z < 55) & (x > 55) & (np.abs(y) < 40)
+    if cheek.sum() < 1500 or side.sum() < 1500:
+        return 0.7
+    return float(np.clip(0.8 * fine(photo, cheek) / max(fine(extra, side), 1e-3), 0.3, 1.5))
 
 
 def bake(src, dest):
@@ -227,6 +249,10 @@ def bake(src, dest):
     )
     stats["seed"] = seed
     patterns = tile(samples, stats, seed)
+    level = None
+    light = tone.occlusion(v, f)
+    light = (light / np.percentile(light[f[g < 2]], 70)).clip(0, 1)
+    cavity = np.full((1824, SIZE * 2), 255, "u1")
     response = 0.405 + 0.405 * float(ramp(np.float32((stats["contrast"] - 0.2) / 5.2)))
     stats["response"] = response
     n = 1920
@@ -235,10 +261,10 @@ def bake(src, dest):
     normal[:] = [128, 128, 255]
     roughness = np.full((1824, SIZE * 2), 224, "u1")
     for part in range(2):
-        (field, inside) = raster(v, f, g, uv, part, n)
+        (field, inside) = raster(v, f, g, uv, part, n, light)
         uv_slice = np.s_[:SIZE, part * SIZE : (part + 1) * SIZE]
         strength = cv2.resize(support[uv_slice].astype("f") / 255, (n, n))
-        tone = np.zeros((n, n, 3), "f")
+        shift = np.zeros((n, n, 3), "f")
         rough = np.zeros((n, n), "f")
         encoded = np.zeros((n, n, 3), "u1")
         for y0 in range(0, n, 192):
@@ -250,7 +276,7 @@ def bake(src, dest):
             tangent = vals[:, :, 6:9]
             tangent = unit(tangent - (tangent * norm).sum(-1, keepdims=True) * norm)
             bitangent = np.cross(norm, tangent)
-            bitangent *= np.sign((bitangent * vals[:, :, 9:]).sum(-1, keepdims=True))
+            bitangent *= np.sign((bitangent * vals[:, :, 9:12]).sum(-1, keepdims=True))
             (color, slope, r) = world_field(xyz, norm, patterns)
             region = (
                 ramp((np.abs(x) - 62) / 17) * ramp((y + 48) / 17) * ramp((54 - y) / 17)
@@ -259,7 +285,7 @@ def bake(src, dest):
             crown = ramp((y - 62) / 50)
             influence = 1 - ramp((strength[block] - 0.03) / 0.93)
             gain = 1 - 0.26 * region - 0.25 * neck - 0.09 * crown
-            tone[block] = color * (influence * gain * response)[..., None]
+            shift[block] = color * (influence * gain * response)[..., None]
             facial = ramp((z - 58) / 31)
             lip = ramp((1 - ((y + 31) / 16) ** 2 - (x / 39) ** 2) * 3.5)
             lid = ramp((1 - ((y - 34) / 14) ** 2 - ((abs(x) - 31) / 21) ** 2) * 3.0)
@@ -289,19 +315,32 @@ def bake(src, dest):
         roughness[uv_slice] = np.rint(
             255 * cv2.resize(rough[i, j], (SIZE, SIZE), interpolation=cv2.INTER_AREA)
         ).astype("u1")
-        extra = cv2.resize(tone[i, j], (SIZE, SIZE), interpolation=cv2.INTER_AREA)
+        extra = cv2.resize(shift[i, j], (SIZE, SIZE), interpolation=cv2.INTER_AREA)
+        if level is None:
+            xyz = cv2.resize(field[..., :3], (SIZE, SIZE), interpolation=cv2.INTER_NEAREST)
+            level = fine_level(original[uv_slice], support[uv_slice], extra, xyz)
+            stats["level"] = level
+        extra *= level
+        ao = cv2.resize(field[..., 12][i, j], (SIZE, SIZE), interpolation=cv2.INTER_AREA)
+        cavity[uv_slice] = np.rint(255 * ao.clip(0, 1)).astype("u1")
         old = original[uv_slice].astype("f")
         old_fine = old - cv2.GaussianBlur(old, (0, 0), 1.35)
         replace = 1 - ramp(support[uv_slice].astype("f") / 205)
         extra -= old_fine * (replace * (0.85 - 0.3 * response))[:, :, None]
         extra[support[uv_slice] >= 245] = 0
-        base[uv_slice] = np.rint(
-            np.clip(original[uv_slice].astype("f") + extra, 0, 255)
-        ).astype("u1")
-        del field, i, j, inside, encoded, rough, tone
+        # The photo already carries its own shading. Add a part of it only where the skin is inferred.
+        dark = SHADE * (1 - ao.clip(0, 1)) * replace
+        old *= 1 - dark[:, :, None] * np.array([0.86, 1.0, 1.04], "f")
+        base[uv_slice] = np.rint(np.clip(old + extra, 0, 255)).astype("u1")
+        del field, i, j, inside, encoded, rough, shift
     stats["seam"] = match(base, f, g, uv, support)
     assert np.array_equal(original[:SIZE][support >= 245], base[:SIZE][support >= 245])
-    for name, img in [("base", base), ("normal", normal), ("roughness", roughness)]:
+    for name, img in [
+        ("base", base),
+        ("normal", normal),
+        ("roughness", roughness),
+        ("occlusion", cavity),
+    ]:
         path = dest / (name + ".png")
         Image.fromarray(img).save(path, compress_level=4)
         print(name, path.stat().st_size, flush=True)

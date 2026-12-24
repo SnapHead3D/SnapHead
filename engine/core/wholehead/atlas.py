@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -50,6 +51,8 @@ def smooth(v, observed, w, anchor):
 
 def make(k, dest, inputs=None, *, replay=None):
     dest.mkdir(parents=True, exist_ok=True)
+    from . import eyes, tone as regional
+
     v, src, name, path, recipe = inputs
     m = head.model()
     rgb = np.asarray(Image.open(path))
@@ -71,8 +74,22 @@ def make(k, dest, inputs=None, *, replay=None):
         rgb, d, head, look, draw, N
     )
     Image.fromarray(safe.astype("u1") * 255).save(dest / "source-valid.png")
+    lids = [eyes.LIDS[eye["center"]] for eye in eyes.EYES]
+    seen, shown = regional.measure(rgb, d["p"], safe, lids)
+    colour, eye_report = eyes.sample(rgb, d["p"], shown)
+    eye_report["blend"] = {
+        k: round(float(x), 3) for k, x in d.get("blend", {}).items() if k.startswith(("eye", "mouthSmile"))
+    }
+    (dest / "eyes.json").write_text(json.dumps(eye_report))
     eye = look.eye_uv(d) if replay is None else replay["eyes"]
-    np.savez_compressed(dest / "evidence.npz", eyes=eye[: len(v)], p=d["p"], cam=cam)
+    np.savez_compressed(
+        dest / "evidence.npz",
+        eyes=eye[: len(v)],
+        p=d["p"],
+        cam=cam,
+        iris=colour["iris"],
+        white=colour["white"],
+    )
     q, ok = chart(0, v, np.zeros((len(v), 1)))
     x, y, z = q[:, :, :3].transpose(2, 0, 1)
     trusted = (
@@ -128,7 +145,7 @@ def make(k, dest, inputs=None, *, replay=None):
     obs[sidx] = anchor + 0.5 * (low[j, i] - anchor)
     mass[sidx] = weight[j, i] * w[j, i]
     field = smooth(v, obs, mass, anchor)
-    # Fade the broader colour before the fine frequencies. This preserves
+    # Fade the broader color before the fine frequencies. This preserves
     # photographed skin texture (and brows) across the long transition.
     fine_weight = np.maximum(
         w, ramp((dist - 3) / 44) * ramp((z - 42) / 33) * ramp((y + 90) / 22) * ok
@@ -158,13 +175,12 @@ def make(k, dest, inputs=None, *, replay=None):
     tiles = []
     marks = []
     for tile in range(2):
-        surf, inside = chart(tile, v, field)
+        surf, inside = chart(tile, v, np.c_[field, m.V[: len(v)]])
         x, y, z = surf[:, :, :3].transpose(2, 0, 1)
-        ear = ramp((np.abs(x) - 66) / 14) * ramp((y + 46) / 20) * ramp((53 - y) / 16)
-        neck = ramp((-y - 58) / 85)
-        tint = ear[:, :, None] * [5, -8, -6] + neck[:, :, None] * [-6, -7, -6]
-        noise = grain(surf[:, :, :3]) * 0.61
-        prior = anchor + surf[:, :, 3:] + tint + noise
+        ratio, used = regional.gain(surf[:, :, 6:9], anchor, seen)
+        noise = grain(surf[:, :, :3]) * 0.61 * regional.strength(anchor)
+        prior = (anchor + surf[:, :, 3:6]) * ratio + noise
+        proof["tone"] = dict(seen=seen, used=used)
         fac = np.zeros_like(w) if tile else w
         full = look.blend(prior, corrected, fac)
         if not tile:

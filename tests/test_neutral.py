@@ -15,6 +15,8 @@ class StaticHead(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), h)
         self.assertIn("engine/core/wholehead/repair.py", items)
         self.assertIn("engine/core/wholehead/rest.py", items)
+        self.assertIn("engine/core/wholehead/eyes.py", items)
+        self.assertIn("engine/core/wholehead/tone.py", items)
         self.assertEqual({p for p in items if p.startswith("skills/")}, {"skills/snaphead/SKILL.md"})
 
     def test_arguments(self):
@@ -64,8 +66,15 @@ class StaticHead(unittest.TestCase):
                 (Path(folder) / f"{stem}_base.png").write_bytes(b"image")
                 return jobs.subprocess.CompletedProcess(command, 0, '{"quads": 1}\n', "")
 
+            move = Path.replace
+
+            def same_folder(src, dst):
+                # Landlock before Linux 5.19 refuses every move between folders.
+                self.assertEqual(src.parent, Path(dst).parent)
+                return move(src, dst)
+
             export = lambda **k: jobs.export(rev.parent.name, **k)
-            with patch.object(jobs, "verify"), patch.object(jobs.subprocess, "run", make):
+            with patch.object(jobs, "verify"), patch.object(jobs.subprocess, "run", make), patch.object(Path, "replace", same_folder):
                 self.assertEqual(export()["format"], "glb")
                 result = export(output=str(out))
                 self.assertEqual(result["format"], "fbx")
@@ -113,8 +122,40 @@ class StaticHead(unittest.TestCase):
             self.assertEqual((base / ".local/bin/snaphead").resolve(), new / "snaphead")
             self.assertFalse(shared.exists())
 
+    def test_deepseek_harness(self):
+        import os
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import setup_local as setup
+
+        self.assertEqual(setup.paths(["dsh"]), setup.paths(["codex"]))
+        with TemporaryDirectory() as folder:
+            env = dict(HOME=str(Path(folder) / "it's me"))
+            with patch.dict(os.environ, env):
+                os.environ.pop("DSH_HOME", None)
+                result = setup.connect("dsh")
+                self.assertEqual(result["file"], env["HOME"] + "/.dsh/profiles/web/cordis.patch.yml")
+                os.environ["DSH_HOME"] = folder
+                self.assertTrue(setup.connect("dsh")["file"].startswith(folder + "/profiles/"))
+                with patch.object(setup, "ROOT", Path(env["HOME"])):
+                    self.assertIn("it''s me/snaphead', args: [mcp]", setup.connect("dsh")["entry"])
+
+    def test_status_without_write_access(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as folder:
+            rev = Path(folder)
+            self.assertFalse(jobs.working(rev))
+            self.assertFalse((rev / ".lock").exists())
+            with jobs.acquire(rev):
+                self.assertTrue(jobs.working(rev))
+            opened = Path.open
+            with patch.object(Path, "open", lambda p, mode="r", *a, **k: self.assertEqual(mode, "rb") or opened(p, mode, *a, **k)):
+                self.assertFalse(jobs.working(rev))
+
     def test_compatible_projects(self):
-        self.assertIn("0.1.0", jobs.COMPATIBLE)
+        self.assertLess({"0.1.0", "0.2.0"}, set(jobs.COMPATIBLE))
         self.assertIn(jobs.VERSION, jobs.COMPATIBLE)
 
     def test_input_types(self):

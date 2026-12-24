@@ -1,11 +1,12 @@
 # Model notes
 
-SnapHead estimates a neutral face and fits it to an ICT FaceKit Light mesh. Exports contain base color, normal and roughness maps. The program estimates missing skin from visible areas, sometimes using the opposite side of the face.
+SnapHead estimates a neutral face and fits it to an ICT FaceKit Light mesh. Exports contain base color, normal and roughness maps. GLB and USDZ also contain ambient occlusion. The program estimates missing skin from visible areas, sometimes using the opposite side of the face.
 
 | What you see | What to check |
 | --- | --- |
 | A convincing front view | Rotate the model. The jaw depth, ears and back of the head are estimates. |
 | Dark lines or uneven skin | Compare the textured and untextured views. Lighting and expression can leave marks in the texture. |
+| Eye color that differs from the photo | The iris color comes from the photo. When the eyes are hidden or closed, a default brown is used. |
 | A strong smile or partially hidden eyes | Check the eyelids, brows, lips and teeth. Some expression may remain, and inner surfaces can overlap. |
 
 The result cannot establish identity, anatomical measurements or a medical diagnosis.

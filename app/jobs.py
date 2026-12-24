@@ -1,5 +1,6 @@
 """Local, immutable revision inputs with resumable, isolated inference stages."""
 
+import fcntl
 import hashlib
 import json
 import os
@@ -31,7 +32,7 @@ MODES = (
 )
 FORMATS = ("glb", "obj", "fbx", "usdz")
 # Releases whose projects use the same engine and file layout.
-COMPATIBLE = ("0.1.0", VERSION)
+COMPATIBLE = ("0.1.0", "0.2.0", VERSION)
 VIEWS = (
     "review",
     "front",
@@ -100,13 +101,23 @@ def acquire(folder, filename=".lock"):
     f = (folder / filename).open("a+b")
     f.seek(0)
     try:
-        import fcntl
-
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         f.close()
         raise ValueError("Busy, query status first") from None
     return f
+
+
+def working(rev):
+    """Whether a worker holds the revision. Needs read access only, so sandboxed agents can poll."""
+    try:
+        with (rev / ".lock").open("rb") as f:
+            fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except FileNotFoundError:
+        return False
+    except BlockingIOError:
+        return True
+    return False
 
 
 def tree(path):
@@ -171,11 +182,7 @@ def status(project_id, version=None):
     s = load(rev / "status.json")
     label = s["state"]
     if label == "running":
-        try:
-            acquire(rev).close()
-        except ValueError:
-            pass
-        else:
+        if not working(rev):
             s = load(rev / "status.json")
             label = "interrupted" if s["state"] == "running" else s["state"]
     plan = load(rev / "plan.json")
@@ -310,7 +317,13 @@ def polygons(rev, dst, format, exclusive):
                 "File already exists: " + str(target),
             )
         for src, target in moves.items():
-            src.replace(target)
+            # Agent sandboxes on older kernels refuse moves between folders. Copy, then rename in place.
+            part = target.with_name(".snaphead-" + secrets.token_hex(8))
+            try:
+                shutil.copyfile(src, part)
+                part.replace(target)
+            finally:
+                part.unlink(missing_ok=True)
     return dict(
         files=[str(f) for f in moves.values()], mesh=json.loads(run.stdout.splitlines()[-1])
     )

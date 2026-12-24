@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/release-v0.2.0-08C?style=flat" alt="Release v0.2.0"></a>
+  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.1"><img src="https://img.shields.io/badge/release-v0.2.1-08C?style=flat" alt="Release v0.2.1"></a>
   <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="Platform: Linux">
   <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="No GPU needed">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="License: noncommercial academic research"></a>
@@ -14,10 +14,10 @@
 <h2 align="center">Realistic 3D heads from a single photo.</h2>
 
 <p align="center">
-  Built for coding agents. Give a portrait to Claude Code, Codex or OpenCode<br>and get back a textured 3D head you can edit and open in Blender.
+  Built for coding agents. Give a portrait to Claude Code, Codex,<br>DeepSeek Harness or OpenCode and get back a textured 3D head you can edit and open in Blender.
 </p>
 
-<h3 align="center"><a href="https://snaphead3d.github.io/"><ins>View in 3D</ins></a> &nbsp;·&nbsp; <a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
+<h3 align="center"><a href="https://snaphead3d.github.io/"><ins>View in 3D</ins></a> &nbsp;·&nbsp; <a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
 
 <p align="center">
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
@@ -98,6 +98,7 @@ Works as a Skill in these agents, or in any MCP client through the local server.
 <p>
   <a href="https://docs.anthropic.com/en/docs/claude-code/overview"><kbd><img src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" alt="" width="16" valign="middle"> Claude Code</kbd></a> &nbsp;
   <a href="https://github.com/openai/codex"><kbd><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" width="16" valign="middle"> Codex</kbd></a> &nbsp;
+  <a href="https://github.com/deepseek-ai/deepseek-harness"><kbd><img src="https://www.google.com/s2/favicons?domain=deepseek.com&amp;sz=64" alt="" width="16" valign="middle"> DeepSeek Harness</kbd></a> &nbsp;
   <a href="https://opencode.ai/docs/"><kbd><img src="https://www.google.com/s2/favicons?domain=opencode.ai&amp;sz=64" alt="" width="16" valign="middle"> OpenCode</kbd></a> &nbsp;
   <a href="GUIDE.md#mcp"><kbd>+ any MCP client</kbd></a>
 </p>
@@ -106,7 +107,7 @@ Works as a Skill in these agents, or in any MCP client through the local server.
 
 ### Install with your agent
 
-Paste this into Claude Code, Codex or OpenCode on your Linux machine. Your agent checks the system, installs SnapHead with its Skill, and builds a sample head to confirm that it works.
+Paste this into Claude Code, Codex, DeepSeek Harness or OpenCode on your Linux machine. Your agent checks the system, installs SnapHead with its Skill, and builds a sample head to confirm that it works.
 
 ~~~text
 Install SnapHead on this machine and verify that it works.
@@ -125,7 +126,7 @@ Use SnapHead to turn portrait.jpg into a 3D head and export the GLB.
 
 ### Install from the command line
 
-[Download the Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz) and extract it. Run these commands in the extracted directory, replacing `portrait.jpg` with the path to your photo.
+[Download the Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/snaphead-0.2.1-linux.tar.gz) and extract it. Run these commands in the extracted directory, replacing `portrait.jpg` with the path to your photo.
 
 ~~~sh
 ./install.sh &&
@@ -141,4 +142,4 @@ Hair generation is under development.
 
 ## Learn More
 
-[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.0) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/SHA256SUMS) · [License](LICENSE)
+[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.1) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.1/SHA256SUMS) · [License](LICENSE)
