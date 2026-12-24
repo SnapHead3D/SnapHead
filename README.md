@@ -63,7 +63,7 @@ Export OBJ, FBX or USDZ with edge loops around the eyes and mouth. The skin and 
 [Export formats →](GUIDE.md#export-formats)
 
 </td>
-<td width="50%"><img src="docs/assets/topology.jpg" width="100%" alt="Wireframe of a reconstructed head made of quads, with a close-up of the edge loops around the eye"></td>
+<td width="50%"><img src="docs/assets/topology.jpg" width="100%" alt="One reconstructed head shown with its texture, as clay and as quads, with close-ups of the edge loops around the eye and mouth"></td>
 </tr>
 <tr>
 <td width="50%" valign="middle">

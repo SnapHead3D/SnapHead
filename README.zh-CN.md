@@ -63,7 +63,7 @@
 [导出格式 →](GUIDE.zh-CN.md#导出格式)
 
 </td>
-<td width="50%"><img src="docs/assets/topology.jpg" width="100%" alt="重建头模的四边面线框，以及眼周环形布线的特写"></td>
+<td width="50%"><img src="docs/assets/topology.jpg" width="100%" alt="同一个头模的贴图、灰模和四边面显示，以及眼周和嘴周的环形布线特写"></td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
