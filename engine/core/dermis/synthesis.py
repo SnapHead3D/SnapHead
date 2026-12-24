@@ -243,6 +243,9 @@ def bake(src, dest):
     (v, f, g, uv) = load(src)
     original = np.array(Image.open(src / "newAtlas.png"))
     support = np.asarray(Image.open(src / "support.png"))
+    # Only the main photo keeps its own shading. Skin from further photos comes without light and shadow.
+    lit = src / "support-main.png"
+    lit = np.asarray(Image.open(lit)) if lit.is_file() else support
     (samples, stats) = donors(v, f, g, uv, original, support)
     seed = int.from_bytes(
         hashlib.sha256(original[:SIZE].tobytes()).digest()[:4], "little"
@@ -329,7 +332,7 @@ def bake(src, dest):
         extra -= old_fine * (replace * (0.85 - 0.3 * response))[:, :, None]
         extra[support[uv_slice] >= 245] = 0
         # The photo already carries its own shading. Add a part of it only where the skin is inferred.
-        dark = SHADE * (1 - ao.clip(0, 1)) * replace
+        dark = SHADE * (1 - ao.clip(0, 1)) * (1 - ramp(lit[uv_slice].astype("f") / 205))
         old *= 1 - dark[:, :, None] * np.array([0.86, 1.0, 1.04], "f")
         base[uv_slice] = np.rint(np.clip(old + extra, 0, 255)).astype("u1")
         del field, i, j, inside, encoded, rough, shift

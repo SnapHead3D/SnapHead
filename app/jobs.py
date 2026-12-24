@@ -32,7 +32,8 @@ MODES = (
 )
 FORMATS = ("glb", "obj", "fbx", "usdz")
 # Releases whose projects use the same engine and file layout.
-COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", VERSION)
+COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", VERSION)
+MOST_PHOTOS = 5
 VIEWS = (
     "review",
     "front",
@@ -43,6 +44,7 @@ VIEWS = (
     "oblique",
     "eye",
     "mouth",
+    "photos",
 )
 HOME = (
     Path(os.environ.get("SNAPHEAD_HOME", Path.home() / ".local/share/snaphead"))
@@ -139,11 +141,13 @@ def verify(rev, final=True):
         plan["version"] in COMPATIBLE and plan["photo"] == sha(p / "input"),
         "Wrong release or photo",
     )
+    for i, digest in enumerate(plan.get("more_photos", []), 2):
+        require(digest == sha(p / f"input-{i}"), f"Photo {i} has changed")
     if final:
         require(state["state"] == "ready", "Revision is not ready")
     for stage, files in state["completed"].items():
         require(
-            stage in ("crop", "vector", "head", "skin", "preview", "check"),
+            stage in ("crop", "vector", "views", "head", "skin", "preview", "check"),
             "Unknown stage",
         )
         if stage != "check":
@@ -159,17 +163,21 @@ def verify(rev, final=True):
 
 
 def stages(rev):
-    return (["crop"] if rev.name == "v001" else []) + [
-        "vector",
-        "head",
-        "skin",
-        "check",
-        "preview",
-    ]
+    # Later versions reuse the prepared photos of the first one.
+    first = rev.name == "v001"
+    several = first and load(rev / "plan.json").get("more_photos")
+    return (
+        (["crop"] if first else [])
+        + ["vector"]
+        + (["views"] if several else [])
+        + ["head", "skin", "check", "preview"]
+    )
 
 
 def preview(rev, view):
     require(view in VIEWS, "Invalid view")
+    if view == "photos":
+        return rev / "preview/photos.jpg"
     if view in ("clay", "oblique", "eye", "mouth"):
         return rev / "head" / ("whole-" + view + ".png")
     return rev / "preview" / ("review.jpg" if view == "review" else view + ".png")
@@ -207,6 +215,12 @@ def status(project_id, version=None):
             sha256=s["completed"]["skin"]["skin.glb"],
             visual_review="required",
         )
+        photos = rev.parent / "v001/views/photos.json"
+        if photos.is_file():
+            keys = ("photo", "used", "reason", "hint")
+            result["photos"] = [{k: row[k] for k in keys if k in row} for row in load(photos)]
+            if preview(rev, "photos").is_file():
+                result["photo_review"] = str(preview(rev, "photos"))
     return result
 
 
@@ -215,9 +229,12 @@ def inspect(project_id, version=None):
     rev = revision(project(project_id), r["version"])
     verify(rev)
     report = load(rev / "vector/decision.json")["advice"]
+    used = rev / "head/photos.json"
+    if used.is_file():
+        r["photos"] = load(used)
     return dict(
         **r,
-        views={k: str(preview(rev, k)) for k in VIEWS},
+        views={k: str(preview(rev, k)) for k in VIEWS if preview(rev, k).is_file()},
         scope=report["scope"],
         regions=report["regions"],
         checks=report["checks"],
@@ -344,18 +361,7 @@ def initialize(rev, plan):
     )
 
 
-def create(
-    photo, box=None, wait=False, brow_prior=0.34, smile_fade=1.0, keep_eyes=False
-):
-    require(
-        type(brow_prior) in (int, float)
-        and 0 <= brow_prior <= 0.65
-        and type(smile_fade) in (int, float)
-        and 0 <= smile_fade <= 1
-        and type(keep_eyes) is bool,
-        "Invalid texture options",
-    )
-    material = dict(prior=brow_prior, strength=smile_fade, align=not keep_eyes)
+def readable(photo):
     from PIL import Image
 
     path = Path(photo).expanduser().resolve(strict=True)
@@ -369,6 +375,36 @@ def create(
             "Use a JPEG, MPO, PNG or WebP up to 65 MP",
         )
         im.verify()
+    return path
+
+
+def create(
+    photo,
+    box=None,
+    wait=False,
+    brow_prior=0.34,
+    smile_fade=1.0,
+    keep_eyes=False,
+    more_photos=(),
+):
+    require(
+        type(brow_prior) in (int, float)
+        and 0 <= brow_prior <= 0.65
+        and type(smile_fade) in (int, float)
+        and 0 <= smile_fade <= 1
+        and type(keep_eyes) is bool,
+        "Invalid texture options",
+    )
+    material = dict(prior=brow_prior, strength=smile_fade, align=not keep_eyes)
+    require(
+        isinstance(more_photos, (list, tuple))
+        and all(isinstance(x, (str, os.PathLike)) for x in more_photos)
+        and len(more_photos) < MOST_PHOTOS,
+        f"Use up to {MOST_PHOTOS} photos",
+    )
+    paths = [readable(x) for x in (photo, *more_photos)]
+    digests = [sha(path) for path in paths]
+    require(len(set(digests)) == len(digests), "The same photo was given twice")
     if box is not None:
         require(
             isinstance(box, list)
@@ -378,14 +414,16 @@ def create(
         )
     p = STORE / ("h-" + secrets.token_hex(8))
     p.mkdir(mode=0o700, parents=True)
-    shutil.copyfile(path, p / "input")
+    for i, path in enumerate(paths, 1):
+        shutil.copyfile(path, p / ("input" if i == 1 else f"input-{i}"))
     rev = p / "v001"
     initialize(
         rev,
         dict(
             version=VERSION,
             parent=None,
-            photo=sha(p / "input"),
+            photo=digests[0],
+            **(dict(more_photos=digests[1:]) if more_photos else {}),
             box=box,
             regions={},
             material=material,

@@ -18,6 +18,8 @@ class StaticHead(unittest.TestCase):
         self.assertIn("engine/core/wholehead/eyes.py", items)
         self.assertIn("engine/core/wholehead/tone.py", items)
         self.assertIn("engine/core/wholehead/lower.py", items)
+        for name in ("solve", "shape", "place", "paint", "agent"):
+            self.assertIn(f"engine/core/multiview/{name}.py", items)
         self.assertEqual(len(json.loads((ROOT / "engine/resources/lower/average.json").read_text())["values"]), 11248)
         self.assertEqual({p for p in items if p.startswith("skills/")}, {"skills/snaphead/SKILL.md"})
 
@@ -30,6 +32,34 @@ class StaticHead(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "texture options"):
                 jobs.create("unread", **settings)
         self.assertIn("brow_prior", protocol.TOOLS["build"][2])
+
+    def test_several_photos(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as folder, patch.object(jobs, "STORE", Path(folder).resolve() / "store"):
+            photos = []
+            for i in range(jobs.MOST_PHOTOS + 1):
+                photos.append(Path(folder) / f"{i}.jpg")
+                photos[-1].write_bytes(b"photo %d" % i)
+            with patch.object(jobs, "readable", Path), patch.object(jobs, "resume", lambda p, v, wait: jobs.STORE / p / v):
+                rev = jobs.create(photos[0], more_photos=[str(p) for p in photos[1:3]])
+                self.assertEqual((rev.parent / "input-3").read_bytes(), b"photo 2")
+                self.assertEqual(jobs.stages(rev)[:4], ["crop", "vector", "views", "head"])
+                self.assertNotIn("views", jobs.stages(rev.parent / "v002"))
+                jobs.verify(rev, final=False)
+                (rev.parent / "input-2").write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "Photo 2 has changed"):
+                    jobs.verify(rev, final=False)
+                self.assertNotIn("views", jobs.stages(jobs.create(photos[0])))
+                with self.assertRaisesRegex(ValueError, "twice"):
+                    jobs.create(photos[0], more_photos=[photos[0]])
+                for wrong in (photos[1:], "one.jpg", [1]):
+                    with self.assertRaisesRegex(ValueError, "up to 5 photos"):
+                        jobs.create(photos[0], more_photos=wrong)
+        result = protocol.call("snaphead_build", dict(photo="/a.jpg", more_photos=["b.jpg"]))
+        self.assertTrue(result["isError"])
+        self.assertIn("absolute", json.dumps(result))
 
     def test_sources(self):
         rows = json.loads((ROOT / "installer/sources.json").read_text())
@@ -157,7 +187,7 @@ class StaticHead(unittest.TestCase):
                 self.assertFalse(jobs.working(rev))
 
     def test_compatible_projects(self):
-        self.assertLess({"0.1.0", "0.2.0", "0.2.1"}, set(jobs.COMPATIBLE))
+        self.assertLess({"0.1.0", "0.2.0", "0.2.1", "0.2.2"}, set(jobs.COMPATIBLE))
         self.assertIn(jobs.VERSION, jobs.COMPATIBLE)
 
     def test_input_types(self):

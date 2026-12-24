@@ -1,6 +1,6 @@
 # SnapHead user guide
 
-[SnapHead](README.md) · [简体中文](GUIDE.zh-CN.md) · [Export formats](#export-formats) · [Regional edits](#regional-edits) · [Offline installation](#offline-installation)
+[SnapHead](README.md) · [简体中文](GUIDE.zh-CN.md) · [Several photos](#several-photos) · [Export formats](#export-formats) · [Regional edits](#regional-edits) · [Offline installation](#offline-installation)
 
 ## Installation
 
@@ -8,12 +8,12 @@ To let a coding agent do this for you, see [agent installation](README.md#instal
 
 SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 3.92 GiB.
 
-Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/snaphead-0.3.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
-grep -E '  snaphead-0[.]2[.]2-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.2.2-linux.tar.gz &&
-cd snaphead-0.2.2 &&
+grep -E '  snaphead-0[.]3[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.3.0-linux.tar.gz &&
+cd snaphead-0.3.0 &&
 ./install.sh
 ~~~
 
@@ -34,6 +34,27 @@ Run the following command in the directory containing your photo, replacing `por
 | `project` | ID for editing, exporting and restoring versions |
 
 The result is a static head without hair, accessories or an animation rig. The back of the head and occluded areas are estimates. See [model notes](MODEL_CARD.md).
+
+### Several photos
+
+Photos from other sides make the jaw, neck and profile more accurate and give the sides of the face their real skin detail. List them after the near-frontal photo, up to five photos in total. One photo of each side is a good set. Three photos take about six minutes on four CPU cores.
+
+~~~sh
+~/.local/bin/snaphead build front.jpg left.jpg right.jpg --wait
+~~~
+
+- Use sharp photos of the same person from the same period, with a similar relaxed expression.
+- Show the whole head. In a side view, keep the ear, jaw and neck in frame and hair away from them.
+- The first photo decides the face, eyes and lips, so choose the most frontal one. `--box` applies to it alone.
+
+The result has two more fields.
+
+| Field | Result |
+| --- | --- |
+| `photo_review` | Path to an image with each photo beside the head from the same direction |
+| `photos` | Which photos were used. A photo that does not fit together with the first one is left out, with the reason. |
+
+SnapHead does not check who is in a photo, so make sure that all of them show the same person.
 
 ## Export formats
 
@@ -117,7 +138,7 @@ Set these options when running `build`. Subsequent edits inherit them.
 
 Each edit creates a new version. The selected version stays active until you run `select`.
 
-The following example uses a fresh project from [single-image reconstruction](#reconstruction). Replace `h-0123456789abcdef` with its `project` ID. The edit restores the initial chin prediction in `v002` and keeps `v001` selected.
+The following example uses a fresh project from [reconstruction](#reconstruction). Replace `h-0123456789abcdef` with its `project` ID. The edit restores the initial chin prediction in `v002` and keeps `v001` selected.
 
 ~~~sh
 project=h-0123456789abcdef

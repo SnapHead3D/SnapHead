@@ -7,6 +7,7 @@ from core.gnm_compare.infer import Runner
 from core.gnm_compare.inputs import read
 
 folder = Path(sys.argv[1])
-dest = folder / "donors/photo"
+name = sys.argv[2] if len(sys.argv) > 2 else "photo"
+dest = folder / "donors" / name
 dest.mkdir()
-Runner().run("photo", read(folder / "photos/photo/input.json"), dest)
+Runner().run(name, read(folder / "photos" / name / "input.json"), dest)

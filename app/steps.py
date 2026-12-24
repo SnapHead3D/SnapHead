@@ -34,10 +34,16 @@ def run(stage, rev):
             agent.build(rev / "crop/source.png", vec)
         else:
             agent.change(base, vec, [f"{k}={v}" for k, v in plan["regions"].items()])
+    elif stage == "views":
+        from core.multiview.agent import build
+
+        more = [rev.parent / f"input-{i}" for i in range(2, len(plan["more_photos"]) + 2)]
+        build(more, base, rev / "views")
     elif stage == "head":
         from core.wholehead.agent import build
 
-        build(SimpleNamespace(base=base, choice=vec, out=head), plan["material"])
+        views = parent / "views" if plan.get("more_photos") else None
+        build(SimpleNamespace(base=base, choice=vec, out=head, views=views), plan["material"])
     elif stage in ("skin", "check"):
         from core.dermis.agent import run as apply
 
@@ -65,6 +71,12 @@ def run(stage, rev):
         for x, k in enumerate(["front", "turn"], 1):
             board.paste(Image.open(folder / (k + ".png")), (714 * x, 0))
         board.save(folder / "review.jpg", quality=94)
+        if plan.get("more_photos"):
+            from core.multiview import agent as several
+
+            photos = several.load(parent / "views", base)
+            if photos:
+                several.compare(photos, v, f, tc, mat, folder / "photos.jpg")
     else:
         raise ValueError(stage)
 

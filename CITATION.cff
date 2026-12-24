@@ -4,7 +4,7 @@ type: software
 title: "SnapHead: Realistic 3D Heads from a Single Photo"
 authors:
   - name: "SnapHead contributors"
-version: "0.2.2"
+version: "0.3.0"
 license: Apache-2.0
 repository-code: "https://github.com/SnapHead3D/SnapHead"
 url: "https://snaphead3d.github.io/"

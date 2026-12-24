@@ -12,7 +12,8 @@ def measure(src, dest):
     fac = np.asarray(Image.open(src / "support.png"))
     assert np.array_equal(old[:SIZE][fac >= 245], tex[:SIZE][fac >= 245])
     assert np.array_equal(old[SIZE:], tex[SIZE:])
-    assert not np.any(fac[:, SIZE:])
+    # Only further photos can show the back of the head.
+    assert (src / "photos.json").is_file() or not np.any(fac[:, SIZE:])
     out_stats = {}
     idx = g < 2
     attrs = uv[idx].reshape(-1, 2) * old.shape[1::-1] - 0.5

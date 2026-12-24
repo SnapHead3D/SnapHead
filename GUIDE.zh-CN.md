@@ -1,6 +1,6 @@
 # SnapHead 使用指南
 
-[项目首页](README.zh-CN.md) · [接入智能体](#接入智能体) · [局部编辑](#局部编辑) · [离线安装](#离线安装) · [English](GUIDE.md)
+[项目首页](README.zh-CN.md) · [多张照片](#多张照片) · [接入智能体](#接入智能体) · [局部编辑](#局部编辑) · [离线安装](#离线安装) · [English](GUIDE.md)
 
 ## 安装
 
@@ -8,18 +8,18 @@
 
 支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 3.92 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
 
-下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/snaphead-0.2.2-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.2/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/snaphead-0.3.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
 
 ~~~sh
-grep -E '  snaphead-0[.]2[.]2-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.2.2-linux.tar.gz &&
-cd snaphead-0.2.2 &&
+grep -E '  snaphead-0[.]3[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.3.0-linux.tar.gz &&
+cd snaphead-0.3.0 &&
 ./install.sh
 ~~~
 
 默认只安装命令行工具。要同时安装 Skill，在最后一行添加 `--codex`、`--claude`、`--dsh` 或 `--opencode`。
 
-## 单图重建
+## 重建头模
 
 在照片所在目录运行以下命令，将 `portrait.jpg` 替换为实际文件名。
 
@@ -38,6 +38,27 @@ cd snaphead-0.2.2 &&
 横躺或上下颠倒的照片通常会自动转正，请在预览中确认。
 
 输出为静态中性头模，不含头发、配饰或动画绑定。后脑和遮挡区域由模型估计。详见[模型说明](MODEL_CARD.md)。
+
+### 多张照片
+
+其他角度的照片能让下颌、脖子和侧脸轮廓更准确，侧面皮肤也会用上照片里的真实细节。把它们写在近正面照片之后，总共最多五张。左右各一张侧面照就很合适。三张照片在四个 CPU 核心上约需六分钟。
+
+~~~sh
+~/.local/bin/snaphead build front.jpg left.jpg right.jpg --wait
+~~~
+
+- 使用同一个人同一时期的清晰照片，表情相近且放松。
+- 拍到整个头部。侧面照要露出耳朵、下颌和脖子，不要被头发挡住。
+- 第一张照片决定正脸、眼睛和嘴唇，请选最正的一张。`--box` 只对第一张照片生效。
+
+返回结果多出两项。
+
+| 返回字段 | 内容 |
+| --- | --- |
+| `photo_review` | 对照图路径，每张照片旁边是同一方向的头模 |
+| `photos` | 采用了哪些照片。和第一张对不上的会被排除，并注明原因 |
+
+SnapHead 不检查照片里是谁，请自行确认都是同一个人。
 
 ### 贴图选项
 

@@ -54,7 +54,11 @@ def draw_view(
             size[0] / 2,
             0,
         ]
-    nn = head.normals(v, f) @ R
+    return shade(P, head.normals(v, f) @ R, f, tc, img, size)
+
+
+def shade(P, nn, f, tc, img, size):
+    """Draw projected vertices P with their normals nn in the frame of the viewer."""
     z = P[f].reshape(-1, 3)
     attrs = np.c_[nn[f].reshape(-1, 3), tc.reshape(-1, 2)]
     (data, dep) = draw.raster(z, np.arange(len(z)).reshape(-1, 3), size, attrs)

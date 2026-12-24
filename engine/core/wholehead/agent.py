@@ -6,6 +6,7 @@ from PIL import Image
 from . import atlas, show, audit, rest, repair, eyes, lower
 from .atlas import head, look, read, sha, N
 from core.mesh.render import surround, camera, scene
+from core.multiview import agent as several_photos, shape
 from headio.common import check
 
 
@@ -62,10 +63,15 @@ def build(args, controls):
     blink, lids = eyes.closing(data["p"], plain, data["cam"], read(dest / "eyes.json")["blend"])
     calm, offset = rest.expression(coeff)
     auto, still = [
-        surround(calm, cage[:9409] - offset[:9409])[: lower.SKIN]
+        surround(calm, cage[:9409] - offset[:9409])[:24591]
         for cage in (np.load(base / "geometry.npz")["applied"], ctx[0])
     ]
-    move, note = lower.apply(auto, np.load(base / "signals.npz")["id"], still)
+    code = np.load(base / "signals.npz")["id"]
+    several = several_photos.load(args.views, base) if getattr(args, "views", None) else None
+    if several:
+        move, note = shape.apply(auto, code, still, several["identity"])
+    else:
+        move, note = lower.apply(auto[: lower.SKIN], code, still[: lower.SKIN])
     (dest / "lower.json").write_text(json.dumps(note))
     raw, f, g, reference = rest.neutral(ctx[0], coeff, blink, move)
     final, contact = rest.relax(raw, f, g, reference[0] + reference[4])
@@ -86,6 +92,12 @@ def build(args, controls):
     )
     xyz, inside = look.skin_uv(N, final[:24591])
     texture[:N, :N] = eyes.lash_line(texture[:N, :N], xyz, inside, views)
+    if several:
+        support = np.asarray(Image.open(dest / "support.png"))
+        Image.fromarray(support).save(dest / "support-main.png")
+        texture, support, note = several_photos.color(several, texture, support, final)
+        Image.fromarray(support).save(dest / "support.png")
+        (dest / "photos.json").write_text(json.dumps(note, indent=2))
     Image.fromarray(texture).save(dest / "newAtlas.png")
     show.export(dest, final, f, tc, g)
     for key, yaw, span, center in [

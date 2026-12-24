@@ -16,7 +16,8 @@ def capabilities():
         regions=j.REGIONS,
         modes=j.MODES,
         views=j.VIEWS,
-        scope="One near-frontal portrait. Static head without hair or accessories.",
+        photos=j.MOST_PHOTOS,
+        scope="One near-frontal portrait, optionally with more photos of the same person. Static head without hair or accessories.",
         review="Open the local review image to compare versions. Hidden surfaces are estimates.",
     )
 
@@ -37,7 +38,13 @@ TOOLS = {
         {
             "photo": {
                 "type": "string",
-                "description": "Absolute local path on the host running SnapHead",
+                "description": "Absolute local path on the host running SnapHead. Near-frontal.",
+            },
+            "more_photos": {
+                "type": "array",
+                "items": {"type": "string"},
+                "maxItems": j.MOST_PHOTOS - 1,
+                "description": "Absolute paths to more photos of the same person, such as both sides. Optional.",
             },
             "brow_prior": {
                 "type": "number",
@@ -150,6 +157,11 @@ def call(name, args):
         if "photo" in args:
             j.require(
                 Path(args["photo"]).is_absolute(), "Use absolute local photo path"
+            )
+            more = args.get("more_photos", [])
+            j.require(
+                isinstance(more, list) and all(isinstance(x, str) and Path(x).is_absolute() for x in more),
+                "Use absolute local photo paths",
             )
         value = fn(**args)
         if isinstance(value, list):

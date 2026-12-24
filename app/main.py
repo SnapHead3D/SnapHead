@@ -31,9 +31,15 @@ def run():
     cmd.add_parser("mcp", help="Start local stdio MCP")
     cmd.add_parser("capabilities", help="List face regions, edit modes and preview views")
     q = cmd.add_parser(
-        "build", help="Create a head from one portrait"
+        "build", help="Create a head from one portrait, or from several photos of the same person"
     )
-    q.add_argument("photo", help="Path to a JPEG, PNG, WebP or MPO portrait")
+    q.add_argument("photo", help="Path to a near-frontal portrait as JPEG, PNG, WebP or MPO")
+    q.add_argument(
+        "more_photos",
+        nargs="*",
+        metavar="more",
+        help=f"Up to {j.MOST_PHOTOS - 1} more photos of the same person, such as both sides",
+    )
     q.add_argument(
         "--brow-prior",
         type=float,
@@ -116,7 +122,7 @@ def run():
             [h for h in setup.HOSTS if getattr(a, h)], k == "uninstall"
         )
     if k == "build":
-        return j.create(a.photo, a.box, a.wait, a.brow_prior, a.smile_fade, a.keep_eyes)
+        return j.create(a.photo, a.box, a.wait, a.brow_prior, a.smile_fade, a.keep_eyes, a.more_photos)
     if k == "edit":
         items = dict(e.split("=", 1) for e in a.changes)
         j.require(len(items) == len(a.changes), "Repeated region")

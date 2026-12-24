@@ -121,12 +121,16 @@ def field(rest, code):
 
 
 def apply(auto, code, rest):
-    """Returns the move for the outer skin, measured on the automatic head so that it never works against a regional edit.
+    """Returns the move for the outer skin, measured on the automatic head so that it never works against a regional edit."""
+    return guard(rest, field(auto, code))
 
-    Steps back if it would fold the skin of the head it is added to, or make surfaces cross.
+
+def guard(rest, d, rounds=0):
+    """Step back if the move would fold the skin of the head it is added to, or make surfaces cross.
+
+    With rounds, the move is first evened out around such places, so that they travel with the skin next to them.
     """
-    F = region()[1]
-    d = field(auto, code)
+    (F, P) = (region()[1], region()[4])
 
     def areas(v):
         (a, b, c) = v[F].transpose(1, 0, 2)
@@ -134,10 +138,33 @@ def apply(auto, code, rest):
 
     Q = Query(rest, F, np.ones(len(rest), dtype=bool))
     (before, base) = (Q(rest), areas(rest))
-    for amount in (1.0, 0.75, 0.5, 0.25, 0.0):
-        v = rest + amount * d
+
+    def test(v):
         new = areas(v)
         ratio = np.linalg.norm(new, axis=1) / np.linalg.norm(base, axis=1).clip(1e-9)
-        if ((new * base).sum(1) > 0).all() and ratio.min() > 0.25 and not Q(v) - before:
+        bad = ((new * base).sum(1) <= 0) | (ratio <= 0.25)
+        crossed = Q(v) - before
+        if rounds and crossed:
+            bad[np.unique(np.array(list(crossed)))] = True
+        return ratio, bad, crossed
+
+    evened = 0
+    for evened in range(rounds):
+        (_, bad, _) = test(rest + d)
+        if not bad.any():
             break
-    return amount * d, dict(amount=amount, largest_mm=float(np.linalg.norm(amount * d, axis=1).max()), smallest_area=float(ratio.min()))
+        near = np.zeros(len(rest))
+        near[np.unique(F[bad])] = 1
+        even = d
+        for _ in range(4 + 3 * evened):
+            near = np.maximum(near, P @ near)
+            even = P @ even
+        for _ in range(4):
+            near = (near + P @ near) / 2
+        d = d + near[:, None] * (even - d)
+    for amount in (1.0, 0.75, 0.5, 0.25, 0.0):
+        (ratio, bad, crossed) = test(rest + amount * d)
+        if not bad.any() and not crossed:
+            break
+    note = dict(amount=amount, largest_mm=float(np.linalg.norm(amount * d, axis=1).max()), smallest_area=float(ratio.min()))
+    return amount * d, dict(note, evened=evened) if rounds else note
