@@ -11,7 +11,8 @@ def capabilities():
         version=j.VERSION,
         engine="local CPU",
         network="none",
-        output="static ICT Light GLB",
+        output="static ICT Light head",
+        formats=j.FORMATS,
         regions=j.REGIONS,
         modes=j.MODES,
         views=j.VIEWS,
@@ -112,8 +113,8 @@ TOOLS = {
     ),
     "export": (
         j.export,
-        "Export checked static GLB in the project exports folder. Defaults to selected.",
-        base,
+        "Export a checked static head to the project exports folder. Defaults to the selected version as GLB, which holds triangles. OBJ, FBX and USDZ keep quads.",
+        dict(**base, format={"type": "string", "enum": list(j.FORMATS)}),
         ["project_id"],
     ),
 }

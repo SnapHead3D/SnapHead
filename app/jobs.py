@@ -8,6 +8,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -28,6 +29,9 @@ MODES = (
     "signed",
     "turn",
 )
+FORMATS = ("glb", "obj", "fbx", "usdz")
+# Releases whose projects use the same engine and file layout.
+COMPATIBLE = ("0.1.0", VERSION)
 VIEWS = (
     "review",
     "front",
@@ -121,7 +125,7 @@ def verify(rev, final=True):
     require(state["plan"] == sha(rev / "plan.json"), "Changed plan")
     plan = load(rev / "plan.json")
     require(
-        plan["version"] == VERSION and plan["photo"] == sha(p / "input"),
+        plan["version"] in COMPATIBLE and plan["photo"] == sha(p / "input"),
         "Wrong release or photo",
     )
     if final:
@@ -236,29 +240,79 @@ def select(project_id, version, expected):
     return status(project_id, version)
 
 
-def export(project_id, version=None, output=None):
+def export(project_id, version=None, output=None, format=None):
     p = project(project_id)
     rev = revision(p, version or load(p / "project.json")["selected"])
     verify(rev)
-    src = rev / "skin/skin.glb"
+    if format is None:
+        format = Path(output).suffix[1:].lower() if output else "glb"
+    require(format in FORMATS, "Choose an output format: " + ", ".join(FORMATS))
     dst = (
         Path(output).expanduser().absolute()
         if output
-        else p / "exports" / (rev.name + ".glb")
+        else p / "exports" / (rev.name + "." + format)
     )
-    require(dst.suffix.lower() == ".glb", "Expected .glb output")
+    require(dst.suffix.lower() == "." + format, f"Expected .{format} output")
     if output:
         require(
             not dst.resolve().is_relative_to(STORE),
             "Use an output outside the project store",
         )
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if output or not dst.exists():
-        with src.open("rb") as inp, dst.open("xb") as out:
-            shutil.copyfileobj(inp, out)
-    require(not dst.is_symlink() and sha(dst) == sha(src), "Export verification failed")
+    result = dict(file=str(dst), format=format, version=rev.name)
+    if format == "glb":
+        src = rev / "skin/skin.glb"
+        if output or not dst.exists():
+            with src.open("rb") as inp, dst.open("xb") as out:
+                shutil.copyfileobj(inp, out)
+        require(
+            not dst.is_symlink() and sha(dst) == sha(src), "Export verification failed"
+        )
+    else:
+        result.update(polygons(rev, dst, format, bool(output)))
+    return dict(**result, sha256=sha(dst), bytes=dst.stat().st_size)
+
+
+def polygons(rev, dst, format, exclusive):
+    """Write a quad-dominant mesh and any companion files next to it."""
+    # Material and scene files refer to their neighbors by name, so avoid spaces and symbols.
+    stem = re.sub(r"[^\w.-]", "_", dst.stem)
+    with tempfile.TemporaryDirectory(prefix=".snaphead-", dir=dst.parent) as folder:
+        tmp = Path(folder)
+        run = subprocess.run(
+            [
+                sys.executable,
+                "-X",
+                "utf8",
+                "-IB",
+                str(ROOT / "app/steps.py"),
+                "export",
+                str(rev),
+                str(tmp),
+                stem,
+                format,
+            ],
+            env=child_env(tmp),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+        )
+        require(run.returncode == 0, "Export failed: " + run.stderr.strip()[-600:])
+        main = tmp / f"{stem}.{format}"
+        moves = {main: dst}
+        moves.update({f: dst.parent / f.name for f in sorted(tmp.iterdir()) if f.is_file() and f != main})
+        for src, target in moves.items():
+            # OBJ and FBX exports of one head share the same maps. Anything else stays untouched.
+            shared = src != main and target.is_file() and sha(target) == sha(src)
+            require(
+                not target.is_symlink()
+                and (shared or not (exclusive and target.exists())),
+                "File already exists: " + str(target),
+            )
+        for src, target in moves.items():
+            src.replace(target)
     return dict(
-        file=str(dst), version=rev.name, sha256=sha(dst), bytes=dst.stat().st_size
+        files=[str(f) for f in moves.values()], mesh=json.loads(run.stdout.splitlines()[-1])
     )
 
 

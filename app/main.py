@@ -70,7 +70,7 @@ def run():
             "edit": "Try a shape change in a new version",
             "select": "Switch the selected version",
             "resume": "Continue an interrupted job",
-            "export": "Copy a GLB from the selected or specified version",
+            "export": "Export the selected or specified version as GLB, OBJ, FBX or USDZ",
             "check": "Verify project files and show the model checksum",
         }[k])
         q.add_argument("project")
@@ -91,7 +91,12 @@ def run():
         if k in ["edit", "resume"]:
             q.add_argument("--wait", action="store_true", help="Wait for the result and print model and review paths")
         if k == "export":
-            q.add_argument("--out", help="New .glb path outside the project folder")
+            q.add_argument(
+                "--format",
+                choices=j.FORMATS,
+                help="Defaults to the --out extension, or glb. The other formats keep quads.",
+            )
+            q.add_argument("--out", help="New file path outside the project folder")
     a = p.parse_args()
     k = a.action
     if k == "mcp":
@@ -123,7 +128,7 @@ def run():
     if k == "select":
         return j.select(a.project, a.version, a.expected)
     if k == "export":
-        return j.export(a.project, a.version, a.out)
+        return j.export(a.project, a.version, a.out, a.format)
     if k == "check":
         r = j.inspect(a.project, a.version)
         return dict(

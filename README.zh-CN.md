@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/release-v0.1.0-08C?style=flat" alt="版本 v0.1.0"></a>
+  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/release-v0.2.0-08C?style=flat" alt="版本 v0.2.0"></a>
   <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="平台：Linux">
   <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="无需 GPU">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="许可：非商业学术研究"></a>
@@ -17,7 +17,7 @@
   为编程 Agent 打造。把人像照片交给 Claude Code、Codex 或 OpenCode，<br>就能得到带贴图、可继续编辑、可导入 Blender 的三维头模。
 </p>
 
-<h3 align="center"><a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
+<h3 align="center"><a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
 
 <p align="center">
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="输入照片与重建头模的侧转视图，点击放大"></a>
@@ -52,6 +52,18 @@
 
 </td>
 <td width="50%"><img src="docs/assets/textures.jpg" width="100%" alt="同一个头模的基础色、法线、粗糙度和网格"></td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 四边面网格
+
+可导出 OBJ、FBX 或 USDZ，眼周和嘴周布线成环。皮肤和头皮全部为四边面，所有头模使用同一套拓扑。
+
+[导出格式 →](GUIDE.zh-CN.md#导出格式)
+
+</td>
+<td width="50%"><img src="docs/assets/topology.jpg" width="100%" alt="重建头模的四边面线框，以及眼周环形布线的特写"></td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
@@ -113,7 +125,7 @@
 
 ### 用命令行安装
 
-[下载 Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz)并解压。在解压后的目录中运行以下命令，将 `portrait.jpg` 替换为照片路径。
+[下载 Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz)并解压。在解压后的目录中运行以下命令，将 `portrait.jpg` 替换为照片路径。
 
 ~~~sh
 ./install.sh &&
@@ -129,4 +141,4 @@
 
 ## 更多信息
 
-[使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.1.0) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/SHA256SUMS) · [许可](LICENSE)
+[使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.0) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/SHA256SUMS) · [许可](LICENSE)

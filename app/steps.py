@@ -70,4 +70,9 @@ def run(stage, rev):
 
 
 if __name__ == "__main__":
-    run(sys.argv[1], Path(sys.argv[2]))
+    if sys.argv[1] == "export":
+        from core.wholehead.exchange import write
+
+        print(json.dumps(write(*sys.argv[2:])))
+    else:
+        run(sys.argv[1], Path(sys.argv[2]))

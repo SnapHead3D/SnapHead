@@ -45,6 +45,78 @@ class StaticHead(unittest.TestCase):
         self.assertTrue(protocol.call("other_capabilities", {})["isError"])
         self.assertTrue(protocol.call("snaphead_build", {})["isError"])
 
+    def test_export_formats(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        prop = protocol.TOOLS["export"][2]["format"]
+        self.assertEqual(prop["enum"], list(jobs.FORMATS))
+        with TemporaryDirectory() as folder, patch.object(jobs, "STORE", Path(folder).resolve() / "store"):
+            rev = jobs.STORE / ("h-" + "0" * 16) / "v001"
+            (rev / "skin").mkdir(parents=True)
+            (rev / "skin/skin.glb").write_bytes(b"model")
+            jobs.write(rev.parent / "project.json", dict(selected="v001"))
+            out = Path(folder) / "head.fbx"
+
+            def make(command, **_):
+                folder, stem, kind = command[-3:]
+                (Path(folder) / f"{stem}.{kind}").write_bytes(b"mesh")
+                (Path(folder) / f"{stem}_base.png").write_bytes(b"image")
+                return jobs.subprocess.CompletedProcess(command, 0, '{"quads": 1}\n', "")
+
+            export = lambda **k: jobs.export(rev.parent.name, **k)
+            with patch.object(jobs, "verify"), patch.object(jobs.subprocess, "run", make):
+                self.assertEqual(export()["format"], "glb")
+                result = export(output=str(out))
+                self.assertEqual(result["format"], "fbx")
+                self.assertEqual({Path(f).name for f in result["files"]}, {"head.fbx", "head_base.png"})
+                self.assertEqual(result["mesh"], {"quads": 1})
+                # Another format of the same head reuses its maps, other files are never replaced.
+                self.assertEqual(export(output=str(out.with_suffix(".obj")))["format"], "obj")
+                (Path(folder) / "face_base.png").write_bytes(b"unrelated")
+                with self.assertRaisesRegex(ValueError, "face_base.png"):
+                    export(output=str(Path(folder) / "face.fbx"))
+                self.assertFalse((Path(folder) / "face.fbx").exists())
+                self.assertEqual((Path(folder) / "face_base.png").read_bytes(), b"unrelated")
+                for options, message in [
+                    (dict(output=str(out)), "already exists"),
+                    (dict(output=str(out.with_suffix(".stl"))), "Choose an output format"),
+                    (dict(output=str(out.with_suffix(".obj")), format="usdz"), "Expected .usdz"),
+                    (dict(output=str(jobs.STORE / "head.obj")), "outside the project store"),
+                ]:
+                    with self.assertRaisesRegex(ValueError, message):
+                        export(**options)
+                # The default location belongs to the project, so repeated exports replace it.
+                self.assertEqual(export(format="obj"), export(format="obj"))
+
+    def test_upgrade_moves_skill_links(self):
+        import os
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import setup_local as setup
+
+        with TemporaryDirectory() as folder:
+            base = Path(folder).resolve()
+            old, new = base / "opt/0.1.0", base / "opt/0.2.0"
+            for release in (old, new):
+                (release / "skills/snaphead").mkdir(parents=True)
+                (release / "snaphead").touch()
+            env = dict(HOME=str(base), CLAUDE_CONFIG_DIR=str(base / ".claude"))
+            claude = base / ".claude/skills/snaphead"
+            shared = base / ".agents/skills/snaphead"
+            with patch.object(setup, "doctor"), patch.dict(os.environ, env):
+                with patch.object(setup, "ROOT", old):
+                    setup.install(["claude"])
+                with patch.object(setup, "ROOT", new), patch.dict(os.environ, SNAPHEAD_SWITCH_FROM=str(old)):
+                    setup.install([])
+            self.assertEqual(claude.resolve(), new / "skills/snaphead")
+            self.assertEqual((base / ".local/bin/snaphead").resolve(), new / "snaphead")
+            self.assertFalse(shared.exists())
+
+    def test_compatible_projects(self):
+        self.assertIn("0.1.0", jobs.COMPATIBLE)
+        self.assertIn(jobs.VERSION, jobs.COMPATIBLE)
+
     def test_input_types(self):
         from unittest.mock import patch, MagicMock
         import types

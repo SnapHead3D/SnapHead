@@ -12,7 +12,7 @@ Each pair shows the input photo on the left and a rotated view of the generated 
 
 ## Credits
 
-[Digital Reality Lab](https://www.digitalrealitylab.com/), 2025. [HSRD-100](https://huggingface.co/datasets/digitalrealitylab/HSRD-100), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The gallery uses `HSR0028-Body-058_A02.jpg` and `HSR0102-Body-073_A02.JPG`. The [agent](../docs/assets/agent.jpg), [texture](../docs/assets/textures.jpg) and [region](../docs/assets/regions.jpg) images use `HSR0040-Body-004_A02.jpg` and `HSR0042-Body-018_A02.jpg`. [Dataset citation](https://www.digitalrealitylab.com/blog/hsrd-100/).
+[Digital Reality Lab](https://www.digitalrealitylab.com/), 2025. [HSRD-100](https://huggingface.co/datasets/digitalrealitylab/HSRD-100), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The gallery and the [topology](../docs/assets/topology.jpg) image use `HSR0028-Body-058_A02.jpg` and `HSR0102-Body-073_A02.JPG`. The [agent](../docs/assets/agent.jpg), [texture](../docs/assets/textures.jpg) and [region](../docs/assets/regions.jpg) images use `HSR0040-Body-004_A02.jpg` and `HSR0042-Body-018_A02.jpg`. [Dataset citation](https://www.digitalrealitylab.com/blog/hsrd-100/).
 
 Modified for orientation, cropping, resizing, reconstruction and rendering. The same license covers our contributions to these images. Respect likeness and privacy rights. No endorsement is implied.
 
@@ -22,6 +22,6 @@ Modified for orientation, cropping, resizing, reconstruction and rendering. The 
 
 ![Iris, input portrait, front view and turned view](iris-review.jpg)
 
-[Iris](iris.png) is a fictional adult created with OpenAI image generation. [Download the GLB](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-iris.zip).
+[Iris](iris.png) is a fictional adult created with OpenAI image generation. [Download the model](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-iris.zip) as GLB and USDZ.
 
-[Iris](iris.png) 是用 OpenAI 图像生成工具创作的虚构成人肖像。[下载三维模型](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-iris.zip)。
+[Iris](iris.png) 是用 OpenAI 图像生成工具创作的虚构成人肖像。[下载三维模型](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-iris.zip)，含 GLB 和 USDZ。

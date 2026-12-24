@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/release-v0.1.0-08C?style=flat" alt="Release v0.1.0"></a>
+  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/release-v0.2.0-08C?style=flat" alt="Release v0.2.0"></a>
   <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="Platform: Linux">
   <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="No GPU needed">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic-08C?style=flat" alt="License: noncommercial academic research"></a>
@@ -17,7 +17,7 @@
   Built for coding agents. Give a portrait to Claude Code, Codex or OpenCode<br>and get back a textured 3D head you can edit and open in Blender.
 </p>
 
-<h3 align="center"><a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
+<h3 align="center"><a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
 
 <p align="center">
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
@@ -52,6 +52,18 @@ One GLB holds the mesh with base color, normal and roughness maps for the face, 
 
 </td>
 <td width="50%"><img src="docs/assets/textures.jpg" width="100%" alt="One reconstructed head split into base color, normal, roughness and mesh views"></td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Clean Quads
+
+Export OBJ, FBX or USDZ with edge loops around the eyes and mouth. The skin and scalp are all quads, and every head shares the same topology.
+
+[Export formats →](GUIDE.md#export-formats)
+
+</td>
+<td width="50%"><img src="docs/assets/topology.jpg" width="100%" alt="Wireframe of a reconstructed head made of quads, with a close-up of the edge loops around the eye"></td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
@@ -113,7 +125,7 @@ Use SnapHead to turn portrait.jpg into a 3D head and export the GLB.
 
 ### Install from the command line
 
-[Download the Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz) and extract it. Run these commands in the extracted directory, replacing `portrait.jpg` with the path to your photo.
+[Download the Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz) and extract it. Run these commands in the extracted directory, replacing `portrait.jpg` with the path to your photo.
 
 ~~~sh
 ./install.sh &&
@@ -129,4 +141,4 @@ Hair generation is under development.
 
 ## Learn More
 
-[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.1.0) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/SHA256SUMS) · [License](LICENSE)
+[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.2.0) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/SHA256SUMS) · [License](LICENSE)

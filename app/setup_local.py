@@ -101,6 +101,10 @@ def install(hosts, remove=False):
         doctor(True)
     previous = os.environ.get("SNAPHEAD_SWITCH_FROM")
     old = Path(previous).resolve() if previous and not remove else None
+    if old:
+        # The installer does not know about Skills added later with `snaphead install`.
+        every = paths(HOSTS)
+        links.update({dst: rel for dst, rel in every.items() if owned(dst, rel, old)})
     pending = []
     for dst, rel in links.items():
         if os.path.lexists(dst):

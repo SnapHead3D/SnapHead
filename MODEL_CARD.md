@@ -1,6 +1,6 @@
 # Model notes
 
-SnapHead estimates a neutral face and fits it to an ICT FaceKit Light mesh. The GLB contains base color, normal and roughness maps. The program estimates missing skin from visible areas, sometimes using the opposite side of the face.
+SnapHead estimates a neutral face and fits it to an ICT FaceKit Light mesh. Exports contain base color, normal and roughness maps. The program estimates missing skin from visible areas, sometimes using the opposite side of the face.
 
 | What you see | What to check |
 | --- | --- |

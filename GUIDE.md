@@ -1,6 +1,6 @@
 # SnapHead user guide
 
-[SnapHead](README.md) · [简体中文](GUIDE.zh-CN.md) · [Regional edits](#regional-edits) · [Offline installation](#offline-installation)
+[SnapHead](README.md) · [简体中文](GUIDE.zh-CN.md) · [Export formats](#export-formats) · [Regional edits](#regional-edits) · [Offline installation](#offline-installation)
 
 ## Installation
 
@@ -8,12 +8,12 @@ To let a coding agent do this for you, see [agent installation](README.md#instal
 
 SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 3.92 GiB.
 
-Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
-grep -E '  snaphead-0[.]1[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.1.0-linux.tar.gz &&
-cd snaphead-0.1.0 &&
+grep -E '  snaphead-0[.]2[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.2.0-linux.tar.gz &&
+cd snaphead-0.2.0 &&
 ./install.sh
 ~~~
 
@@ -29,11 +29,36 @@ Run the following command in the directory containing your photo, replacing `por
 
 | Field | Result |
 | --- | --- |
-| `model` | Path to the GLB, ready to import into Blender |
+| `model` | Path to the GLB |
 | `review` | Path to a preview with the input crop and two views of the model |
 | `project` | ID for editing, exporting and restoring versions |
 
 The result is a static head without hair, accessories or an animation rig. The back of the head and occluded areas are estimates. See [model notes](MODEL_CARD.md).
+
+## Export formats
+
+`export` writes a GLB by default. GLB can only store triangles, so choose another format when you need quads. Replace `PROJECT` with your project ID.
+
+~~~sh
+~/.local/bin/snaphead export PROJECT --format usdz
+~~~
+
+| Format | Faces | Textures | Units |
+| --- | --- | --- | --- |
+| `glb` | Triangles | Base color, normal and roughness in one file | Meters |
+| `usdz` | Quads | Base color, normal and roughness in one file | Meters |
+| `fbx` | Quads | Linked base color and normal files. Roughness is saved beside them. | Centimeters |
+| `obj` | Quads | Linked base color file. Normal and roughness are saved beside it. | Meters |
+
+About 99% of the faces are quads. The skin and scalp contain no triangles. The few that remain are in the eyes, gums, teeth and the edges of the sockets. All formats describe the same surface, and the quad formats weld the skin, scalp and sockets into one mesh.
+
+For Blender, use `usdz` to get quads with the complete material. Keep the files of an FBX or OBJ export in one folder. When you connect a normal or roughness map by hand, set its color space to Non-Color or Raw. The normal map uses the OpenGL convention, so flip its green channel for Unreal Engine.
+
+To choose the location, use `--out` with a new filename. The extension selects the format.
+
+~~~sh
+~/.local/bin/snaphead export PROJECT --out "$PWD/head.fbx"
+~~~
 
 ## Agent integration
 
@@ -45,7 +70,7 @@ The CLI and Skill use the same local installation. To add a Skill after installi
 | Claude Code | `~/.local/bin/snaphead install --claude` |
 | OpenCode | `~/.local/bin/snaphead install --opencode` |
 
-> Use SnapHead to reconstruct a head from `portrait.jpg`, export the GLB and return its path.
+> Use SnapHead to reconstruct a head from `portrait.jpg`, export an FBX with quads and return its path.
 
 ### MCP
 

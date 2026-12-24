@@ -8,12 +8,12 @@
 
 支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 3.92 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
 
-下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/snaphead-0.1.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.1.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/snaphead-0.2.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.2.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
 
 ~~~sh
-grep -E '  snaphead-0[.]1[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.1.0-linux.tar.gz &&
-cd snaphead-0.1.0 &&
+grep -E '  snaphead-0[.]2[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.2.0-linux.tar.gz &&
+cd snaphead-0.2.0 &&
 ./install.sh
 ~~~
 
@@ -29,7 +29,7 @@ cd snaphead-0.1.0 &&
 
 | 返回字段 | 内容 |
 | --- | --- |
-| `model` | 可直接导入 Blender 的 GLB 文件路径 |
+| `model` | GLB 文件路径 |
 | `review` | 原图裁切、正面和侧转视图组成的预览图路径 |
 | `project` | 用于继续编辑、导出和恢复版本的项目编号 |
 
@@ -47,6 +47,31 @@ cd snaphead-0.1.0 &&
 | `--brow-prior 0` | 双眉均不可见时关闭眉形估计 |
 | `--keep-eyes` | 保留初始眼周贴图 |
 
+## 导出格式
+
+`export` 默认导出 GLB。GLB 只能保存三角面，需要四边面时请选择其他格式。将 `PROJECT` 替换为项目编号。
+
+~~~sh
+~/.local/bin/snaphead export PROJECT --format usdz
+~~~
+
+| 格式 | 面 | 贴图 | 单位 |
+| --- | --- | --- | --- |
+| `glb` | 三角面 | 基础色、法线、粗糙度，全部在一个文件内 | 米 |
+| `usdz` | 四边面 | 基础色、法线、粗糙度，全部在一个文件内 | 米 |
+| `fbx` | 四边面 | 已关联基础色和法线图，粗糙度图保存在同一目录 | 厘米 |
+| `obj` | 四边面 | 已关联基础色图，法线和粗糙度图保存在同一目录 | 米 |
+
+约 99% 的面是四边面，皮肤和头皮不含三角面，少量三角面位于眼球、牙龈、牙齿和眼窝口腔边缘。各格式的表面形状相同。三种四边面格式把皮肤、头皮和眼窝口腔焊接为一个网格。
+
+在 Blender 中推荐使用 `usdz`，可同时得到四边面和完整材质。FBX 和 OBJ 的各个文件需放在同一目录。手动连接法线图或粗糙度图时，将色彩空间设为 Non-Color 或 Raw。法线图采用 OpenGL 约定，用于 Unreal Engine 时需翻转绿色通道。
+
+用 `--out` 指定新文件名，可以选择保存位置，格式由扩展名决定。
+
+~~~sh
+~/.local/bin/snaphead export PROJECT --out "$PWD/head.fbx"
+~~~
+
 ## 接入智能体
 
 已有命令行工具时，执行对应命令添加 Skill，然后新开会话。
@@ -57,7 +82,7 @@ cd snaphead-0.1.0 &&
 | Claude Code | `~/.local/bin/snaphead install --claude` |
 | OpenCode | `~/.local/bin/snaphead install --opencode` |
 
-> 用 SnapHead 根据当前目录的 `portrait.jpg` 重建头模，导出 GLB 并返回文件路径。
+> 用 SnapHead 根据当前目录的 `portrait.jpg` 重建头模，导出四边面 FBX 并返回文件路径。
 
 如需本地 MCP 服务，执行 `~/.local/bin/snaphead connect codex` 获取注册命令，核对后运行。其他客户端将 `codex` 替换为 `claude` 或 `opencode`。MCP 使用标准输入输出。
 
