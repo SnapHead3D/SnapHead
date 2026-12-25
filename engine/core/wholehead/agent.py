@@ -9,6 +9,14 @@ from core.mesh.render import surround, camera, scene
 from core.multiview import agent as several_photos, shape
 from headio.common import check
 
+# Turn, height of the picture in mm and its center.
+CLOSE = dict(
+    clay=(0, 274, (0, 18, 27)),
+    oblique=(-42, 274, (0, 18, 27)),
+    eye=(-15, 96, (0, 32, 95)),
+    mouth=(-22, 109, (0, -20, 104)),
+)
+
 
 def prepare(base, choice, dest):
     from core.vectorfit.agent import verify
@@ -100,15 +108,8 @@ def build(args, controls):
         (dest / "photos.json").write_text(json.dumps(note, indent=2))
     Image.fromarray(texture).save(dest / "newAtlas.png")
     show.export(dest, final, f, tc, g)
-    for key, yaw, span, center in [
-        ("clay", 0, 274, (0, 18, 27)),
-        ("oblique", -42, 274, (0, 18, 27)),
-        ("eye", -15, 96, (0, 32, 95)),
-        ("mouth", -22, 109, (0, -20, 104)),
-    ]:
-        show.draw_view(final, f, tc, None, yaw, span, center).save(
-            dest / f"whole-{key}.png"
-        )
+    for key, view in CLOSE.items():
+        show.draw_view(final, f, tc, None, *view).save(dest / f"whole-{key}.png")
     np.savez_compressed(
         dest / "form.npz",
         v=final,

@@ -103,12 +103,12 @@ class View:
         return np.linalg.norm(self.points - self.look(m, identity)[0], axis=1) / self.size
 
 
-def cost(m, views, identity, prior, precision):
+def cost(m, views, identity, prior, precision, focal=FOCAL):
     total = float(precision @ (identity - prior) ** 2)
     for view in views:
         n = view.error(m, identity) / NOISE
         total += float((view.weight**2 * 2 * ROBUST**2 * (np.sqrt(1 + (n / ROBUST) ** 2) - 1)).sum())
-        total += float(((view.expression - view.predicted) ** 2).sum() / EXPRESSION**2 + view.zoom**2 / FOCAL**2)
+        total += float(((view.expression - view.predicted) ** 2).sum() / EXPRESSION**2 + view.zoom**2 / focal**2)
     return total
 
 
@@ -143,7 +143,7 @@ def equations(m, view, identity):
     return stack(shared), stack(own), (d * k[:, None]).ravel()
 
 
-def solve(views, steps=14):
+def solve(views, steps=14, focal=FOCAL):
     """Gauss-Newton on all photos at once, with the parameters of each photo eliminated first."""
     m = model()
     prior = np.mean([view.identity for view in views], axis=0)
@@ -156,9 +156,9 @@ def solve(views, steps=14):
         np.full(3, 1e-2),
         np.full(joints - 3, 1 / NECK**2),
         np.full(3, 1e-2),
-        1 / FOCAL**2,
+        1 / focal**2,
     ]
-    now = cost(m, views, identity, prior, precision)
+    now = cost(m, views, identity, prior, precision, focal)
     for _ in range(steps):
         H = np.diag(precision)
         g = precision * (prior - identity)
@@ -181,7 +181,7 @@ def solve(views, steps=14):
                 x = step * (S[:, -1] - S[:, :-1] @ change)
                 turn, shift = x[n : n + joints].reshape(-1, 3), x[n + joints : -1]
                 view.restore((e + x[:n], r + turn, t + shift, zoom + float(x[-1])))
-            new = cost(m, views, identity, prior, precision)
+            new = cost(m, views, identity, prior, precision, focal)
             if new < now:
                 break
         else:

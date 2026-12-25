@@ -1,7 +1,7 @@
 """Source-only packaging and argument checks, no portrait or runtime needed."""
 
 from pathlib import Path
-import hashlib, json, sys, unittest
+import hashlib, json, shutil, sys, unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "app"))
@@ -20,6 +20,9 @@ class StaticHead(unittest.TestCase):
         self.assertIn("engine/core/wholehead/lower.py", items)
         for name in ("solve", "shape", "place", "paint", "agent"):
             self.assertIn(f"engine/core/multiview/{name}.py", items)
+        for name in ("fields", "shape", "camera", "picture", "agent"):
+            self.assertIn(f"engine/core/sliders/{name}.py", items)
+        self.assertIn("engine/resources/sliders.json", items)
         self.assertEqual(len(json.loads((ROOT / "engine/resources/lower/average.json").read_text())["values"]), 11248)
         self.assertEqual({p for p in items if p.startswith("skills/")}, {"skills/snaphead/SKILL.md"})
 
@@ -32,6 +35,46 @@ class StaticHead(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "texture options"):
                 jobs.create("unread", **settings)
         self.assertIn("brow_prior", protocol.TOOLS["build"][2])
+
+    def test_sliders(self):
+        most = jobs.ranges()
+        self.assertEqual(most["jaw-width-left"], most["jaw-width"])
+        self.assertNotIn("chin-length-left", most)
+        for name, row in jobs.sliders().items():
+            self.assertLess(0, row["just_visible"], name)
+            self.assertLess(row["just_visible"], row["clearly_visible"], name)
+            self.assertLessEqual(row["clearly_visible"], row["range"][1], name)
+            for guide in ("GUIDE.md", "GUIDE.zh-CN.md"):
+                lines = (ROOT / guide).read_text(encoding="utf-8").splitlines()
+                line = next(x for x in lines if x.startswith(f"| `{name}`"))
+                self.assertIn(f"| ±{row['range'][1]} | {row['clearly_visible']} |", line)
+                self.assertEqual("*" in line, "one_side" in row, name)
+        shown = protocol.TOOLS["edit"][2]["sliders"]["properties"]
+        self.assertEqual({k: v["maximum"] for k, v in shown.items()}, most)
+
+    def test_edits(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        def plan(rev, final=True):
+            return jobs.load(rev / "plan.json")
+
+        with TemporaryDirectory() as folder, patch.object(jobs, "STORE", Path(folder).resolve() / "store"):
+            photo = Path(folder) / "0.jpg"
+            photo.write_bytes(b"photo")
+            with patch.object(jobs, "readable", Path), patch.object(jobs, "resume", lambda p, v, wait: jobs.STORE / p / v):
+                key = jobs.create(photo).parent.name
+                with patch.object(jobs, "verify", plan):
+                    rev = jobs.edit(key, "v001", {"jaw-width": -8}, ["cheekbone-width"])
+                    self.assertEqual(rev.name, "v002")
+                    self.assertEqual(jobs.stages(rev), ["head", "skin", "preview"])
+                    self.assertEqual(plan(rev)["parent"], "v001")
+                    for wrong in ({}, {"chin": "full"}, {"jaw-width": 13}, {"jaw-width": True}, {"jaw-width": float("nan")}, {"jaw": 1}):
+                        with self.assertRaises(ValueError):
+                            jobs.edit(key, "v001", wrong)
+                    for keep in (["jaw"], ["jaw-width"], "jaw"):
+                        with self.assertRaises(ValueError):
+                            jobs.edit(key, "v001", {"jaw-width": -8}, keep)
 
     def test_several_photos(self):
         from tempfile import TemporaryDirectory
@@ -46,7 +89,9 @@ class StaticHead(unittest.TestCase):
                 rev = jobs.create(photos[0], more_photos=[str(p) for p in photos[1:3]])
                 self.assertEqual((rev.parent / "input-3").read_bytes(), b"photo 2")
                 self.assertEqual(jobs.stages(rev)[:4], ["crop", "vector", "views", "head"])
-                self.assertNotIn("views", jobs.stages(rev.parent / "v002"))
+                # An edit made with 0.3.0 or earlier repeats all steps except those that prepare the photos.
+                shutil.copytree(rev, rev.parent / "v002")
+                self.assertEqual(jobs.stages(rev.parent / "v002")[:2], ["vector", "head"])
                 jobs.verify(rev, final=False)
                 (rev.parent / "input-2").write_bytes(b"changed")
                 with self.assertRaisesRegex(ValueError, "Photo 2 has changed"):
@@ -187,7 +232,7 @@ class StaticHead(unittest.TestCase):
                 self.assertFalse(jobs.working(rev))
 
     def test_compatible_projects(self):
-        self.assertLess({"0.1.0", "0.2.0", "0.2.1", "0.2.2"}, set(jobs.COMPATIBLE))
+        self.assertLess({"0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0"}, set(jobs.COMPATIBLE))
         self.assertIn(jobs.VERSION, jobs.COMPATIBLE)
 
     def test_input_types(self):

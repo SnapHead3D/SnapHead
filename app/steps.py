@@ -23,17 +23,24 @@ def run(stage, rev):
     vec = rev / "vector"
     head = rev / "head"
     skin = rev / "skin"
-    if stage == "crop":
+    if plan.get("sliders") and stage in ("head", "skin"):
+        from core.sliders import agent
+
+        previous = rev.parent / plan["parent"]
+        if stage == "head":
+            agent.head(parent, previous, head, plan["sliders"], plan["keep"])
+        else:
+            agent.skin(previous, rev)
+    elif stage == "crop":
         from core.portrait.crop import crop
 
         crop(rev.parent / "input", rev / "crop", plan["box"])
     elif stage == "vector":
         from core.vectorfit import agent
 
-        if rev == parent:
-            agent.build(rev / "crop/source.png", vec)
-        else:
-            agent.change(base, vec, [f"{k}={v}" for k, v in plan["regions"].items()])
+        if rev != parent:
+            raise ValueError("Edits by region ended with SnapHead 0.3.0. Start this edit again with sliders")
+        agent.build(rev / "crop/source.png", vec)
     elif stage == "views":
         from core.multiview.agent import build
 
@@ -58,6 +65,9 @@ def run(stage, rev):
         from PIL import Image
         import numpy as np
 
+        from core.sliders.camera import locate
+        from core.sliders.picture import compare
+
         folder = rev / "preview"
         folder.mkdir()
         v, f, _, tc = load(head)
@@ -71,6 +81,13 @@ def run(stage, rev):
         for x, k in enumerate(["front", "turn"], 1):
             board.paste(Image.open(folder / (k + ".png")), (714 * x, 0))
         board.save(folder / "review.jpg", quality=94)
+        known = sorted(rev.parent.glob("v*/preview/camera.json"))
+        camera = json.loads(known[0].read_text()) if known else locate(parent)
+        (folder / "camera.json").write_text(json.dumps(camera))
+        heads = {rev.name: v}
+        if plan.get("sliders"):
+            heads = {plan["parent"]: load(rev.parent / plan["parent"] / "head")[0], **heads}
+        compare(parent, camera, heads, tc, mat, folder)
         if plan.get("more_photos"):
             from core.multiview import agent as several
 
@@ -87,4 +104,9 @@ if __name__ == "__main__":
 
         print(json.dumps(write(*sys.argv[2:])))
     else:
-        run(sys.argv[1], Path(sys.argv[2]))
+        rev = Path(sys.argv[2])
+        try:
+            run(sys.argv[1], rev)
+        except Exception as e:
+            (rev / ".error").write_text(str(e)[-600:], encoding="utf-8")
+            raise

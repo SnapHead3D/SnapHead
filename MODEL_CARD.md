@@ -13,4 +13,4 @@ SnapHead estimates a neutral face and fits it to an ICT FaceKit Light mesh. Expo
 
 The result cannot establish identity, anatomical measurements or a medical diagnosis.
 
-[Model sources and licenses](THIRD_PARTY.md) · [Editing a head](GUIDE.md#regional-edits)
+[Model sources and licenses](THIRD_PARTY.md) · [Editing a head](GUIDE.md#editing-a-head)

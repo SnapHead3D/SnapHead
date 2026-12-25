@@ -2,6 +2,7 @@
 
 import numpy as np
 import cv2
+from scipy import sparse
 from PIL import Image
 from headio.common import check
 from .atlas import head, draw, look, N, ramp
@@ -61,10 +62,42 @@ def contact_test(f, g, v):
     return pairs, target, count
 
 
-def _solve(v, f, g, rest, center):
+def neighbors(f, g):
+    """Average over the adjacent vertices of the outer skin."""
+    a, b, c = f[g <= 1].T
+    i, j = np.r_[a, b, b, c, c, a], np.r_[b, a, c, b, a, c]
+    m = sparse.coo_matrix((np.ones(len(i)), (i, j)), (f.max() + 1,) * 2).tocsr()
+    m.data[:] = 1
+    return sparse.diags(1 / np.asarray(m.sum(1)).ravel().clip(1)) @ m
+
+
+def untangle(v, t, n, hits, average, wanted=None, steps=12):
+    """Smooth the skin right around crossing triangles, a little at a time, until none cross."""
+    x = v.copy()
+    for _ in range(steps):
+        crossing = [p for p in hits(x) if max(p) < n and (wanted is None or wanted[p[0]])]
+        if not crossing:
+            return x
+        w = np.zeros(len(v))
+        w[np.unique(t[np.ravel(crossing)])] = 1
+        for _ in range(2):
+            w = np.maximum(w, 0.7 * ((average @ w) > 0) * (1.4 * (average @ w)).clip(0, 1))
+        w[14062:24591] = 0
+        x += 0.5 * w[:, None] * (average @ x - x)
+
+
+def _solve(v, f, g, rest, center, tidy=False):
     hits, t, n = contact_test(f, g, v)
     s = refine(head.model().V[:24591])[0]
     a, y, z = abs(s[:, 0]), s[:, 1], s[:, 2]
+    start = v
+    if tidy:
+        # A deep upper lid crease can touch itself, far from the lips.
+        average = neighbors(f, g)
+        v = untangle(v, t, n, hits, average, s[t].mean(1)[:, 1] > 15)
+        if v is None:
+            raise UnresolvedContact("Unresolved eyelid crease")
+        tidied = float(abs(v - start).max())
     # Revert only the additional local correction if the neutral nose intersects itself.
     mask = ramp((35 - a) / 14) * ramp((33 - abs(y)) / 18) * ramp((z - 70) / 10)
     mask[14062:24591] = 0
@@ -118,7 +151,12 @@ def _solve(v, f, g, rest, center):
     ]:
         x = w.copy()
         x[:, 1] += amount * local
-        if hits(x):
+        opened = x
+        left = hits(x)
+        if tidy and 0 < len(left) <= 40:
+            x = untangle(x, t, n, hits, average)
+            left = x is None
+        if left:
             continue
         ref = s.copy()
         ref[:, 1] += amount * local
@@ -126,6 +164,14 @@ def _solve(v, f, g, rest, center):
         if amount:
             patch = (local[f[g <= 1]] != 0).any(1)
             n0[patch] = normals(ref)[patch]
+        if x is not opened:
+            # The crossing corner faced nowhere in particular. Follow the skin around it.
+            skin = f[g <= 1]
+            patch = (x != opened).any(1)[skin].any(1)
+            around = np.zeros_like(v)
+            for i in range(3):
+                np.add.at(around, skin[:, i], normals(x))
+            n0[patch] = head.norm((average @ around)[skin[patch]].mean(1))
         nw, ng = normals(web(x)), normals(rounded(x))
         if not all(
             np.min((a * b).sum(1)) > limit
@@ -154,6 +200,7 @@ def _solve(v, f, g, rest, center):
         arch_retreat=retreat,
         corner_relief=amount,
         lip=report["status"],
+        **(dict(tidied=max(tidied, float(abs(x - opened).max()))) if tidy else {}),
         inner_peak=report.get("max_mm", 0),
         visible={k: counts(s) for k, s in report["after"].items()},
     )
@@ -239,6 +286,9 @@ def relax(v, f, g, rest):
         offset = np.average(delta, axis=0, weights=w**3)
         x += 0.6 * w[:, None] * (delta - offset).clip(-0.6, 0.6)
     check(np.max(abs(x - v)) <= 0.360001, "Excessive corner adjustment")
-    final, report = _solve(x, f, g, rest, 0.33)
-    report["inner_corner_peak"] = float(np.linalg.norm(x - v, axis=1).max())
-    return final, report
+    try:
+        final, report = _solve(x, f, g, rest, 0.33)
+        report["inner_corner_peak"] = float(np.linalg.norm(x - v, axis=1).max())
+        return final, report
+    except UnresolvedContact:
+        return _solve(v, f, g, rest, 0.33, tidy=True)

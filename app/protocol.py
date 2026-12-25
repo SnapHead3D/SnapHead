@@ -13,12 +13,12 @@ def capabilities():
         network="none",
         output="static ICT Light head",
         formats=j.FORMATS,
-        regions=j.REGIONS,
-        modes=j.MODES,
+        sliders=j.sliders(),
+        slider_unit="Millimeters, added to the parent version. A width counts both sides together. With -left or -right only that side of the person moves, by the full amount. Changes under 0.25 mm are not reported.",
         views=j.VIEWS,
         photos=j.MOST_PHOTOS,
         scope="One near-frontal portrait, optionally with more photos of the same person. Static head without hair or accessories.",
-        review="Open the local review image to compare versions. Hidden surfaces are estimates.",
+        review="Open compare and close to judge an edit against its parent and the photo. Hidden surfaces are estimates.",
     )
 
 
@@ -28,7 +28,7 @@ base = {"project_id": ID, "version": VER}
 TOOLS = {
     "capabilities": (
         capabilities,
-        "Get installed controls, scope and review limitations.",
+        "List every slider with its effect, range and visible steps in millimeters, plus scope and file formats.",
         {},
         [],
     ),
@@ -91,20 +91,24 @@ TOOLS = {
     ),
     "edit": (
         j.edit,
-        "Edit regions in a new version. The parent stays selected.",
+        "Move named parts of the head by millimeters in a new version. Reports the real change of every part and gives before and after pictures. The selected version stays selected.",
         dict(
             project_id=ID,
             parent=VER,
-            regions={
+            sliders={
                 "type": "object",
                 "minProperties": 1,
-                "properties": {
-                    k: {"type": "string", "enum": list(j.MODES)} for k in j.REGIONS
-                },
+                "properties": {k: {"type": "number", "minimum": -x, "maximum": x} for k, x in j.ranges().items()},
                 "additionalProperties": False,
+                "description": "Millimeters to add to the parent version, for example jaw-width -8. See capabilities.",
+            },
+            keep={
+                "type": "array",
+                "items": {"type": "string", "enum": list(j.ranges())},
+                "description": "Neighboring parts to hold in place. Optional.",
             },
         ),
-        ["project_id", "parent", "regions"],
+        ["project_id", "parent", "sliders"],
     ),
     "select": (
         j.select,

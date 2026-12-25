@@ -1,6 +1,6 @@
 # SnapHead 使用指南
 
-[项目首页](README.zh-CN.md) · [多张照片](#多张照片) · [接入智能体](#接入智能体) · [局部编辑](#局部编辑) · [离线安装](#离线安装) · [English](GUIDE.md)
+[项目首页](README.zh-CN.md) · [多张照片](#多张照片) · [接入智能体](#接入智能体) · [修改脸型](#修改脸型) · [离线安装](#离线安装) · [English](GUIDE.md)
 
 ## 安装
 
@@ -8,12 +8,12 @@
 
 支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 3.92 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
 
-下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/snaphead-0.3.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/snaphead-0.4.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
 
 ~~~sh
-grep -E '  snaphead-0[.]3[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.3.0-linux.tar.gz &&
-cd snaphead-0.3.0 &&
+grep -E '  snaphead-0[.]4[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.4.0-linux.tar.gz &&
+cd snaphead-0.4.0 &&
 ./install.sh
 ~~~
 
@@ -128,18 +128,30 @@ dsh headless --add-dir ~/.local/share/snaphead "用 SnapHead 把 portrait.jpg �
 
 默认项目目录为 `~/.local/share/snaphead/projects`，其中包含原始照片、面部测量值、网格和预览。重建在本机完成。外部智能体可能按其自身配置将预览发送给模型服务商。
 
-## 局部编辑
+## 修改脸型
 
-新项目从 `v001` 开始。以下示例在新版本中恢复下巴的初始预测，原版本仍处于选中状态。运行前将 `h-0123456789abcdef` 替换为 `build` 返回的 `project`。
+每个滑杆调整头部的一处，其他部位保持不动。从额头到脖子共 28 个，数值以毫米为单位。每次修改都会生成新版本，用时不到一分钟，原版本仍处于选中状态。
+
+新项目从 `v001` 开始。以下示例把下颌收窄 8 毫米、下巴加长 3 毫米，保存为 `v002`。运行前将 `h-0123456789abcdef` 替换为 `build` 返回的 `project`。
 
 ~~~sh
 project=h-0123456789abcdef
 hf="$HOME/.local/bin/snaphead"
-"$hf" edit "$project" --parent v001 --set chin=full --wait
-"$hf" inspect "$project" --version v002
+"$hf" edit "$project" --parent v001 --set jaw-width=-8 --set chin-length=3 --wait
 ~~~
 
-对比两版 `review` 预览图后，如需采用新版，在同一终端执行以下命令。导出位置应在项目目录外，文件名不能与现有文件重复。
+| 字段 | 内容 |
+| --- | --- |
+| `compare` | 整头对比图的路径，包含照片、两版在照片上的轮廓，以及两版的正面和左右侧前方 |
+| `close` | 局部对比图的路径，放大显示眼、鼻、嘴、下半脸和左右侧面 |
+| `moved_mm` | 每个滑杆实际移动的毫米数 |
+| `also_moved_mm` | 随之移动 0.25 毫米以上的相邻部位 |
+| `reduced` | 改动过大会让皮肤折叠时出现，说明实际采用的比例，多见于眼皮、嘴唇和鼻头 |
+| `check_skin` | 改动较大、可能留下折痕时出现，说明该看哪个部位 |
+
+想让某个相邻部位保持不动，用 `--keep` 加上它的名字，例如 `--keep chin-width`。
+
+如需采用新版，在同一终端执行以下命令。导出位置应在项目目录外，文件名不能与现有文件重复。
 
 ~~~sh
 "$hf" select "$project" --expected v001 --version v002 &&
@@ -154,19 +166,44 @@ hf="$HOME/.local/bin/snaphead"
 
 已有项目可用 `"$hf" history "$project"` 查看版本。`--expected` 必须与当前选中的版本一致。
 
-### 区域与模式
+### 滑杆
 
-每个 `--set 区域=模式` 改动一处，相邻区域之间有平滑过渡。区域名为 `forehead` 额头、`orbit` 眼周、`nose` 鼻部、`cheek` 面颊、`malar` 颧骨、`mouth` 口周、`chin` 下巴、`jaw` 下颌。
+数值在 `--parent` 所指版本的基础上累加。想继续加大改动，从 `v002` 开始；想换一组数值重试，从 `v001` 开始。
 
-| 模式 | 形变 |
-| --- | --- |
-| `direction` | 默认模式，同时调整方向和幅度 |
-| `stable` | 使用从配对视图学习的形状估计 |
-| `full` | 恢复该区域的初始预测 |
-| `zero` | 向基础模板收敛 |
-| `prior` | 按该区域估计的幅度缩放初始形变 |
-| `positive`、`signed` | 沿初始方向调整幅度，后者允许反向 |
-| `turn` | 保留分区幅度，调整形变方向 |
+| 滑杆 | 作用 | 范围（毫米） | 明显可见（毫米） |
+| --- | --- | --- | --- |
+| `forehead-forward` | 额头更饱满（+）或更平（−） | ±5 | 4 |
+| `brow-forward` | 眉骨更突出（+）或更平（−） | ±3 | 2 |
+| `temple-width` \* | 太阳穴处的宽度 | ±8 | 6 |
+| `eye-size` | 整只眼睛更大（+）或更小（−） | ±3 | 2 |
+| `eye-open` | 眼睛睁得更大（+）或更小（−） | ±2 | 1.5 |
+| `eye-distance` | 两眼距离更远（+）或更近（−） | ±5 | 3.5 |
+| `eye-height` | 眼睛位置更高（+）或更低（−） | ±3 | 2.5 |
+| `ear-size` \* | 耳朵更大（+）或更小（−） | ±8 | 6 |
+| `ear-flare` \* | 耳朵更外张（+）或更贴头（−） | ±7 | 5 |
+| `ear-height` \* | 耳朵位置更高（+）或更低（−） | ±6 | 5 |
+| `nose-width` \* | 鼻翼宽度 | ±8 | 3 |
+| `nose-forward` | 鼻尖更向前（+）或更靠后（−） | ±5 | 3 |
+| `nose-tip-up` | 鼻尖上翘（+）或下垂（−） | ±4 | 3 |
+| `nose-tip-width` | 鼻头更圆钝（+）或更窄（−） | ±3 | 2.5 |
+| `nose-length` | 鼻子更长（+）或更短（−） | ±5 | 3 |
+| `nose-bridge` | 鼻梁更高（+）或更平（−） | ±4 | 2.5 |
+| `cheekbone-width` \* | 颧骨处的宽度 | ±10 | 6 |
+| `cheek-width` \* | 颧骨与下颌角之间的脸宽 | ±12 | 8 |
+| `cheek-fullness` \* | 鼻子两侧的脸颊更饱满（+）或更凹（−） | ±4 | 3 |
+| `mouth-width` | 嘴的宽度 | ±8 | 6 |
+| `upper-lip` | 上唇更厚（+）或更薄（−） | ±2 | 1.5 |
+| `lower-lip` | 下唇更厚（+）或更薄（−） | ±2 | 1.5 |
+| `jaw-width` \* | 下颌角处的宽度 | ±12 | 8 |
+| `chin-width` | 下巴宽度 | ±12 | 9 |
+| `chin-length` | 下巴更长（+）或更短（−） | ±8 | 4 |
+| `chin-forward` | 下巴更向前（+）或更靠后（−） | ±7 | 4 |
+| `double-chin` | 颏下皮肤更松垂（+）或更紧（−） | ±8 | 6 |
+| `neck-width` | 脖子宽度 | ±14 | 10 |
+
+宽度按左右合计，`jaw-width=-8` 表示每侧各收 4 毫米。
+
+\* 这些滑杆可以只改一侧，在名称后加 `-left` 或 `-right`，例如 `jaw-width-left=-4` 让这一侧收 4 毫米。左右以照片中人物自身为准。
 
 ## 离线安装
 

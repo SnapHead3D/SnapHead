@@ -151,28 +151,3 @@ def verify(path):
                 np.testing.assert_allclose(v, final[k], atol=1e-06, rtol=1e-08)
     check(not advice["checks"]["new"], "new contact")
     return (rec, z, fields)
-
-
-def change(src, dst, edits):
-    (rec, z, fields) = verify(src)
-    for value in edits:
-        (region, mode) = value.split("=", 1)
-        check(
-            region in names
-            and mode
-            in [
-                "prior",
-                "positive",
-                "signed",
-                "direction",
-                "turn",
-                "stable",
-                "full",
-                "zero",
-            ],
-            "unsupported setting",
-        )
-        fields[names.index(region)] = mode
-    dst.mkdir(parents=True, exist_ok=False)
-    np.savez_compressed(dst / "signals.npz", **z)
-    return issue(dst, z, dict(rgb=rec["source"]["rgb"], previous=rec["id"]), fields)

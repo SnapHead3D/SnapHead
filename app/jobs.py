@@ -19,23 +19,14 @@ VERSION = (
     if (ROOT / "VERSION").is_file()
     else "unknown"
 )
-REGIONS = ("forehead", "orbit", "nose", "cheek", "malar", "mouth", "chin", "jaw")
-MODES = (
-    "direction",
-    "stable",
-    "full",
-    "zero",
-    "prior",
-    "positive",
-    "signed",
-    "turn",
-)
 FORMATS = ("glb", "obj", "fbx", "usdz")
 # Releases whose projects use the same engine and file layout.
-COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", VERSION)
+COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0", VERSION)
 MOST_PHOTOS = 5
 VIEWS = (
     "review",
+    "compare",
+    "close",
     "front",
     "turn",
     "profile",
@@ -97,6 +88,36 @@ def revision(p, key):
     path = p / key
     require(path.is_dir() and not path.is_symlink(), "Unknown revision")
     return path
+
+
+def sliders():
+    """Every slider by name, with its range in millimeters. Some also exist for one side of the person."""
+    table = {}
+    for name, row in load(ROOT / "engine/resources/sliders.json").items():
+        share = 0.5 if row.get("sides") == "half" else 1
+        table[name] = dict(
+            does=row["does"],
+            range=[-row["most"], row["most"]],
+            just_visible=row["just_visible"],
+            clearly_visible=row["clearly_visible"],
+        )
+        if "sides" in row:
+            table[name]["one_side"] = dict(
+                names=[name + "-left", name + "-right"],
+                range=[-row["most"], row["most"]],
+                just_visible=share * row["just_visible"],
+                clearly_visible=share * row["clearly_visible"],
+            )
+    return table
+
+
+def ranges():
+    """Largest change of every slider name, sides included."""
+    most = {}
+    for name, row in sliders().items():
+        for key in [name, *row.get("one_side", {}).get("names", [])]:
+            most[key] = row["range"][1]
+    return most
 
 
 def acquire(folder, filename=".lock"):
@@ -163,9 +184,12 @@ def verify(rev, final=True):
 
 
 def stages(rev):
+    plan = load(rev / "plan.json")
+    if plan.get("sliders"):
+        return ["head", "skin", "preview"]
     # Later versions reuse the prepared photos of the first one.
     first = rev.name == "v001"
-    several = first and load(rev / "plan.json").get("more_photos")
+    several = first and plan.get("more_photos")
     return (
         (["crop"] if first else [])
         + ["vector"]
@@ -180,7 +204,7 @@ def preview(rev, view):
         return rev / "preview/photos.jpg"
     if view in ("clay", "oblique", "eye", "mouth"):
         return rev / "head" / ("whole-" + view + ".png")
-    return rev / "preview" / ("review.jpg" if view == "review" else view + ".png")
+    return rev / "preview" / (view + (".jpg" if view in ("review", "compare", "close") else ".png"))
 
 
 def status(project_id, version=None):
@@ -215,6 +239,12 @@ def status(project_id, version=None):
             sha256=s["completed"]["skin"]["skin.glb"],
             visual_review="required",
         )
+        for view in ("compare", "close"):
+            if preview(rev, view).is_file():
+                result[view] = str(preview(rev, view))
+        if plan.get("sliders"):
+            result["sliders"] = plan["sliders"]
+            result.update(load(rev / "head/sliders.json"))
         photos = rev.parent / "v001/views/photos.json"
         if photos.is_file():
             keys = ("photo", "used", "reason", "hint")
@@ -228,7 +258,8 @@ def inspect(project_id, version=None):
     r = status(project_id, version)
     rev = revision(project(project_id), r["version"])
     verify(rev)
-    report = load(rev / "vector/decision.json")["advice"]
+    made = rev if (rev / "vector").is_dir() else rev.parent / "v001"
+    report = load(made / "vector/decision.json")["advice"]
     used = rev / "head/photos.json"
     if used.is_file():
         r["photos"] = load(used)
@@ -236,7 +267,6 @@ def inspect(project_id, version=None):
         **r,
         views={k: str(preview(rev, k)) for k in VIEWS if preview(rev, k).is_file()},
         scope=report["scope"],
-        regions=report["regions"],
         checks=report["checks"],
         neutral=load(rev / "head/detail.json"),
         warning=report["warning"],
@@ -425,7 +455,6 @@ def create(
             photo=digests[0],
             **(dict(more_photos=digests[1:]) if more_photos else {}),
             box=box,
-            regions={},
             material=material,
         ),
     )
@@ -433,19 +462,26 @@ def create(
     return resume(p.name, rev.name, wait)
 
 
-def edit(project_id, parent, regions, wait=False):
-    require(
-        isinstance(regions, dict)
-        and regions
-        and all(k in REGIONS and v in MODES for k, v in regions.items()),
-        "Invalid region or mode",
-    )
+def edit(project_id, parent, sliders, keep=(), wait=False):
+    """Move named parts by millimeters, starting from any finished version."""
+    most = ranges()
+    require(isinstance(sliders, dict) and sliders, "Set at least one slider")
+    require(isinstance(keep, (list, tuple)), "Expected a list of sliders to keep")
+    for k in [*sliders, *keep]:
+        require(k in most, f"Unknown slider {k}. List them with: snaphead capabilities")
+    for k, x in sliders.items():
+        require(
+            type(x) in (int, float) and 0 < abs(x) <= most[k],
+            f"{k} accepts millimeters from -{most[k]} to {most[k]}, except 0",
+        )
+    require(not set(sliders) & set(keep), "A slider cannot be both set and kept")
     p = project(project_id)
     with acquire(p):
         meta = load(p / "project.json")
-        require(meta["selected"] == parent, "Stale parent. Select that version first.")
         plan = verify(revision(p, parent))
-        plan.update(parent=parent, regions={**plan["regions"], **regions})
+        # The first version of a project measures how far later ones have moved.
+        verify(p / "v001")
+        plan.update(version=VERSION, parent=parent, sliders=sliders, keep=list(keep))
         rev = p / f"v{int(meta['latest'][1:]) + 1:03d}"
         initialize(rev, plan)
         meta["latest"] = rev.name
@@ -532,7 +568,9 @@ def _compute(p, rev, version, fd):
                     rev / (".partial-" + stage + "-" + secrets.token_hex(5))
                 )
             print("START", stage, flush=True)
-            subprocess.run(
+            reason = rev / ".error"
+            reason.unlink(missing_ok=True)
+            run = subprocess.run(
                 [
                     sys.executable,
                     "-X",
@@ -545,8 +583,10 @@ def _compute(p, rev, version, fd):
                 env=env,
                 stdout=sys.stderr,
                 pass_fds=(fd,),
-                check=True,
             )
+            if run.returncode:
+                told = reason.read_text(encoding="utf-8") if reason.is_file() else ""
+                raise RuntimeError(told or f"The {stage} step stopped with code {run.returncode}. See the log")
             s["completed"][stage] = {} if stage == "check" else tree(rev / stage)
             s["seconds"][stage] = round(time.monotonic() - start, 3)
             write(record, s)

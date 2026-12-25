@@ -29,7 +29,7 @@ def run():
         "connect", help="Print optional host MCP registration command"
     ).add_argument("host", choices=setup.HOSTS)
     cmd.add_parser("mcp", help="Start local stdio MCP")
-    cmd.add_parser("capabilities", help="List face regions, edit modes and preview views")
+    cmd.add_parser("capabilities", help="List sliders, preview views and file formats")
     q = cmd.add_parser(
         "build", help="Create a head from one portrait, or from several photos of the same person"
     )
@@ -73,7 +73,7 @@ def run():
             "status": "Show progress and output paths",
             "inspect": "Verify a version and list its preview images",
             "history": "List versions and the current selection",
-            "edit": "Try a shape change in a new version",
+            "edit": "Move named parts of the head by millimeters, in a new version",
             "select": "Switch the selected version",
             "resume": "Continue an interrupted job",
             "export": "Export the selected or specified version as GLB, OBJ, FBX or USDZ",
@@ -83,14 +83,21 @@ def run():
         if k not in ["history", "edit"]:
             q.add_argument("--version", required=k == "select")
         if k == "edit":
-            q.add_argument("--parent", required=True)
+            q.add_argument("--parent", required=True, help="Version to start from. The first is v001")
             q.add_argument(
                 "--set",
                 dest="changes",
                 action="append",
                 required=True,
-                metavar="REGION=MODE",
-                help="For example, chin=full. See snaphead capabilities.",
+                metavar="SLIDER=MM",
+                help="For example jaw-width=-8. Added to what the parent has. Repeat for more sliders. See snaphead capabilities",
+            )
+            q.add_argument(
+                "--keep",
+                action="append",
+                default=[],
+                metavar="SLIDER",
+                help="Hold a neighboring part in place, for example cheekbone-width. Repeat for more parts",
             )
         if k == "select":
             q.add_argument("--expected", required=True)
@@ -124,9 +131,15 @@ def run():
     if k == "build":
         return j.create(a.photo, a.box, a.wait, a.brow_prior, a.smile_fade, a.keep_eyes, a.more_photos)
     if k == "edit":
-        items = dict(e.split("=", 1) for e in a.changes)
-        j.require(len(items) == len(a.changes), "Repeated region")
-        return j.edit(a.project, a.parent, items, a.wait)
+        items = {}
+        for change in a.changes:
+            name, _, mm = change.partition("=")
+            j.require(name not in items, "Repeated slider " + name)
+            try:
+                items[name] = float(mm)
+            except ValueError:
+                j.require(False, f"Expected {name}=MILLIMETERS, for example jaw-width=-8")
+        return j.edit(a.project, a.parent, items, a.keep, a.wait)
     if k == "resume":
         return j.resume(a.project, a.version, a.wait)
     if k == "history":

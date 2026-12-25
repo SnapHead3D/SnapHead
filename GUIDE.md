@@ -1,6 +1,6 @@
 # SnapHead user guide
 
-[SnapHead](README.md) · [简体中文](GUIDE.zh-CN.md) · [Several photos](#several-photos) · [Export formats](#export-formats) · [Regional edits](#regional-edits) · [Offline installation](#offline-installation)
+[SnapHead](README.md) · [简体中文](GUIDE.zh-CN.md) · [Several photos](#several-photos) · [Export formats](#export-formats) · [Editing a head](#editing-a-head) · [Offline installation](#offline-installation)
 
 ## Installation
 
@@ -8,12 +8,12 @@ To let a coding agent do this for you, see [agent installation](README.md#instal
 
 SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 3.92 GiB.
 
-Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/snaphead-0.3.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/snaphead-0.4.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
-grep -E '  snaphead-0[.]3[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.3.0-linux.tar.gz &&
-cd snaphead-0.3.0 &&
+grep -E '  snaphead-0[.]4[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.4.0-linux.tar.gz &&
+cd snaphead-0.4.0 &&
 ./install.sh
 ~~~
 
@@ -134,20 +134,30 @@ Set these options when running `build`. Subsequent edits inherit them.
 | `--brow-prior 0` | Disable eyebrow estimation when both brows are hidden. |
 | `--keep-eyes` | Preserve the initial eye texture. |
 
-## Regional edits
+## Editing a head
 
-Each edit creates a new version. The selected version stays active until you run `select`.
+Sliders reshape one part of the head at a time and leave the rest in place. There are 28 of them, from the forehead to the neck, and their values are in millimeters. Each edit creates a new version and takes less than a minute. The selected version stays active until you run `select`.
 
-The following example uses a fresh project from [reconstruction](#reconstruction). Replace `h-0123456789abcdef` with its `project` ID. The edit restores the initial chin prediction in `v002` and keeps `v001` selected.
+The following example uses a fresh project from [reconstruction](#reconstruction). Replace `h-0123456789abcdef` with its `project` ID. The edit makes the jaw 8 mm narrower and the chin 3 mm longer in `v002`.
 
 ~~~sh
 project=h-0123456789abcdef
 hf="$HOME/.local/bin/snaphead"
-"$hf" edit "$project" --parent v001 --set chin=full --wait
-"$hf" inspect "$project" --version v002
+"$hf" edit "$project" --parent v001 --set jaw-width=-8 --set chin-length=3 --wait
 ~~~
 
-Compare the two `review` images. To keep the edit, run the next commands in the same shell. Export requires a new filename outside the project directory.
+| Field | Result |
+| --- | --- |
+| `compare` | Path to an image with the photo, the outlines of both versions on it, and both versions from the front and from each side |
+| `close` | Path to an image with the eyes, nose, mouth, lower face and both sides at a larger size |
+| `moved_mm` | How far each slider moved the head |
+| `also_moved_mm` | Neighboring parts that moved along by 0.25 mm or more |
+| `reduced` | Appears when the full change would fold the skin, with the share that was applied. This is most common at the eyelids, the lips and the tip of the nose. |
+| `check_skin` | Appears when a large change may leave a visible bend, with the part to look at |
+
+To hold a neighboring part in place, add `--keep` with its name, for example `--keep chin-width`.
+
+To keep the edit, run the next commands in the same shell. Export requires a new filename outside the project directory.
 
 ~~~sh
 "$hf" select "$project" --expected v001 --version v002 &&
@@ -162,19 +172,44 @@ Compare the two `review` images. To keep the edit, run the next commands in the 
 
 The exported `head.glb` stays unchanged. For an existing project, run `"$hf" history "$project"` to find the selected version. Its ID must match `--expected`.
 
-### Shape controls
+### Sliders
 
-Use `--set REGION=MODE` for each change. Regions overlap near their boundaries. Available regions are `forehead`, `orbit` (eye area), `nose`, `cheek`, `malar` (cheekbone), `mouth`, `chin` and `jaw`.
+Values add to the version named by `--parent`. Start from `v002` to go further, or from `v001` to try other values.
 
-| Mode | Effect |
-| --- | --- |
-| `direction` | Adjust both direction and strength. This is the default. |
-| `stable` | Use a fit trained on paired views. |
-| `full` | Use the initial prediction for the region. |
-| `zero` | Move the region toward the template. |
-| `prior` | Scale the initial shape by the estimated regional strength. |
-| `positive` or `signed` | Fit strength along the initial direction. Of these two modes, only `signed` allows reversal. |
-| `turn` | Keep the regional strength and adjust the direction. |
+| Slider | Effect | Range in mm | Clearly visible from |
+| --- | --- | --- | --- |
+| `forehead-forward` | Forehead rounder (+) or flatter (−) | ±5 | 4 |
+| `brow-forward` | Brow ridge more (+) or less (−) prominent | ±3 | 2 |
+| `temple-width` \* | Width at the temples | ±8 | 6 |
+| `eye-size` | Whole eyes larger (+) or smaller (−) | ±3 | 2 |
+| `eye-open` | Eyes open wider (+) or less (−) | ±2 | 1.5 |
+| `eye-distance` | Eyes further apart (+) or closer together (−) | ±5 | 3.5 |
+| `eye-height` | Eyes higher (+) or lower (−) | ±3 | 2.5 |
+| `ear-size` \* | Ears larger (+) or smaller (−) | ±8 | 6 |
+| `ear-flare` \* | Ears stick out more (+) or lie closer to the head (−) | ±7 | 5 |
+| `ear-height` \* | Ears higher (+) or lower (−) | ±6 | 5 |
+| `nose-width` \* | Width of the nose at the nostrils | ±8 | 3 |
+| `nose-forward` | Tip of the nose further forward (+) or back (−) | ±5 | 3 |
+| `nose-tip-up` | Tip of the nose turned up (+) or down (−) | ±4 | 3 |
+| `nose-tip-width` | Tip of the nose rounder (+) or finer (−) | ±3 | 2.5 |
+| `nose-length` | Nose longer (+) or shorter (−) | ±5 | 3 |
+| `nose-bridge` | Bridge of the nose higher (+) or flatter (−) | ±4 | 2.5 |
+| `cheekbone-width` \* | Width at the cheekbones | ±10 | 6 |
+| `cheek-width` \* | Width of the face between cheekbones and jaw | ±12 | 8 |
+| `cheek-fullness` \* | Cheeks beside the nose fuller (+) or hollower (−) | ±4 | 3 |
+| `mouth-width` | Width of the mouth | ±8 | 6 |
+| `upper-lip` | Upper lip fuller (+) or thinner (−) | ±2 | 1.5 |
+| `lower-lip` | Lower lip fuller (+) or thinner (−) | ±2 | 1.5 |
+| `jaw-width` \* | Width at the angles of the jaw | ±12 | 8 |
+| `chin-width` | Width of the chin | ±12 | 9 |
+| `chin-length` | Chin longer (+) or shorter (−) | ±8 | 4 |
+| `chin-forward` | Chin further forward (+) or back (−) | ±7 | 4 |
+| `double-chin` | Skin under the chin fuller (+) or tighter (−) | ±8 | 6 |
+| `neck-width` | Width of the neck | ±14 | 10 |
+
+A width counts both sides together, so `jaw-width=-8` moves each side by 4 mm.
+
+\* These sliders also work on one side. Add `-left` or `-right` to the name, as in `jaw-width-left=-4`, which moves that side by 4 mm. Left and right are those of the person in the photo.
 
 ## Offline installation
 

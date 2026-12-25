@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/release-v0.3.0-08C?style=flat" alt="Release v0.3.0"></a>
+  <a href="https://github.com/SnapHead3D/SnapHead/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/release-v0.4.0-08C?style=flat" alt="Release v0.4.0"></a>
   <a href="https://snaphead3d.github.io/"><img src="https://img.shields.io/badge/project_page-view_in_3D-7C3AED?style=flat" alt="Project page: view the heads in 3D"></a>
   <img src="https://img.shields.io/badge/Linux-4493F8?style=flat&amp;logo=linux&amp;logoColor=white" alt="Platform: Linux">
   <img src="https://img.shields.io/badge/no_GPU_needed-2EA043?style=flat" alt="No GPU needed">
@@ -18,7 +18,7 @@
   Built for coding agents. Give a portrait to Claude Code, Codex,<br>DeepSeek Harness or OpenCode and get back a textured 3D head you can edit and open in Blender.
 </p>
 
-<h3 align="center"><a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/snaphead-0.3.0-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
+<h3 align="center"><a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/snaphead-0.4.0-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
 
 <p align="center">
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
@@ -81,14 +81,14 @@ Export OBJ, FBX or USDZ with edge loops around the eyes and mouth. The skin and 
 <tr>
 <td width="50%" valign="middle">
 
-### Edit by Region
+### Edit in Millimeters
 
-Adjust eight regions of the face, including the chin, jaw and cheekbones. Every edit is a new version, so you can compare results and go back.
+Ask for a narrower jaw, smaller ears or a rounder nose tip. 28 sliders each move one part of the head, and every edit is a new version, so you can compare results and go back.
 
-[Editing guide →](GUIDE.md#regional-edits)
+[Editing guide →](GUIDE.md#editing-a-head)
 
 </td>
-<td width="50%"><img src="docs/assets/regions.jpg" width="100%" alt="Three heads with the areas moved by a chin, jaw and cheekbone edit highlighted in orange"></td>
+<td width="50%"><img src="docs/assets/sliders.jpg" width="100%" alt="Three heads with the areas moved by a longer chin, a narrower jaw and larger ears highlighted in orange"></td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
@@ -139,7 +139,7 @@ Use SnapHead to turn portrait.jpg into a 3D head and export the GLB.
 
 ### Install from the command line
 
-[Download the Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/snaphead-0.3.0-linux.tar.gz) and extract it. Run these commands in the extracted directory, replacing `portrait.jpg` with the path to your photo.
+[Download the Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/snaphead-0.4.0-linux.tar.gz) and extract it. Run these commands in the extracted directory, replacing `portrait.jpg` with the path to your photo.
 
 ~~~sh
 ./install.sh &&
@@ -161,4 +161,4 @@ If SnapHead helps your research, please [cite it](CITATION.cff).
 
 ## Learn More
 
-[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.3.0) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.3.0/SHA256SUMS)
+[User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.4.0) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/SHA256SUMS)
