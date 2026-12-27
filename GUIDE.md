@@ -8,12 +8,12 @@ To let a coding agent do this for you, see [agent installation](README.md#instal
 
 SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 3.92 GiB.
 
-Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.0/snaphead-0.5.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.1/snaphead-0.5.1-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.1/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
-grep -E '  snaphead-0[.]5[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.5.0-linux.tar.gz &&
-cd snaphead-0.5.0 &&
+grep -E '  snaphead-0[.]5[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.5.1-linux.tar.gz &&
+cd snaphead-0.5.1 &&
 ./install.sh
 ~~~
 
@@ -33,7 +33,7 @@ Run the following command in the directory containing your photo, replacing `por
 | `review` | Path to a preview with the input crop and two views of the model |
 | `project` | ID for editing, exporting and restoring versions |
 
-The result is a static head without hair, accessories or an animation rig. The back of the head and occluded areas are estimates. See [model notes](MODEL_CARD.md).
+The static head includes separate brows, lashes and any fitted beard. Scalp hair, accessories and animation rigs are excluded. The back of the head and occluded areas are estimates. See [model notes](MODEL_CARD.md).
 
 ### Several photos
 
@@ -71,7 +71,7 @@ SnapHead does not check who is in a photo, so make sure that all of them show th
 | `fbx` | Quads | Linked base color and normal files. Roughness is saved beside them. | Centimeters |
 | `obj` | Quads | Linked base color file. Normal and roughness are saved beside it. | Meters |
 
-About 99% of the faces are quads. The skin and scalp contain no triangles. The few that remain are in the eyes, gums, teeth and the edges of the sockets. All formats describe the same surface, and the quad formats weld the skin, scalp and sockets into one mesh.
+The quad formats preserve the skin and scalp as quads. Eyes, teeth, gums and socket edges contain some triangles. Facial strands are separate triangle meshes in all four formats. For OBJ, use a viewer with RGB vertex color support.
 
 For Blender, use `usdz` to get quads with the complete material. Keep the files of an FBX or OBJ export in one folder. When you connect a normal or roughness map by hand, set its color space to Non-Color or Raw. The normal map uses the OpenGL convention, so flip its green channel for Unreal Engine.
 
@@ -136,7 +136,7 @@ Set these options when running `build`. Subsequent edits inherit them.
 
 ## Editing a head
 
-The 31 sliders adjust the head, face and neck in millimeters. Nearby areas can move with an edit. Each edit creates a new version and takes less than a minute. The selected version stays active until you run `select`.
+The 31 sliders adjust the head, face and neck in millimeters. Nearby areas can move with an edit. Each edit creates a new version. The selected version stays active until you run `select`.
 
 The following example uses a fresh project from [reconstruction](#reconstruction). Replace `h-0123456789abcdef` with its `project` ID. The edit makes the jaw 8 mm narrower and the chin 3 mm longer in `v002`.
 
@@ -237,3 +237,13 @@ Remove any MCP registration in your agent. Run `~/.local/bin/snaphead uninstall`
 Run `./install.sh --rollback` with the same agent flags to reactivate the previously installed release.
 
 [Software license](LICENSE) · [Third-party credits](THIRD_PARTY.md)
+
+## Facial hair
+
+The primary portrait drives brows, lashes and beard. Use `inspect` for available groups. Left and right refer to the subject. To override the beard estimate, rebuild from the portrait with `--beard none`, `--beard short` or `--beard full`. Multipliers are absolute relative to the first fit.
+
+```sh
+snaphead edit PROJECT --parent v001 --groom brow.left.density=0.8 --groom lash.right.length=1.1 --wait
+```
+
+Use `close`, `lower` and `turn` to review hair. Set a group’s density to zero to hide it. To add editable strands to a head created in an earlier release, rebuild it from the original portrait.

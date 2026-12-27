@@ -55,7 +55,11 @@ def donors(v, f, g, uv, original, weight):
             score = (p90 - p10) / (mean + 1) + 0.1 * (1 - np.mean(support[roi]) / 255)
             candidates.append((score, x, y, contrast, resid))
     if not candidates:
-        raise ValueError("未找到可复用的皮肤样本")
+        # Preserve the observed atlas and synthesize only neutral fine grain.
+        rng = np.random.default_rng(503)
+        grain = rng.normal(0, .32, (8,60,60,1)).astype("f")
+        return np.repeat(grain,3,axis=-1), dict(patches=[], contrast=0., amplitude=3.65,
+                                               fallback="neutral grain, no visible donor")
     # Prefer even patches. Creases and stubble would repeat all over the scalp.
     keep = sorted(candidates)[:8]
     median = float(np.median([r[3] for r in keep]))

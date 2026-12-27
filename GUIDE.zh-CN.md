@@ -8,12 +8,12 @@
 
 支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 3.92 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
 
-下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.0/snaphead-0.5.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.1/snaphead-0.5.1-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.1/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
 
 ~~~sh
-grep -E '  snaphead-0[.]5[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.5.0-linux.tar.gz &&
-cd snaphead-0.5.0 &&
+grep -E '  snaphead-0[.]5[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.5.1-linux.tar.gz &&
+cd snaphead-0.5.1 &&
 ./install.sh
 ~~~
 
@@ -37,7 +37,7 @@ cd snaphead-0.5.0 &&
 
 横躺或上下颠倒的照片通常会自动转正，请在预览中确认。
 
-输出为静态中性头模，不含头发、配饰或动画绑定。后脑和遮挡区域由模型估计。详见[模型说明](MODEL_CARD.md)。
+静态中性头模含独立的眉毛、睫毛和识别到的胡须。当前不含发型、配饰和动画绑定。后脑和遮挡区域由模型估计。详见[模型说明](MODEL_CARD.md)。
 
 ### 多张照片
 
@@ -85,7 +85,7 @@ SnapHead 不检查照片里是谁，请自行确认都是同一个人。
 | `fbx` | 四边面 | 已关联基础色和法线图，粗糙度图保存在同一目录 | 厘米 |
 | `obj` | 四边面 | 已关联基础色图，法线和粗糙度图保存在同一目录 | 米 |
 
-约 99% 的面是四边面，皮肤和头皮不含三角面，少量三角面位于眼球、牙龈、牙齿和眼窝口腔边缘。各格式的表面形状相同。三种四边面格式把皮肤、头皮和眼窝口腔焊接为一个网格。
+四边面格式保留皮肤和头皮的四边面，眼球、牙龈、牙齿和眼窝口腔边缘含少量三角面。四种格式的毛丝均为独立三角网格。查看 OBJ 毛色需要软件支持 RGB 顶点色。
 
 在 Blender 中推荐使用 `usdz`，可同时得到四边面和完整材质。FBX 和 OBJ 的各个文件需放在同一目录。手动连接法线图或粗糙度图时，将色彩空间设为 Non-Color 或 Raw。法线图采用 OpenGL 约定，用于 Unreal Engine 时需翻转绿色通道。
 
@@ -130,7 +130,7 @@ dsh headless --add-dir ~/.local/share/snaphead "用 SnapHead 把 portrait.jpg �
 
 ## 修改脸型
 
-31 个滑杆可以按毫米调整头型、面部和颈部。修改时，相邻部位可能随之移动。每次修改都会生成新版本，用时不到一分钟，原版本仍处于选中状态。
+31 个滑杆可以按毫米调整头型、面部和颈部。修改时，相邻部位可能随之移动。每次修改都会生成新版本，原版本仍处于选中状态。
 
 新项目从 `v001` 开始。以下示例把下颌收窄 8 毫米、下巴加长 3 毫米，保存为 `v002`。运行前将 `h-0123456789abcdef` 替换为 `build` 返回的 `project`。
 
@@ -229,3 +229,13 @@ hf="$HOME/.local/bin/snaphead"
 如需切换回已安装的上一个版本，运行 `./install.sh --rollback` 并附上相同的客户端选项。
 
 [软件许可](LICENSE) · [第三方材料与署名](THIRD_PARTY.md)
+
+## 面部毛发
+
+默认按主照片拟合眉毛、睫毛和胡须。用 `inspect` 查看实际分区，左右按人物自身。胡型判断有误时可从原照重新 `build` 并传 `--beard none`、`--beard short` 或 `--beard full`。每项单独修改，倍率相对初稿。
+
+```sh
+snaphead edit PROJECT --parent v001 --groom brow.left.density=0.8 --groom lash.right.length=1.1 --wait
+```
+
+使用 `close`、`lower` 和 `turn` 检查毛发。把分区密度设为零可以隐藏该区毛丝。旧版工程需从原照重建才能添加可编辑毛发。

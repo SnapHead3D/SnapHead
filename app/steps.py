@@ -23,14 +23,20 @@ def run(stage, rev):
     vec = rev / "vector"
     head = rev / "head"
     skin = rev / "skin"
-    if plan.get("sliders") and stage in ("head", "skin"):
+    if (plan.get("sliders") or ("groom" in plan and plan.get("parent"))) and stage in ("head", "skin"):
         from core.sliders import agent
 
         previous = rev.parent / plan["parent"]
-        if stage == "head":
+        if not plan.get("sliders"):
+            import shutil
+            shutil.copytree(previous/stage, rev/stage)
+        elif stage == "head":
             agent.head(parent, previous, head, plan["sliders"], plan["keep"])
         else:
             agent.skin(previous, rev)
+    elif stage == "groom":
+        from core.groom.agent import run as fit
+        fit(rev,plan)
     elif stage == "crop":
         from core.portrait.crop import crop
 
@@ -72,22 +78,27 @@ def run(stage, rev):
         folder.mkdir()
         v, f, _, tc = load(head)
         mat = np.asarray(Image.open(skin / "base.png"))
-        for view, yaw in [("front", 0), ("turn", -52), ("profile", 90), ("back", 160)]:
-            draw_view(v, f, tc, mat, yaw).save(folder / (view + ".png"))
-        image = Image.open(parent / "crop/source.png").convert("RGB")
-        image.thumbnail((714, 764))
-        board = Image.new("RGB", (714 * 3, 764), (25, 30, 35))
-        board.paste(image, ((714 - image.width) // 2, (764 - image.height) // 2))
-        for x, k in enumerate(["front", "turn"], 1):
-            board.paste(Image.open(folder / (k + ".png")), (714 * x, 0))
-        board.save(folder / "review.jpg", quality=94)
+        if "groom" not in plan:
+            for view, yaw in [("front", 0), ("turn", -52), ("profile", 90), ("back", 160)]:
+                draw_view(v, f, tc, mat, yaw).save(folder / (view + ".png"))
+            image = Image.open(parent / "crop/source.png").convert("RGB")
+            image.thumbnail((714, 764))
+            board = Image.new("RGB", (714 * 3, 764), (25, 30, 35))
+            board.paste(image, ((714 - image.width) // 2, (764 - image.height) // 2))
+            for x, k in enumerate(["front", "turn"], 1):
+                board.paste(Image.open(folder / (k + ".png")), (714 * x, 0))
+            board.save(folder / "review.jpg", quality=94)
         known = [p for p in (parent / "head/camera.json", *sorted(rev.parent.glob("v*/preview/camera.json"))) if p.is_file()]
         camera = json.loads(known[0].read_text()) if known else locate(parent)
         (folder / "camera.json").write_text(json.dumps(camera))
         heads = {rev.name: v}
         if plan.get("sliders"):
             heads = {plan["parent"]: load(rev.parent / plan["parent"] / "head")[0], **heads}
-        compare(parent, camera, heads, tc, mat, folder)
+        if "groom" in plan:
+            from core.groom.preview import update
+            update(rev,folder)
+        else:
+            compare(parent, camera, heads, tc, mat, folder)
         if plan.get("more_photos"):
             from core.multiview import agent as several
 

@@ -14,10 +14,12 @@ def capabilities():
         output="static ICT Light head",
         formats=j.FORMATS,
         sliders=j.sliders(),
+        facial_hair=dict(styles=j.STYLES, ranges=j.PARAMS, groups="Use inspect for fitted groups",
+                         units="Absolute multipliers except angle in degrees and warmth in log RGB"),
         slider_unit="Millimeters, added to the parent version. A width counts both sides together. With -left or -right only that side of the person moves, by the full amount. Changes under 0.25 mm are not reported.",
         views=j.VIEWS,
         photos=j.MOST_PHOTOS,
-        scope="One near-frontal portrait, optionally with more photos of the same person. Static head without hair or accessories.",
+        scope="One near-frontal portrait, optionally with more photos of the same person. Static head with facial strands. No scalp hairstyle or accessories.",
         review="Open compare, close and lower to judge a head against the photo and its parent. Hidden surfaces are estimates.",
     )
 
@@ -46,6 +48,7 @@ TOOLS = {
                 "maxItems": j.MOST_PHOTOS - 1,
                 "description": "Absolute paths to more photos of the same person, such as both sides. Optional.",
             },
+            "beard": {"type":"string","enum":list(j.STYLES)},
             "brow_prior": {
                 "type": "number",
                 "minimum": 0,
@@ -91,10 +94,16 @@ TOOLS = {
     ),
     "edit": (
         j.edit,
-        "Move named parts of the head by millimeters in a new version. Reports the real change of every part and gives before and after pictures. The selected version stays selected.",
+        "Edit head sliders or facial hair groups, or both, in a new version. The selected version stays selected.",
         dict(
             project_id=ID,
             parent=VER,
+            groom={"type":"object","minProperties":1,"additionalProperties":{
+                "type":"object","minProperties":1,"additionalProperties":False,
+                "properties":{k:{"type":"number","minimum":lo,"maximum":hi}
+                              for k,(lo,hi) in j.PARAMS.items()}},
+                "description":"Absolute values by group, e.g. brow.left with density 0.8. See inspect."},
+            expected={"type":"string","description":"Expected SHA-256 of parent GLB"},
             sliders={
                 "type": "object",
                 "minProperties": 1,
@@ -108,7 +117,7 @@ TOOLS = {
                 "description": "Neighboring parts to hold in place. Optional.",
             },
         ),
-        ["project_id", "parent", "sliders"],
+        ["project_id", "parent"],
     ),
     "select": (
         j.select,

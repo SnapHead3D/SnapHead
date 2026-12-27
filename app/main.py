@@ -33,6 +33,7 @@ def run():
     q = cmd.add_parser(
         "build", help="Create a head from one portrait, or from several photos of the same person"
     )
+    q.add_argument("--beard", choices=j.STYLES, default="auto")
     q.add_argument("photo", help="Path to a near-frontal portrait as JPEG, PNG, WebP or MPO")
     q.add_argument(
         "more_photos",
@@ -83,12 +84,15 @@ def run():
         if k not in ["history", "edit"]:
             q.add_argument("--version", required=k == "select")
         if k == "edit":
+            q.add_argument("--groom", action="append", default=[], metavar="GROUP.CONTROL=VALUE",
+                           help="Absolute fiber setting, e.g. brow.left.density=0.8. Repeat to combine.")
+            q.add_argument("--expected", help="Expected parent GLB SHA-256")
             q.add_argument("--parent", required=True, help="Version to start from. The first is v001")
             q.add_argument(
                 "--set",
                 dest="changes",
                 action="append",
-                required=True,
+                default=[],
                 metavar="SLIDER=MM",
                 help="For example jaw-width=-8. Added to what the parent has. Repeat for more sliders. See snaphead capabilities",
             )
@@ -129,7 +133,7 @@ def run():
             [h for h in setup.HOSTS if getattr(a, h)], k == "uninstall"
         )
     if k == "build":
-        return j.create(a.photo, a.box, a.wait, a.brow_prior, a.smile_fade, a.keep_eyes, a.more_photos)
+        return j.create(a.photo, a.box, a.wait, a.brow_prior, a.smile_fade, a.keep_eyes, a.more_photos, a.beard)
     if k == "edit":
         items = {}
         for change in a.changes:
@@ -139,7 +143,14 @@ def run():
                 items[name] = float(mm)
             except ValueError:
                 j.require(False, f"Expected {name}=MILLIMETERS, for example jaw-width=-8")
-        return j.edit(a.project, a.parent, items, a.keep, a.wait)
+        groom = {}
+        for item in a.groom:
+            lhs, sep, raw = item.partition("=")
+            group, dot, key = lhs.rpartition(".")
+            j.require(sep and dot and group and key and key not in groom.get(group, {}),
+                      "Expected distinct group.control=value")
+            groom.setdefault(group, {})[key] = float(raw)
+        return j.edit(a.project, a.parent, items, a.keep, a.wait, groom, a.expected)
     if k == "resume":
         return j.resume(a.project, a.version, a.wait)
     if k == "history":

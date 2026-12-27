@@ -9,6 +9,7 @@ import numpy as np
 from glb import VERSION
 from core.dermis.synthesis import load
 from .polygon import PARTS, build
+from .strands_exchange import read as read_strands, srgb
 
 CREDIT = "ICT FaceKit Light, USC Institute for Creative Technologies. See ICT-LICENSE."
 # The outer surface and sockets share vertices and stay welded.
@@ -39,18 +40,19 @@ def subset(mesh, parts):
     return dict(v=v, n=n, uv=uv, f=f, ft=ft, part=mesh["part"][pick])
 
 
-def textures(skin, out, stem, kind):
+def textures(skin, out, stem, kind, groom=None):
     keys = ["base", "normal", "roughness"]
     # Heads built before 0.2.1 have no occlusion map.
     if kind == "usdz" and (skin / "occlusion.png").is_file():
         keys.append("occlusion")
     names = {k: f"{stem}_{k}.png" for k in keys}
     for key, name in names.items():
-        shutil.copyfile(skin / (key + ".png"), out / name)
+        source = groom / "base.png" if key == "base" and groom is not None else skin / (key + ".png")
+        shutil.copyfile(source, out / name)
     return names
 
 
-def obj(mesh, out, stem, maps):
+def obj(mesh, out, stem, maps, strands=()):
     lines = [f"# SnapHead {VERSION}", "# " + CREDIT, "# Units: meters, Y up", f"mtllib {stem}.mtl"]
     base = np.zeros(2, int)
     for name, parts in OBJECTS:
@@ -70,6 +72,15 @@ def obj(mesh, out, stem, maps):
                     )
                 )
         base += len(m["v"]), len(m["uv"])
+    # OBJ's widely supported RGB vertex extension retains the actual strand color.
+    for m in strands:
+        lines += ["o " + m["name"].replace(" ", "_"), "usemtl FacialStrands"]
+        lines += ["v %.9g %.9g %.9g %.8f %.8f %.8f" % tuple(np.r_[v, c])
+                  for v, c in zip(m["v"], srgb(m["c"]))]
+        lines += ["vn %.8f %.8f %.8f" % tuple(n) for n in m["n"]]
+        lines += ["f " + " ".join(f"{i + 1 + base[0]}//{i + 1 + base[0]}" for i in f)
+                  for f in m["f"]]
+        base[0] += len(m["v"])
     (out / (stem + ".obj")).write_text("\n".join(lines) + "\n", encoding="utf-8")
     lines = [f"# SnapHead {VERSION}"]
     for name in PARTS:
@@ -79,6 +90,8 @@ def obj(mesh, out, stem, maps):
         lines.append(f"Pr {average(name)}")
         if name in DETAIL:
             lines.append(f"norm {maps['normal']}")
+    if strands:
+        lines += ["", "newmtl FacialStrands", "Kd 1 1 1", "Ks 0.04 0.04 0.04", "illum 2", "Pr 0.62"]
     (out / (stem + ".mtl")).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -134,7 +147,7 @@ def settings(*rows):
     )
 
 
-def fbx(mesh, out, stem, maps):
+def fbx(mesh, out, stem, maps, strands=()):
     objects, links = [], []
     ids = iter(range(1000000, 2000000))
     new = lambda: Long(next(ids))
@@ -251,6 +264,36 @@ def fbx(mesh, out, stem, maps):
         link("OO", geometry, model)
         for part in parts:
             link("OO", materials[part], model)
+
+    if strands:
+        material = new()
+        objects.append(node("Material", material, named("FacialStrands", "Material"), "", children=[
+            node("Version", 102), node("ShadingModel", "phong"),
+            settings(("DiffuseColor", "color", 1.0, 1.0, 1.0), ("DiffuseFactor", "double", 1.0),
+                     ("SpecularColor", "color", 0.04, 0.04, 0.04), ("Shininess", "double", 14.44))]))
+        for m in strands:
+            geometry, model = new(), new()
+            loop = m["f"].copy()
+            loop[:, -1] = ~loop[:, -1]
+            layers = [
+                layer("LayerElementNormal", 101, "ByPolygonVertex", "Direct",
+                      node("Normals", m["n"][m["f"]].ravel())),
+                layer("LayerElementColor", 101, "ByPolygonVertex", "Direct",
+                      node("Colors", np.concatenate([m["c"][m["f"]], np.ones((*m["f"].shape, 1))], axis=2).ravel())),
+                layer("LayerElementMaterial", 101, "AllSame", "IndexToDirect", node("Materials", np.array([0]))),
+            ]
+            objects.append(node("Geometry", geometry, named(m["name"], "Geometry"), "Mesh", children=[
+                node("Vertices", (m["v"] * 100).ravel()), node("PolygonVertexIndex", loop.ravel()),
+                node("GeometryVersion", 124), *layers,
+                node("Layer", 0, children=[node("Version", 100), *[
+                    node("LayerElement", children=[node("Type", item[0].decode()), node("TypedIndex", 0)])
+                    for item in layers]])]))
+            objects.append(node("Model", model, named(m["name"], "Model"), "Mesh", children=[
+                node("Version", 232), settings(("InheritType", "enum", 1), ("DefaultAttributeIndex", "int", 0)),
+                node("Culling", "CullingOff")]))
+            link("OO", model, Long(0))
+            link("OO", geometry, model)
+            link("OO", material, model)
 
     counts = {}
     for name, *_ in objects:
@@ -376,7 +419,7 @@ def shader(name, maps):
         }}"""
 
 
-def usdz(mesh, out, stem, maps):
+def usdz(mesh, out, stem, maps, strands=()):
     api = 'prepend apiSchemas = ["MaterialBindingAPI"]'
     prims = []
     for name, parts in OBJECTS:
@@ -419,6 +462,41 @@ def usdz(mesh, out, stem, maps):
             int[] primvars:st:indices = {listed(m["ft"][solid], "")}
             {binding}{groups}
         }}""")
+    for m in strands:
+        name = m["name"].replace(" ", "_")
+        bounds = np.array([m["v"].min(0), m["v"].max(0)])
+        prims.append(f'''
+        def Mesh "{name}" ({api})
+        {{
+            uniform bool doubleSided = 1
+            uniform token subdivisionScheme = "none"
+            float3[] extent = {listed(bounds, "(%.9g, %.9g, %.9g)")}
+            int[] faceVertexCounts = {listed(np.full(len(m["f"]), 3), "")}
+            int[] faceVertexIndices = {listed(m["f"].ravel(), "")}
+            point3f[] points = {listed(m["v"], "(%.9g, %.9g, %.9g)")}
+            normal3f[] normals = {listed(m["n"], "(%.8f, %.8f, %.8f)")} (interpolation = "vertex")
+            color3f[] primvars:displayColor = {listed(m["c"], "(%.8f, %.8f, %.8f)")} (interpolation = "vertex")
+            rel material:binding = </SnapHead/Materials/FacialStrands>
+        }}''')
+    strand_material = "" if not strands else '''
+        def Material "FacialStrands"
+        {
+            token outputs:surface.connect = </SnapHead/Materials/FacialStrands/surface.outputs:surface>
+            def Shader "surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </SnapHead/Materials/FacialStrands/color.outputs:result>
+                float inputs:roughness = 0.62
+                float inputs:metallic = 0
+                token outputs:surface
+            }
+            def Shader "color"
+            {
+                uniform token info:id = "UsdPrimvarReader_float3"
+                string inputs:varname = "displayColor"
+                float3 outputs:result
+            }
+        }'''
     scene = f"""#usda 1.0
 (
     defaultPrim = "SnapHead"
@@ -436,7 +514,7 @@ def Xform "SnapHead" (
     }}
 
     def Scope "Materials"
-    {{{"".join(shader(name, maps) for name in PARTS)}
+    {{{"".join(shader(name, maps) for name in PARTS)}{strand_material}
     }}
 }}
 """
@@ -459,11 +537,13 @@ WRITERS = dict(obj=obj, fbx=fbx, usdz=usdz)
 def write(rev, out, stem, kind):
     rev, out = Path(rev), Path(out)
     mesh = build(*load(rev / "head"))
-    maps = textures(rev / "skin", out, stem, kind)
-    WRITERS[kind](mesh, out, stem, maps)
+    strands = read_strands(rev / "groom" / "face.glb")
+    groom = rev / "groom" if (rev / "groom" / "face.glb").is_file() else None
+    maps = textures(rev / "skin", out, stem, kind, groom)
+    WRITERS[kind](mesh, out, stem, maps, strands)
     quads = int((mesh["f"][:, 3] >= 0).sum())
     return dict(
-        vertices=int(len(np.unique(mesh["f"][mesh["f"] >= 0]))),
+        vertices=int(len(np.unique(mesh["f"][mesh["f"] >= 0]))) + sum(len(m["v"]) for m in strands),
         quads=quads,
-        triangles=len(mesh["f"]) - quads,
+        triangles=len(mesh["f"]) - quads + sum(len(m["f"]) for m in strands),
     )

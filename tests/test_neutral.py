@@ -75,10 +75,19 @@ class StaticHead(unittest.TestCase):
             photo.write_bytes(b"photo")
             with patch.object(jobs, "readable", Path), patch.object(jobs, "resume", lambda p, v, wait: jobs.STORE / p / v):
                 key = jobs.create(photo).parent.name
+                parent=jobs.STORE / key / "v001"
+                (parent/"groom").mkdir()
+                jobs.write(parent/"groom/receipt.json", {"groups":{"brow.left":{"count":55}}})
                 with patch.object(jobs, "verify", plan):
                     rev = jobs.edit(key, "v001", {"jaw-width": -8}, ["cheekbone-width"])
                     self.assertEqual(rev.name, "v002")
-                    self.assertEqual(jobs.stages(rev), ["head", "skin", "preview"])
+                    self.assertEqual(jobs.stages(rev), ["head", "skin", "groom", "preview"])
+                    for bad in [{"brow.left":{"density":1.36}}, {"brow.left":{"tone":True}}, {"lash.left":{"length":1}}]:
+                        with self.assertRaises(ValueError):
+                            jobs.edit(key,"v001",groom=bad)
+                    next_rev=jobs.edit(key,"v001",groom={"brow.left":{"density":.6}})
+                    self.assertEqual(plan(next_rev)["groom"]["brow.left"]["density"],.6)
+                    self.assertEqual(plan(parent)["groom"],{})
                     self.assertEqual(plan(rev)["parent"], "v001")
                     for wrong in ({}, {"chin": "full"}, {"jaw-width": 13}, {"jaw-width": True}, {"jaw-width": float("nan")}, {"jaw": 1}):
                         with self.assertRaises(ValueError):
@@ -144,6 +153,7 @@ class StaticHead(unittest.TestCase):
         with TemporaryDirectory() as folder, patch.object(jobs, "STORE", Path(folder).resolve() / "store"):
             rev = jobs.STORE / ("h-" + "0" * 16) / "v001"
             (rev / "skin").mkdir(parents=True)
+            jobs.write(rev/"plan.json", {"version":"0.5.0"})
             (rev / "skin/skin.glb").write_bytes(b"model")
             jobs.write(rev.parent / "project.json", dict(selected="v001"))
             out = Path(folder) / "head.fbx"

@@ -21,7 +21,7 @@ VERSION = (
 )
 FORMATS = ("glb", "obj", "fbx", "usdz")
 # Releases whose projects use the same engine and file layout.
-COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0", "0.4.0", VERSION)
+COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0", "0.4.0", "0.5.0", VERSION)
 MOST_PHOTOS = 5
 VIEWS = (
     "review",
@@ -154,6 +154,11 @@ def tree(path):
     return result
 
 
+STYLES = ("auto", "none", "stubble", "heavy", "moustache", "goatee", "circle", "short", "full", "long", "curly")
+PARAMS = {"density": (0., 1.35), "length": (.5, 1.45), "diameter": (.55, 1.6),
+          "tone": (.45, 1.8), "angle": (-22., 22.), "warmth": (-.35, .35)}
+
+
 def verify(rev, final=True):
     p = rev.parent
     state = load(rev / "status.json")
@@ -169,7 +174,7 @@ def verify(rev, final=True):
         require(state["state"] == "ready", "Revision is not ready")
     for stage, files in state["completed"].items():
         require(
-            stage in ("crop", "vector", "views", "head", "skin", "preview", "check"),
+            stage in ("crop", "vector", "views", "head", "skin", "groom", "preview", "check"),
             "Unknown stage",
         )
         if stage != "check":
@@ -181,13 +186,19 @@ def verify(rev, final=True):
             == load(rev / "skin/receipt.json")["model"]["export"],
             "Wrong export",
         )
+        if "groom" in state["completed"]:
+            info = load(rev / "groom/receipt.json")
+            require(info["glb_sha"] == sha(rev / "groom/face.glb")
+                    and info["source"] == sha(rev / "skin/skin.glb")
+                    and info["controls"] == plan["groom"], "Wrong facial hair or controls")
     return plan
 
 
 def stages(rev):
     plan = load(rev / "plan.json")
-    if plan.get("sliders"):
-        return ["head", "skin", "preview"]
+    tail = (["groom"] if "groom" in plan else []) + ["preview"]
+    if plan.get("sliders") or ("groom" in plan and plan.get("parent")):
+        return ["head", "skin"] + tail
     # Later versions reuse the prepared photos of the first one.
     first = rev.name == "v001"
     several = first and plan.get("more_photos")
@@ -195,7 +206,7 @@ def stages(rev):
         (["crop"] if first else [])
         + ["vector"]
         + (["views"] if several else [])
-        + ["head", "skin", "check", "preview"]
+        + ["head", "skin", "check"] + tail
     )
 
 
@@ -240,6 +251,18 @@ def status(project_id, version=None):
             sha256=s["completed"]["skin"]["skin.glb"],
             visual_review="required",
         )
+        if "groom" in s["completed"]:
+            info = load(rev / "groom/receipt.json")
+            result.update(model=str(rev / "groom/face.glb"),
+                          sha256=s["completed"]["groom"]["face.glb"],
+                          groom=dict(style=info["style"], automatic=info["automatic"],
+                                     groups={k:v["count"] for k,v in info["groups"].items()},
+                                     controls=info["controls"], brows=info["brows"],
+                                     requested=info["requested"], evidence=info.get("reason"),
+                                     observations=info.get("observations",{}),
+                                     review=["brow symmetry"] if info["brows"].get("inferred") or
+                                     any(s.get("symmetry_weight",0)>.5 or s.get("residual") is None
+                                         for s in info["brows"].get("side",{}).values()) else []))
         for view in ("compare", "close", "lower"):
             if preview(rev, view).is_file():
                 result[view] = str(preview(rev, view))
@@ -256,6 +279,8 @@ def status(project_id, version=None):
 
 
 def inspect(project_id, version=None):
+    if not version:
+        version = load(project(project_id) / "project.json")["selected"]
     r = status(project_id, version)
     rev = revision(project(project_id), r["version"])
     verify(rev)
@@ -267,10 +292,12 @@ def inspect(project_id, version=None):
     return dict(
         **r,
         views={k: str(preview(rev, k)) for k in VIEWS if preview(rev, k).is_file()},
-        scope=report["scope"],
+        scope=("Static head with separate eyebrows and eyelashes" +
+               (", plus a beard." if r["groom"]["style"] != "none" else ".") +
+               " No scalp hairstyle or accessories.") if "groom" in r else report["scope"],
         checks=report["checks"],
         neutral=load(rev / "head/detail.json"),
-        warning=report["warning"],
+        warning=report["warning"] + (" Review the fitted facial hair in close, lower and turn." if "groom" in r else ""),
     )
 
 
@@ -316,7 +343,7 @@ def export(project_id, version=None, output=None, format=None):
     dst.parent.mkdir(parents=True, exist_ok=True)
     result = dict(file=str(dst), format=format, version=rev.name)
     if format == "glb":
-        src = rev / "skin/skin.glb"
+        src = rev / ("groom/face.glb" if "groom" in load(rev / "plan.json") else "skin/skin.glb")
         if output or not dst.exists():
             with src.open("rb") as inp, dst.open("xb") as out:
                 shutil.copyfileobj(inp, out)
@@ -417,7 +444,9 @@ def create(
     smile_fade=1.0,
     keep_eyes=False,
     more_photos=(),
+    beard="auto",
 ):
+    require(beard in STYLES, "Unknown beard style")
     require(
         type(brow_prior) in (int, float)
         and 0 <= brow_prior <= 0.65
@@ -456,17 +485,21 @@ def create(
             photo=digests[0],
             **(dict(more_photos=digests[1:]) if more_photos else {}),
             box=box,
-            material=material,
+            material=material, beard=beard, groom={},
         ),
     )
     write(p / "project.json", dict(selected=None, latest=rev.name, history=[]))
     return resume(p.name, rev.name, wait)
 
 
-def edit(project_id, parent, sliders, keep=(), wait=False):
+def edit(project_id, parent, sliders=None, keep=(), wait=False, groom=None, expected=None):
     """Move named parts by millimeters, starting from any finished version."""
     most = ranges()
-    require(isinstance(sliders, dict) and sliders, "Set at least one slider")
+    sliders = {} if sliders is None else sliders
+    groom = {} if groom is None else groom
+    require(isinstance(sliders, dict) and isinstance(groom,dict) and (sliders or groom),
+            "Set at least one slider or hair control")
+    require(sliders or not keep, "Keep needs a shape edit")
     require(isinstance(keep, (list, tuple)), "Expected a list of sliders to keep")
     for k in [*sliders, *keep]:
         require(k in most, f"Unknown slider {k}. List them with: snaphead capabilities")
@@ -479,7 +512,22 @@ def edit(project_id, parent, sliders, keep=(), wait=False):
     p = project(project_id)
     with acquire(p):
         meta = load(p / "project.json")
-        plan = verify(revision(p, parent))
+        previous = revision(p, parent)
+        plan = verify(previous)
+        if expected is not None:
+            require(expected == status(project_id, parent)["sha256"], "Parent digest changed")
+        require(not groom or "groom" in plan, "Rebuild this older head from the photo to fit strands")
+        if "groom" in plan:
+            groups = load(previous / "groom/receipt.json")["groups"]
+            for group, edits in groom.items():
+                require(group in groups and isinstance(edits, dict) and edits,
+                        f"No editable roots or settings for {group}. Check inspect.")
+                for key, value in edits.items():
+                    require(key in PARAMS, "Unknown fiber control " + key)
+                    low, high = PARAMS[key]
+                    require(type(value) in (float, int) and low <= value <= high,
+                            f"{group}.{key} must be within {low} to {high}")
+                plan["groom"].setdefault(group, {}).update(edits)
         # The first version of a project measures how far later ones have moved.
         verify(p / "v001")
         plan.update(version=VERSION, parent=parent, sliders=sliders, keep=list(keep))
@@ -557,6 +605,7 @@ def _compute(p, rev, version, fd):
         plan = verify(rev, False)
         if plan["parent"]:
             verify(p / "v001")
+            verify(revision(p, plan["parent"]))
         env = child_env(rev)
         for stage in stages(rev):
             if stage in s["completed"]:
