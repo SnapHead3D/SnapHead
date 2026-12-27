@@ -81,7 +81,7 @@ def run(stage, rev):
         for x, k in enumerate(["front", "turn"], 1):
             board.paste(Image.open(folder / (k + ".png")), (714 * x, 0))
         board.save(folder / "review.jpg", quality=94)
-        known = sorted(rev.parent.glob("v*/preview/camera.json"))
+        known = [p for p in (parent / "head/camera.json", *sorted(rev.parent.glob("v*/preview/camera.json"))) if p.is_file()]
         camera = json.loads(known[0].read_text()) if known else locate(parent)
         (folder / "camera.json").write_text(json.dumps(camera))
         heads = {rev.name: v}

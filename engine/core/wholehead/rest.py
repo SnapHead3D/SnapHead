@@ -86,6 +86,20 @@ def untangle(v, t, n, hits, average, wanted=None, steps=12):
         x += 0.5 * w[:, None] * (average @ x - x)
 
 
+def parting(s, f, g, center):
+    """How far the lips part per vertex, less in the middle."""
+    a, y, z = abs(s[:, 0]), s[:, 1], s[:, 2]
+    local = (
+        (basis("jawOpen")[:, 1] + 15.2).clip(-11, 11)
+        * (center + (1 - center) * ramp((a - 10) / 8))
+        * ramp((32 - a) / 8)
+        * ramp((18 - abs(y + 35)) / 11)
+        * ramp((z - 89) / 12)
+    )
+    local[np.unique(f[g != 0])] = 0
+    return local
+
+
 def _solve(v, f, g, rest, center, tidy=False):
     hits, t, n = contact_test(f, g, v)
     s = refine(head.model().V[:24591])[0]
@@ -114,14 +128,7 @@ def _solve(v, f, g, rest, center, tidy=False):
         if not any(j >= n for i, j in hits(w)):
             break
     # Separate overlapping corners locally before the constrained inner-rim fit.
-    local = (
-        (basis("jawOpen")[:, 1] + 15.2).clip(-11, 11)
-        * (center + (1 - center) * ramp((a - 10) / 8))
-        * ramp((32 - a) / 8)
-        * ramp((18 - abs(y + 35)) / 11)
-        * ramp((z - 89) / 12)
-    )
-    local[np.unique(f[g != 0])] = 0
+    local = parting(s, f, g, center)
 
     def normals(q):
         i, j, k = q[f[g <= 1]].swapaxes(0, 1)
@@ -244,14 +251,16 @@ def texture(parent, dest, v, f, g, coeff):
             * ramp((y + 37) / 10)
         )
         eye = np.exp(-(((a - 33) / 18) ** 2) - ((y - 23) / 6) ** 2) * ramp((30 - y) / 7)
-        w = strength * np.maximum(cheek, eye) * inside * ramp((z - 56) / 25)
+        # A wide smile folds the cheek a second time, beside the corner of the mouth.
+        fold = np.exp(-(((a - 42 - 0.12 * (y + 24)) / 9) ** 2)) * ramp((y + 58) / 12) * ramp((2 - y) / 12)
+        w = strength * np.maximum(np.maximum(cheek, fold), eye) * inside * ramp((z - 44) / 25)
         region = tex[:N, :N].astype("f")
         low = cv2.GaussianBlur(region, (0, 0), 3)
         broad = cv2.resize(
             cv2.GaussianBlur(cv2.resize(low, (320, 320)), (0, 0), 9), (N, N)
         )
         tex[:N, :N] = (
-            np.rint(region + w[:, :, None] * 0.64 * (broad - low).clip(-23, 23))
+            np.rint(region + w[:, :, None] * 0.72 * (broad - low).clip(-27, 27))
             .clip(0, 255)
             .astype("u1")
         )
@@ -291,4 +300,67 @@ def relax(v, f, g, rest):
         report["inner_corner_peak"] = float(np.linalg.norm(x - v, axis=1).max())
         return final, report
     except UnresolvedContact:
+        pass
+    try:
         return _solve(v, f, g, rest, 0.33, tidy=True)
+    except UnresolvedContact:
+        return borrowed(v, f, g)
+
+
+def borrowed(v, f, g):
+    """Last resort for lips that stay knotted at the corners: the closed lips of the template in the place, size
+    and proportions of this mouth. An affine map keeps surfaces apart that do not touch."""
+    hits, t, n = contact_test(f, g, v)
+    s = refine(head.model().V[:24591])[0]
+    a, y, z = abs(s[:, 0]), s[:, 1], s[:, 2]
+    closed, _ = _solve(s.copy(), f, g, s, 0.0)
+    average = neighbors(f, g)
+    x = untangle(v, t, n, hits, average, s[t].mean(1)[:, 1] > 15)
+    if x is None:
+        raise UnresolvedContact("Unresolved eyelid crease")
+    w = ramp((1 - (a / 33) ** 2 - ((y + 35) / 14) ** 2) * 2.2) * ramp((z - 78) / 10)
+    w[14062:24591] = 0
+    k = w > 0
+    own = np.c_[closed, np.ones(len(s))]
+    corner = np.zeros_like(own)
+    corner[:, 1] = parting(s, f, g, 0.33)
+    fit = np.linalg.lstsq(own[k] * w[k, None], v[k] * w[k, None], rcond=None)[0]
+    carried = x
+    skin = f[g <= 1]
+
+    def faces(q):
+        i, j, k = q[skin].swapaxes(0, 1)
+        return head.norm(np.cross(j - i, k - i))
+
+    # The corners of a small mouth can still touch by a hair. Part them a little more until they do not.
+    for part in (0, 0.02, 0.04, 0.07, 0.1):
+        x = carried.copy()
+        x += w[:, None] * ((own + part * corner) @ fit - x)
+        # Smoothing can leave slivers in the lid crease that turn when a file rounds them.
+        for _ in range(6):
+            turned = (faces(web(x)) * faces(rounded(x))).sum(1) < 0.6
+            if not turned.any():
+                break
+            near = np.zeros(len(x))
+            near[np.unique(skin[turned])] = 1
+            near = np.maximum(near, 0.7 * (average @ near > 0))
+            near[14062:24591] = 0
+            x += 0.5 * near[:, None] * (average @ x - x)
+        for retreat in (0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0):
+            final = x.copy()
+            final[14062:21451, 2] -= retreat
+            left = hits(final)
+            if not any(max(p) >= n for p in left):
+                break
+        if not left and not turned.any():
+            break
+    else:
+        raise UnresolvedContact("Unable to produce a safe neutral head. Try a relaxed front view.")
+    return final, dict(
+        lip="borrowed",
+        parted=part,
+        prior_contacts=len(hits(v)),
+        final_contacts=0,
+        arch_retreat=retreat,
+        moved=float(np.linalg.norm(final - v, axis=1)[:11248].max()),
+    )

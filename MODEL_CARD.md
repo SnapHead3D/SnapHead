@@ -4,6 +4,7 @@ SnapHead estimates a neutral face and fits it to an ICT FaceKit Light mesh. Expo
 
 | What you see | What to check |
 | --- | --- |
+| A visible scalp | The estimate uses the outline above the ears and a [head shape prior](notices/HUTUBS.md). Hair obscures the scalp. Use a side view to assess head depth. |
 | A convincing front view | Rotate the model. With one photo, the jaw depth, ears and back of the head are estimates. |
 | A head from several photos | Compare it with each photo in the `photo_review` image. The shape follows the photos. The ears, crown and back of the head remain estimates. |
 | A heavy or slim person | The width of the jaw, throat and neck follows the photo. Clothes, hair or a beard over them make it less certain. |

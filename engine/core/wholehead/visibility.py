@@ -32,7 +32,7 @@ def sensor(rgb):
 def face_parts(rgb, p):
     """Use both local parsers on a face-relative crop. A missing optional runtime is recorded."""
     if not (ROOT / "resources/visibility").exists():
-        return np.ones(rgb.shape[:2], bool), np.zeros(rgb.shape[:2], bool), {}
+        return np.ones(rgb.shape[:2], bool), np.zeros(rgb.shape[:2], bool), {}, None, None
     from .parts import labels, hashes
 
     size = 800
@@ -46,10 +46,14 @@ def face_parts(rgb, p):
     crop = cv2.warpAffine(rgb, M, (size, size))
     votes = np.zeros((size, size), np.uint8)
     lips = np.zeros_like(votes)
+    skin = np.zeros_like(votes)
+    open_mouth = np.zeros_like(votes)
     for parser in ("r18", "b0"):
         for sign in (1, -1):
             seg = labels(crop[:, ::sign].copy(), parser)[:, ::sign]
             lips += np.isin(seg, [12, 13])
+            skin += seg == 1
+            open_mouth += seg == 11
             votes += np.isin(seg, [1, 2, 3, 4, 5, 10, 11, 12, 13])
     mask = cv2.warpAffine(
         (votes >= 3).astype("u1"),
@@ -63,7 +67,11 @@ def face_parts(rgb, p):
         rgb.shape[1::-1],
         flags=cv2.INTER_NEAREST | cv2.WARP_INVERSE_MAP,
     )
-    return mask.astype(bool), lip.astype(bool), hashes
+    bare, teeth = [
+        cv2.warpAffine((x >= 3).astype("u1"), M, rgb.shape[1::-1], flags=cv2.INTER_NEAREST | cv2.WARP_INVERSE_MAP) > 0
+        for x in (skin, open_mouth)
+    ]
+    return mask.astype(bool), lip.astype(bool), hashes, bare, teeth
 
 
 def hands(rgb, p, sha):
@@ -100,7 +108,7 @@ def hands(rgb, p, sha):
 def source(rgb, d, head, look):
     xy = d["p"]
     frame = sensor(rgb)
-    face, lips, models = face_parts(rgb, xy)
+    face, lips, models, bare, teeth = face_parts(rgb, xy)
     hand, n = hands(rgb, xy, head.sha)
     oval = np.zeros(rgb.shape[:2], "u1")
     cv2.fillPoly(oval, [np.int32(xy[head.OVAL, :2])], 1)
@@ -127,6 +135,13 @@ def source(rgb, d, head, look):
         extra = (hull > 0) & ~ok & (d["hair"] <= 0.3) & frame & face & ~hand
         stats["profile_recovered"] = int(extra.sum())
         ok |= extra
+    if models:
+        # The landmarks end below the hairline and inside the jaw. Skin that touches the oval belongs to the face too.
+        wide = cv2.dilate(oval, np.ones((3, 3), "u1"), iterations=max(1, int(0.12 * np.ptp(xy[:468, 1])))) > 0
+        more = (bare & wide & frame & ~hand & (d["hair"] <= 0.12)) | ok
+        _, part = cv2.connectedComponents(more.astype("u1"))
+        ok = part == np.bincount(part[ok & (part > 0)]).argmax()
+        face = face | bare
     ok &= frame & face & ~hand
     s = head.scale(d["cam"])
     distance = cv2.distanceTransform(np.pad(ok.astype("u1"), 1), cv2.DIST_L2, 5)[
@@ -145,6 +160,10 @@ def source(rgb, d, head, look):
     inside = (vermilion > 0) & safe & lips & (holes == 0)
     if inside.sum() >= max(24, s * s * 20):
         stats["lip_tone"] = np.median(rgb[inside], axis=0).tolist()
+        # Teeth that show past the inner edge of the landmarks must not be painted on the lips.
+        teeth = cv2.dilate(teeth.astype("u1"), np.ones((3, 3), "u1"), iterations=max(1, round(0.4 * s))) * (holes == 0)
+        soft = cv2.GaussianBlur(teeth.astype("f"), (0, 0), max(0.6, 0.35 * s))[..., None]
+        color = (color + soft * (stats["lip_tone"] - color.astype("f"))).round().astype(color.dtype)
     return color, safe, distance, holes, stats
 
 

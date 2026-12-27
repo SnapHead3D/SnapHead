@@ -3,6 +3,7 @@
 import cv2
 import numpy as np
 from core.relight.field import ramp
+from .ears import root
 from .eyes import lab, rgb
 
 # Typical difference from the cheek in CIE Lab, before the ambient shading that the bake adds.
@@ -76,8 +77,9 @@ def measure(image, p, safe, lids=()):
 def regions(t):
     """Soft masks in template coordinates, so they follow the anatomy and not the head size."""
     x, y, z = np.abs(t[..., 0]), t[..., 1], t[..., 2]
+    # The scalp above and behind an ear keeps the tone of the scalp.
     ear = (
-        ramp((x - 67) / 6)
+        ramp((x - root(y) + 2) / 4)
         * ramp((z + 21) / 6)
         * ramp((17 - z) / 6)
         * ramp((y + 23) / 7)
@@ -106,6 +108,7 @@ def gain(t, anchor, seen):
         delta += w[..., None] * value
     # Dark skin has less room below it. Keep the same contrast, not the same step.
     delta[..., 0] *= np.clip(base[0] / 62, 0.45, 1.0)
+    delta[..., 1:] *= np.clip(np.hypot(*base[1:]) / 24, 0.4, 1.0)
     out = rgb((base + delta).reshape(-1, 3)).reshape(delta.shape)
     return out / np.maximum(rgb(base)[0], 1.0), used
 

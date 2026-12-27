@@ -31,7 +31,7 @@ def rgb(value):
 
 
 def sample(image, p, shown=(1.0, 1.0)):
-    """Median iris and sclera colors. Highlights, lashes and the lid shadow are left out.
+    """Iris and sclera colors. Highlights, the pupil, lashes and the lid shadow are left out.
 
     An eye that the parsers cannot see, behind dark glasses or a hat, gives no color.
     """
@@ -49,38 +49,57 @@ def sample(image, p, shown=(1.0, 1.0)):
         depth = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
         dx, dy = xx - c[0], yy - c[1]
         rr = np.hypot(dx, dy) / r
-        ring = (rr > 0.48) & (rr < 0.86) & (dy > -0.35 * r) & (depth > 0.12 * r)
+        # The lower half is clear of the upper lashes and of most highlights.
+        ring = (rr > 0.48) & (rr < 0.90) & (depth > 0.12 * r)
+        low = ring & (dy > 0.05 * r)
+        ring = low if low.sum() >= 12 else ring & (dy > -0.35 * r)
         side = (rr > 1.18) & (rr < 2.1) & (depth > 0.22 * r) & (dy > -0.45 * r)
         radius.append(r)
+        # The eye that is seen better counts for more.
         if ring.sum() >= 12:
-            iris.append(image[ring])
+            # In a dark iris the brighter half is what the cornea mirrors.
+            level = np.median(lab(image[ring])[:, 0])
+            iris.append((visible**3, middle(image[ring], 0.10, 0.50 + 0.25 * float(ramp((level - 16) / 12)))))
         if side.sum() >= 12:
-            white.append(image[side])
+            white.append((visible**3, middle(image[side], 0.45, 0.92)))
     report = dict(radius=[round(x, 1) for x in radius], shown=[round(float(x), 2) for x in shown])
-
-    def middle(parts, low, high):
-        x = np.concatenate(parts).astype("f")
-        y = x @ np.array([0.299, 0.587, 0.114], "f")
-        a, b = np.quantile(y, [low, high])
-        return np.median(x[(y >= a) & (y <= b)], axis=0)
-
     out = dict(iris=np.array(IRIS), white=np.array(WHITE))
-    if iris:
-        c = lab(middle(iris, 0.10, 0.75))[0]
-        c[0] = np.clip(c[0] * 0.98, 9, 56)
-        c[1:] *= 1.15
-        # A dark iris mostly mirrors the room. Lean its hue toward brown.
-        c[1:] += (np.maximum(c[1:], [4.0, 5.5]) - c[1:]) * 0.8 * ramp((24 - c[0]) / 8)
-        out["iris"] = rgb(c)[0]
+    shift = np.zeros(2, "f")
     if white:
-        c = lab(middle(white, 0.45, 0.92))[0]
-        out["white"] = rgb([np.clip(c[0] * 1.10, 60, 82), np.clip(c[1], 0, 7), np.clip(c[2], 1, 11)])[0]
+        c = lab(blend(white))[0]
+        clean = np.array([np.clip(c[0] * 1.10, 60, 82), np.clip(c[1], 0, 7), np.clip(c[2], 1, 11)])
+        # The light that is taken out of the sclera also lies on the iris.
+        shift = 0.35 * (clean[1:] - c[1:]).clip(-10, 10)
+        out["white"] = rgb(clean)[0]
+    if iris:
+        c = lab(blend(iris))[0]
+        c[0] = np.clip(c[0], 9, 56)
+        # A strong color of its own needs no correction, a gray or green one changes its name with it.
+        c[1:] = c[1:] * 1.1 + shift * ramp((26 - np.hypot(*c[1:])) / 12)
+        # A dark iris mostly mirrors the room. Lean its hue toward brown, sooner where it mirrors the sky.
+        dark = ramp(((32 if c[2] < 0 else 24) - c[0]) / 8)
+        c[1:] += (np.maximum(c[1:], [4.0, 5.5]) - c[1:]) * 0.8 * dark
+        out["iris"] = rgb(c)[0]
     report.update(
         iris=np.rint(out["iris"]).astype(int).tolist(),
         white=np.rint(out["white"]).astype(int).tolist(),
         measured=[bool(iris), bool(white)],
     )
     return out, report
+
+
+def middle(x, low, high):
+    """Median of the pixels between two brightness quantiles."""
+    x = x.astype("f")
+    y = x @ np.array([0.299, 0.587, 0.114], "f")
+    a, b = np.quantile(y, [low, high])
+    return np.median(x[(y >= a) & (y <= b)], axis=0)
+
+
+def blend(parts):
+    """Weighted mean of (weight, color) pairs."""
+    w = np.array([x for x, _ in parts], "f")
+    return (w[:, None] * np.array([c for _, c in parts], "f")).sum(0) / w.sum()
 
 
 def openings(v, f, g, pitch=TILE / SPAN):

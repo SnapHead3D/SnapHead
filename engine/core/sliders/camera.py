@@ -13,6 +13,7 @@ from PIL import Image
 from core.multiview import place, solve
 from core.wholehead import rest
 from core.wholehead.atlas import draw, head
+from core.wholehead.eyes import EYES
 from core.wholehead.parts import labels
 from core.wholehead.sculpt import refine
 from .fields import SKIN, SLIDERS, table, template
@@ -23,6 +24,7 @@ AWAY = 6.0  # Times the distance that the full-head prediction assumes.
 SHARE = 0.7  # Weight of the full-head pose against the flat pose of the face fit.
 FACE = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13]  # Classes of the face parser,
 OPEN = [0, 14, 15, 16]  # and what a face edge may border on. Hair, hats and hands hide the edge.
+EAR = [7, 8]
 # While the pose is solved, the head may change by about this many mm, so that a shape error does not turn the head.
 SPREAD = {
     "temple-width": 1.2,
@@ -51,38 +53,43 @@ class Lens:
         self.center = np.asarray(center)
         self.at = self.center @ flat[:3, :2] + flat[3, :2]
         self.q = np.array(q, float)
+        self.distance = DISTANCE
 
     def __call__(self, x, q=None):
         q = self.q if q is None else q
         y = (x - self.center) @ (self.axes @ Rotation.from_rotvec(q[:3]).as_matrix())
         s = self.mm * np.exp(q[3])
-        near = 1 / (1 - y[:, 2:] / DISTANCE)
+        near = 1 / (1 - y[:, 2:] / self.distance)
         return np.c_[y[:, :2] * s * near + self.at + q[4:6] * self.mm, y[:, 2] * s]
 
 
 class Photo:
     """The prepared photo, cut to the head, and the way from the resting head into it."""
 
-    def __init__(self, first, height, where=None):
-        evidence = np.load(first / "head/evidence.npz")
-        form = np.load(first / "head/form.npz")
-        self.flat, self.v, self.f, self.g = evidence["cam"], form["new"], form["f"], form["g"]
+    def __init__(self, first, height, where=None, form=None, above=0.0):
+        """form: vertices, triangles and groups while the head is still being built. above: more mm at the top."""
+        if form is None:
+            z = np.load(first / "head/form.npz")
+            form = z["new"], z["f"], z["g"]
+        self.flat = np.load(first / "head/evidence.npz")["cam"]
+        self.v, self.f, self.g = form
         self.mm = head.scale(self.flat)
         coeff = np.load(first / "vector/gain/surface.npz")["coeff"]
         self.expression = halves(rest.expression(coeff)[1][:24591])
         rgb = np.asarray(Image.open(first / "vector/gain/source.png").convert("RGB"))
+        lips = np.load(first / "head/evidence.npz")["p"][head.I][[61, 62, 63, 67, 66, 65], 1]
+        self.closed = (lips[3:] - lips[:3]).mean() < 1.2 * self.mm  # The mouth, in the photo.
         q = head.project(self.v + self.expression, self.flat)[:9409, :2]
         T = head.model().V[:9409]
         q = q[(abs(T[:, 1]) < 100) & (T[:, 2] > -10)]
         lo, hi = q.min(0) - 14 * self.mm, q.max(0) + 14 * self.mm
         self.k = height / (hi - lo)[1]
-        self.lo = lo
-        self.size = (height, int((hi - lo)[0] * self.k))
         self.unit = self.mm * self.k  # Pixels per mm.
-        cut = np.c_[np.eye(2) * self.k, -lo * self.k]
-        self.image = cv2.warpAffine(
-            rgb, cut, self.size[::-1], flags=cv2.INTER_CUBIC, borderValue=(30, 35, 43)
-        )
+        self.size = (height + int(above * self.unit), int((hi - lo)[0] * self.k))
+        self.lo = lo - [0, above * self.mm]
+        cut = np.c_[np.eye(2) * self.k, -self.lo * self.k]
+        self.image = cv2.warpAffine(rgb, cut, self.size[::-1], flags=cv2.INTER_CUBIC, borderValue=(30, 35, 43))
+        self.covered = cv2.warpAffine(np.ones(rgb.shape[:2], "u1"), cut, self.size[::-1]) > 0
         if where:
             self.lens = Lens(self.flat, where["center"], where["q"])
 
@@ -96,7 +103,12 @@ class Photo:
 
     def normals(self, v):
         axes = self.lens.axes @ Rotation.from_rotvec(self.lens.q[:3]).as_matrix()
-        return head.normals(v + self.expression, self.f) @ axes
+        # Pixels use a downward Y axis. The preview lights use upward Y.
+        return (head.normals(v + self.expression, self.f) @ axes) * [1, -1, 1]
+
+    def shown(self):
+        """Triangles to draw: teeth and gums only if the mouth is open in the photo."""
+        return ~(self.closed & np.isin(self.g, (3, 4)))
 
     def depth(self, p, f, attributes=None):
         z = p[f].reshape(-1, 3)
@@ -104,28 +116,50 @@ class Photo:
         a, d = draw.raster(z, np.arange(len(z)).reshape(-1, 3), self.size, extra)
         return np.where(d < -9e5, -1e4, d).astype("f4"), a
 
-    def outline(self, v):
-        """Pixels just outside every edge of the head and its features."""
-        d, _ = self.depth(self.screen(v), self.f)
-        wide = cv2.dilate(d, np.ones((3, 3), "u1"))
-        return ((wide - d > 5 * self.unit) & (d > -9e3)) | ((d < -9e3) & (wide > -9e3))
+    def ears(self):
+        """Pixels of ears in the photo that no hair covers."""
+        return parse(self, EAR)[0] >= 3
+
+    def outline(self, v, features=False):
+        """Pixels just outside every edge of the head. With features also the opening of the eyes and the nose."""
+        mark = np.zeros((len(v), 3))
+        if features:
+            for e in EYES:
+                mark[e["start"] : e["start"] + 1570, 0] = 1
+            x, y, z = head.model().V[:SKIN].T
+            mark[:SKIN, 1] = (abs(x) < 25) & (y > -18) & (y < 12) & (z > 80)
+        d, a = self.depth(self.screen(v), self.f[self.shown()], mark)
+        near = np.ones((3, 3), "u1")
+        wide = cv2.dilate(d, near)
+        out = ((wide - d > 5 * self.unit) & (d > -9e3)) | ((d < -9e3) & (wide > -9e3))
+        if features:
+            eye, nose = [((a[..., i] > 0.5) & (d > -9e3)).astype("u1") for i in (0, 1)]
+            out &= cv2.dilate(eye, near) == 0
+            out |= (cv2.dilate(eye, near) > eye) | ((wide - d > 1.2 * self.unit) & (nose > 0))
+        return out
 
 
-def face_edge(photo):
-    """Edge of the face with its outward direction, only where two parsers agree on both sides."""
+def parse(photo, *groups):
+    """How many of four readings put a pixel into each group of classes of the face parser."""
     H, W = photo.size
     n = max(H, W)
     square = np.zeros((n, n, 3), "u1")
     square[:H, :W] = photo.image
     swap = np.arange(19)
     swap[[2, 3, 4, 5, 7, 8]] = [3, 2, 5, 4, 8, 7]
-    face, free = np.zeros((2, H, W), int)
+    votes = np.zeros((len(groups), H, W), int)
     for name in ("r18", "b0"):
         for flip in (1, -1):
             seen = labels(square[:, ::flip].copy(), name)[:, ::flip]
             seen = (swap[seen] if flip < 0 else seen)[:H, :W]
-            face += np.isin(seen, FACE)
-            free += np.isin(seen, OPEN)
+            votes += np.stack([np.isin(seen, k) for k in groups])
+    return votes
+
+
+def face_edge(photo):
+    """Edge of the face with its outward direction, only where two parsers agree on both sides."""
+    H, W = photo.size
+    face, free = parse(photo, FACE, OPEN)
     u = photo.unit
     soft = cv2.GaussianBlur((face >= 2).astype("f4"), (0, 0), 1.2 * u)
     found, _ = cv2.findContours((soft > 0.5).astype("u1"), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
@@ -174,9 +208,9 @@ def full_head_turn(photo, folder):
     return Rotation.from_matrix(np.linalg.inv(A) @ M).as_rotvec()
 
 
-def locate(first, height=620, turns=6):
+def locate(first, height=620, turns=6, form=None):
     """The camera of the photo. The pose and small shape changes are solved together from the face edge and the features."""
-    photo = Photo(first, height)
+    photo = Photo(first, height, form=form)
     start = SHARE * full_head_turn(photo, first / "vector/gain/donors/photo")
     T = head.model().V[:SKIN]
     x, y, z = abs(T[:, 0]), T[:, 1], T[:, 2]

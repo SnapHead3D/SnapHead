@@ -5,11 +5,22 @@ import numpy as np
 from PIL import Image
 
 
+INSIDE = [[63, 26, 25], [151, 70, 67], [223, 202, 187]]  # Colors of the socket, the gums and the teeth.
+
+
+def lit(texture, share=1.0):
+    """Teeth and gums in full light, or in the shade behind closed lips."""
+    out = texture.copy()
+    for i, color in enumerate(INSIDE[1:], 1):
+        out[N:, 600 + 300 * i : 900 + 300 * i] = np.rint(np.multiply(color, share))
+    return out
+
+
 def atlas_for(folder, src, f, g, uv, eyes):
     canvas = np.zeros((N + 544, 2 * N, 3), dtype="uint8")
     canvas[N + 16 : N + 528, 16:528] = look.iris()
     tone = np.load(src / "original.npz")["color"][10300]
-    for i, col in enumerate([[63, 26, 25], [151, 70, 67], [223, 202, 187], tone]):
+    for i, col in enumerate([*INSIDE, tone]):
         canvas[N:, 600 + 300 * i : 900 + 300 * i] = col
     coords = np.zeros((len(g), 3, 2))
     for i in [0, 1]:

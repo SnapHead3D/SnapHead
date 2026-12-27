@@ -3,10 +3,10 @@ import json
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from . import atlas, show, audit, rest, repair, eyes, lower
+from . import atlas, show, audit, rest, repair, eyes, skull, lower, lip
 from .atlas import head, look, read, sha, N
 from core.mesh.render import surround, camera, scene
-from core.multiview import agent as several_photos, shape
+from core.multiview import agent as several_photos, shape, solve
 from headio.common import check
 
 # Turn, height of the picture in mm and its center.
@@ -58,6 +58,40 @@ def manifest(dest):
     }
 
 
+def outline(dest, form, still, move):
+    """Camera of the photo, and the move with the skull brought to the outline that the photo shows."""
+    from core.sliders.camera import Photo, locate
+
+    where = locate(dest.parent, form=form)
+    photo = Photo(dest.parent, 620, where, form, skull.ABOVE)
+    more, seen = skull.seen(photo, photo.v[: lower.SKIN] + photo.expression[: lower.SKIN], still + move[: lower.SKIN])
+    if not seen["directions"]:
+        return where, None
+    skin, note = lower.guard(still, move[: lower.SKIN] + more, rounds=10)
+    moved = move.copy()
+    moved[: lower.SKIN] = skin
+    return where, (moved, dict(note, **seen))
+
+
+def level(dest, where, seen, move, points):
+    """The move with the eyes at the height that the photo shows. The fit of the face leaves them a little low.
+    Lids, socket and eyeball go together. The brows stay."""
+    from core.sliders.camera import Lens
+    from core.sliders.fields import eye_weight
+
+    lens = Lens(np.load(dest / "evidence.npz")["cam"], where["center"], where["q"])
+    full = np.zeros_like(seen)
+    full[: len(move)] = move
+    lids = np.asarray(head.model().L)[36:48]
+    low = (lens((seen + full)[lids])[:, 1] - points[head.I][36:48, 1]) / lens.mm / np.exp(lens.q[3])
+    turn = np.degrees(np.arctan2(lens.axes[0, 2], lens.axes[2, 2]))
+    far = atlas.ramp((50 - abs(turn)) / 25)
+    share = np.array([far if turn > 0 else 1, far if turn < 0 else 1])
+    up = float(np.clip(share @ low.reshape(2, 6).mean(1) / share.sum(), -2, 3.5))
+    full[:, 1] += up * eye_weight()[:, 1]
+    return full, round(up, 2)
+
+
 def build(args, controls):
     base = args.base
     choice = args.choice or base
@@ -79,9 +113,16 @@ def build(args, controls):
     if several:
         move, note = shape.apply(auto, code, still, several["identity"])
     else:
-        move, note = lower.apply(auto[: lower.SKIN], code, still[: lower.SKIN])
-    (dest / "lower.json").write_text(json.dumps(note))
+        identity, _ = solve.solve([solve.View(base / "gain/donors/photo")])
+        move, note = shape.single(auto, code, still, identity)
     raw, f, g, reference = rest.neutral(ctx[0], coeff, blink, move)
+    where, bent = outline(dest, (raw, f, g), still[: lower.SKIN], move)
+    if bent is not None:
+        move, note["skull"] = bent
+    move, note["eyes"] = level(dest, where, ctx[0], move, data["p"])
+    raw, f, g, reference = rest.neutral(ctx[0], coeff, blink, move)
+    (dest / "camera.json").write_text(json.dumps(where))
+    (dest / "lower.json").write_text(json.dumps(note))
     final, contact = rest.relax(raw, f, g, reference[0] + reference[4])
     show.atlas_for(dest, ctx[1], f, g, reference[3], data["eyes"])
     tc, tex, weight, views = rest.texture(dest, dest, final, f, g, coeff)
@@ -100,6 +141,11 @@ def build(args, controls):
     )
     xyz, inside = look.skin_uv(N, final[:24591])
     texture[:N, :N] = eyes.lash_line(texture[:N, :N], xyz, inside, views)
+    # No light reaches the teeth behind closed lips. Where a hair of a gap stays, it has to look like a seam.
+    gap = lip.counts(lip.measure(final, f, g, final[head.model().L[[62, 66]]].mean(0), full=False))
+    if max(gap) > 40:
+        texture = show.lit(texture, 0.25)
+    contact = dict(contact, gap=gap)
     if several:
         support = np.asarray(Image.open(dest / "support.png"))
         Image.fromarray(support).save(dest / "support-main.png")

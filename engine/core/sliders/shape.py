@@ -120,7 +120,8 @@ def bends(first, new):
         "jaw": (y <= -46) & (x > 24),
         "chin": (x <= 24) & (y < -50),
         "bridge of the nose": (x < 24) & (y >= 18) & (y < 46),
-        "forehead": (y >= 46) & (x <= 45),
+        "skin between eye and brow": (y >= 46) & (y < 57) & (x > 9) & (x <= 45),
+        "forehead": (y >= 46) & (x <= 45) & ((y >= 57) | (x <= 9)),
     }
     return {part: float(np.sort(k[m & keep])[-12:].mean()) for part, m in parts.items()}
 
@@ -141,18 +142,38 @@ def adjust(first, old, f, g, sliders, keep=()):
         most, was = SLIDERS[plain(k)]["most"], before[k] - start[k]
         if abs(was + x) > most + 0.3 and abs(was + x) > abs(was):
             raise ValueError(f"{k} would be {was + x:+.1f} mm away from the first version. Up to {most} mm is supported")
-    a = amounts(first, sliders, keep)
+    want = dict(sliders)
+    a = amounts(first, want, keep)
     guard = Guard(old, f, (move(first, old, a) != old).any(1))
-    why = None
+
+    def wrong(new):
+        q = triangle_checks(old, new, f[g < 2])
+        if crossings(guard, new, g):
+            return "surfaces would cross"
+        return None if q["minCos"] > 0.5 and q["minArea"] > 0.2 else "the skin would fold"
+
+    new, limits = move(first, old, a), {}
+    why = wrong(new)
+    if why and len(want) > 1:
+        # Lower only the sliders that go too far on their own.
+        for k, x in sliders.items():
+            for scale in STEPS:
+                reason = wrong(move(first, old, amounts(first, {k: scale * x}, keep)))
+                if not reason:
+                    break
+                limits[k] = reason
+            else:
+                scale = 0
+            want[k] = scale * x
+        a = amounts(first, want, keep)
     for scale in STEPS:
         new = move(first, old, scale * a)
-        q = triangle_checks(old, new, f[g < 2])
-        added = crossings(guard, new, g)
-        if not added and q["minCos"] > 0.5 and q["minArea"] > 0.2:
+        now = wrong(new)
+        if not now:
             break
-        why = why or ("surfaces would cross" if added else "the skin would fold")
+        why = why or now
     else:
-        raise ValueError("Even a quarter of this change would fold the skin. Try fewer sliders or smaller values")
+        raise ValueError(f"Even a quarter of this change is too much, because {why}. Try fewer sliders or smaller values")
     after = readings(first, new)
     moved = {k: after[k] - before[k] for k in after}
     told = {*sliders, *keep, *map(plain, sliders)}
@@ -162,8 +183,11 @@ def adjust(first, old, f, g, sliders, keep=()):
         also_moved_mm={k: x for k, x in notable(moved).items() if k not in told},
         since_first_mm=notable({k: after[k] - start[k] for k in after}),
     )
+    if limits:
+        report["reduced"] = "; ".join(f"{k} stops at {want[k]:+.1f} mm because {r} beyond that" for k, r in limits.items())
     if scale < 1:
-        report["reduced"] = f"Applied {scale:.0%} of the request because {why} beyond that"
+        every = f"every slider was lowered to {scale:.0%} because {why} beyond that"
+        report["reduced"] = "; ".join(x for x in (report.get("reduced"), every) if x)
     was, now = bends(first, old), bends(first, new)
     sharp = [part for part in now if now[part] > max(SHARP, was[part] + 0.3)]
     if sharp:

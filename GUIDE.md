@@ -8,12 +8,12 @@ To let a coding agent do this for you, see [agent installation](README.md#instal
 
 SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 3.92 GiB.
 
-Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/snaphead-0.4.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.0/snaphead-0.5.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.0/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
-grep -E '  snaphead-0[.]4[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.4.0-linux.tar.gz &&
-cd snaphead-0.4.0 &&
+grep -E '  snaphead-0[.]5[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.5.0-linux.tar.gz &&
+cd snaphead-0.5.0 &&
 ./install.sh
 ~~~
 
@@ -136,7 +136,7 @@ Set these options when running `build`. Subsequent edits inherit them.
 
 ## Editing a head
 
-Sliders reshape one part of the head at a time and leave the rest in place. There are 28 of them, from the forehead to the neck, and their values are in millimeters. Each edit creates a new version and takes less than a minute. The selected version stays active until you run `select`.
+The 31 sliders adjust the head, face and neck in millimeters. Nearby areas can move with an edit. Each edit creates a new version and takes less than a minute. The selected version stays active until you run `select`.
 
 The following example uses a fresh project from [reconstruction](#reconstruction). Replace `h-0123456789abcdef` with its `project` ID. The edit makes the jaw 8 mm narrower and the chin 3 mm longer in `v002`.
 
@@ -149,10 +149,11 @@ hf="$HOME/.local/bin/snaphead"
 | Field | Result |
 | --- | --- |
 | `compare` | Path to an image with the photo, the outlines of both versions on it, and both versions from the front and from each side |
-| `close` | Path to an image with the eyes, nose, mouth, lower face and both sides at a larger size |
+| `close` | Close-up of the eyes, nose and mouth |
+| `lower` | Lower face and ears. The fine grid marks 5 mm and the bold grid marks 10 mm on the model. |
 | `moved_mm` | How far each slider moved the head |
 | `also_moved_mm` | Neighboring parts that moved along by 0.25 mm or more |
-| `reduced` | Appears when the full change would fold the skin, with the share that was applied. This is most common at the eyelids, the lips and the tip of the nose. |
+| `reduced` | Explains which changes were limited to protect the surface. Check `moved_mm` for the actual result. |
 | `check_skin` | Appears when a large change may leave a visible bend, with the part to look at |
 
 To hold a neighboring part in place, add `--keep` with its name, for example `--keep chin-width`.
@@ -178,6 +179,9 @@ Values add to the version named by `--parent`. Start from `v002` to go further, 
 
 | Slider | Effect | Range in mm | Clearly visible from |
 | --- | --- | --- | --- |
+| `head-height` | Crown higher (+) or lower (−) | ±14 | 8 |
+| `head-width` \* | Head wider (+) or narrower (−) above the ears | ±14 | 8 |
+| `head-depth` | Back of the head fuller (+) or flatter (−) | ±14 | 9 |
 | `forehead-forward` | Forehead rounder (+) or flatter (−) | ±5 | 4 |
 | `brow-forward` | Brow ridge more (+) or less (−) prominent | ±3 | 2 |
 | `temple-width` \* | Width at the temples | ±8 | 6 |
@@ -215,7 +219,7 @@ A width counts both sides together, so `jaw-width=-8` moves each side by 4 mm.
 
 On a connected Linux machine, run `./install.sh --prefetch --cache "$PWD/cache"` from the extracted Linux bundle. Copy the directory, including `cache`, to the offline machine for your own use. From the copy, run `./install.sh --offline --cache "$PWD/cache"`.
 
-For a source-only installation, supply `--repository OWNER/REPO` or point `--assets` at the directory holding `snaphead-native.tar.gz`, `snaphead-regressors.tar.gz` and `snaphead-templates.tar.gz` from the matching release.
+For a source-only installation, supply `--repository OWNER/REPO` or point `--assets` at the directory holding `snaphead-cranium.tar.gz`, `snaphead-native.tar.gz`, `snaphead-regressors.tar.gz` and `snaphead-templates.tar.gz` from the matching release.
 
 ## Troubleshooting
 

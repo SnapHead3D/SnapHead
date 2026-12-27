@@ -10,7 +10,7 @@ from core.mesh.render import head, look, draw, read, sha
 from core.relight.field import grain, ramp
 from core.skin.material import measure
 
-from . import visibility
+from . import light, visibility
 
 N = 1280
 
@@ -92,18 +92,6 @@ def make(k, dest, inputs=None, *, replay=None):
     )
     q, ok = chart(0, v, np.zeros((len(v), 1)))
     x, y, z = q[:, :, :3].transpose(2, 0, 1)
-    trusted = (
-        (mask == 255)
-        & (z > 66)
-        & (np.abs(x) < 56)
-        & (
-            ((np.abs(x) > 24) & (y > -4) & (y < 20))
-            | ((np.abs(x) < 38) & (y > 57) & (y < 79))
-        )
-    )
-    if trusted.sum() <= 500:
-        raise ValueError("Not enough visible skin to establish a base colour")
-    anchor = np.percentile(sample[trusted], 51, axis=0).astype("f")
     # Preserve protected features even where the eyelid or oral mask was inpainted.
     mid = (
         ramp((z - 52) / 32)
@@ -116,42 +104,44 @@ def make(k, dest, inputs=None, *, replay=None):
     padded = np.pad((~direct).astype("uint8"), 1, constant_values=1)
     cv2.floodFill(padded, None, (0, 0), 2)
     dist = cv2.distanceTransform((padded[1:-1, 1:-1] != 2).astype("u1"), cv2.DIST_L2, 5)
-    w = ramp((dist - 4) / 145) * ramp((z - 36) / 34) * ramp((y + 90) / 25)
     feature = ramp((1 - ((abs(x) - 31) / 26) ** 2 - ((y - 39) / 24) ** 2) * 3)
     feature = np.maximum(feature, ramp((1 - (x / 39) ** 2 - ((y + 32) / 18) ** 2) * 3))
     feature = np.maximum(feature, ramp((1 - (x / 19) ** 2 - ((y + 4) / 20) ** 2) * 3))
-    w = np.maximum(w, mid * feature) * ok * confidence
-    # Robust low frequencies only. No geometric displacement uses these signals.
-    valid = (mask == 255) & (z > 58) & (y > -55) & (feature < 0.12)
-    weight = valid.astype("f") * ramp((sample.mean(-1) / anchor.mean() - 0.44) / 0.35)
-
-    def blur(img):
-        a = cv2.resize(img, (320, 320), interpolation=cv2.INTER_AREA)
-        return cv2.resize(cv2.GaussianBlur(a, (0, 0), 13), (N, N))
-
-    low = (blur(weight[:, :, None] * sample) + 0.04 * anchor) / (
-        blur(weight)[:, :, None] + 0.04
+    turned = head.normals(d["v"], m.skin) @ (cam[:3, :3] / head.scale(cam))
+    normal, _ = look.skin_uv(N, turned)
+    place, _ = look.skin_uv(N, m.V[: len(v)])
+    hold = np.maximum(feature, mask == 120)
+    corrected, anchor, skin, proof["light"] = light.even(
+        sample, confidence * (mask == 255), hold, normal[:, :, :3], place[:, :, :3]
     )
-    diff = np.clip(anchor - low, -45, 45)
-    corrected = sample + diff * (0.67 - 0.23 * feature)[:, :, None]
-    # Sample the smoothed observations once at the vertices for diffusion.
+    confidence = confidence * (1 - skin["odd"] * (1 - hold))
+    # All skin that the photo shows is used. It fades over a longer way below the hair, which throws shadows.
+    # Brows, eyes, nose and mouth stay as they are up to the edge of the hair.
+    near = ramp((dist - 2) / (46 + 74 * ramp((place[:, :, 1] - 48) / 20)))
+    w = confidence * np.maximum(near, mid * feature) * ok
+    # Sample the even skin once at the vertices for diffusion over the rest of the head.
     uv, ft = look.mapping()
     sel = m.owner < 9230
     pix = draw.uvpix(uv[ft[sel].ravel()], N).round().astype(int)
     sidx = m.T[sel].ravel()
     obs = np.zeros_like(v)
     mass = np.zeros(len(v))
-    i, j = pix.T
-    obs[sidx] = anchor + 0.5 * (low[j, i] - anchor)
-    mass[sidx] = weight[j, i] * w[j, i]
+    i, j = (pix * light.SMALL // N).clip(0, light.SMALL - 1).T
+    obs[sidx] = anchor + skin["tone"][j, i]
+    mass[sidx] = skin["weight"][j, i]
     field = smooth(v, obs, mass, anchor)
+    beard = np.zeros((len(v), 1))
+    if proof["light"]["beard"] > 0.02:
+        mass *= light.whiskers(m.V[: len(v)])
+        obs[sidx] = 30 * skin["beard"][j, i][:, None]
+        beard = smooth(v, obs, mass, np.zeros(3))[:, :1] / 30
     # Fade the broader color before the fine frequencies. This preserves
     # photographed skin texture (and brows) across the long transition.
     fine_weight = np.maximum(
         w, ramp((dist - 3) / 44) * ramp((z - 42) / 33) * ramp((y + 90) / 22) * ok
     )
     fine_weight = np.maximum(w, fine_weight * confidence)
-    detail = visibility.detail(sample, confidence)
+    detail = visibility.detail(corrected, confidence)
     # Only fill unsupported feature areas from the corresponding side. Support stays zero.
     opposite, inferred, soft, tone = visibility.symmetric(
         corrected, confidence, ok, feature, mid, x, y, z, anchor, mask == 120
@@ -175,11 +165,13 @@ def make(k, dest, inputs=None, *, replay=None):
     tiles = []
     marks = []
     for tile in range(2):
-        surf, inside = chart(tile, v, np.c_[field, m.V[: len(v)]])
+        surf, inside = chart(tile, v, np.c_[field, m.V[: len(v)], beard])
         x, y, z = surf[:, :, :3].transpose(2, 0, 1)
         ratio, used = regional.gain(surf[:, :, 6:9], anchor, seen)
         noise = grain(surf[:, :, :3]) * 0.61 * regional.strength(anchor)
         prior = (anchor + surf[:, :, 3:6]) * ratio + noise
+        grow = (surf[:, :, 9] * 1.25).clip(0, 1) * light.whiskers(surf[:, :, 6:9])
+        prior += grow[:, :, None] * (skin["hue"] - anchor + 0.6 * noise)
         proof["tone"] = dict(seen=seen, used=used)
         fac = np.zeros_like(w) if tile else w
         full = look.blend(prior, corrected, fac)

@@ -18,7 +18,7 @@ def capabilities():
         views=j.VIEWS,
         photos=j.MOST_PHOTOS,
         scope="One near-frontal portrait, optionally with more photos of the same person. Static head without hair or accessories.",
-        review="Open compare and close to judge an edit against its parent and the photo. Hidden surfaces are estimates.",
+        review="Open compare, close and lower to judge a head against the photo and its parent. Hidden surfaces are estimates.",
     )
 
 

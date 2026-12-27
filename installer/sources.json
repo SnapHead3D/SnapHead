@@ -884,5 +884,15 @@
     "kind": "model",
     "sha256": "4054872cbc2e7a3c3c7249ecc5339ea3ee0781df20bf6a9210ba2cd26d42c04a",
     "url": "https://github.com/yakhyo/face-parsing/releases/download/weights/segformer_b0.onnx"
+  },
+  {
+    "bytes": 94512,
+    "files": {
+      "engine/resources/skull/modes.npz": "93308eb3148158f3b9b6e3360aa48a6948c14b5aedca2778f839f12909dc05ee",
+      "notices/cranium/README.md": "354ccd8fa2a47fa76902ebef76350512a3bc4bb48f2837a40e9ec9732dbbad5e"
+    },
+    "key": "snaphead-cranium.tar.gz",
+    "kind": "release",
+    "sha256": "30f31c7a67239c1c138c27d373b927b2d726614eb5f22a0de9c3e0b86d280b98"
   }
 ]

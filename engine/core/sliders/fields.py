@@ -92,7 +92,14 @@ def specs(X, N):
     near_ear = cKDTree(X[ear]).query(X)[0] < 3
     turned = np.c_[-s * (z - 18), O, a - 67] / 42
     grown = np.c_[x - 67 * s, y - 8, z - 6] / 62
+    # The skull stretches: most at the crown, the sides and the back, less and less toward the face and the neck.
+    lift = np.clip((y - 46 - 0.35 * np.maximum(z, 0)) / 92, 0, 1)[:, None] ** 1.4
+    widen = (np.clip(a / 74, 0, 1) * ramp((y - 14) / 62) * ramp((74 - z) / 62))[:, None]
+    back = (z < 8) & (y > -36) & ~near_ear
     return {
+        "head-height": (lift[:, 0] > 0.06, up * lift, y > 40),
+        "head-width": (widen[:, 0] > 0.06, side * widen, (y > 8) & (z < 78)),
+        "head-depth": ((z < -80) & (y > 40) & (y < 84), -out, back | (y > 44 + 0.45 * np.maximum(z, 0)) & (z < 30) & ~near_ear),
         "forehead-forward": (box(X, (0, 76, 70), (26, 90, 200)) < 1, N, (box(X, (0, 70, 50), (40, 96, 200)) < 60) & (y > 50)),
         "brow-forward": (box(X, (8, 52, 80), (38, 58, 200)) < 1, out, (box(X, (0, 52, 76), (42, 58, 200)) < 32) & (y > 45)),
         "temple-width": (temple < 9, side, (temple < 62) & ~ear & ~rim),
@@ -286,13 +293,21 @@ def tabulate(first):
     link = np.einsum("vci,vcj->ij", gauge, D)
     i, j = names.index("nose-tip-up"), names.index("nose-length")
     link[i, j] = link[j, i] = 0  # Two different wishes that may be combined.
+    i = names.index("eye-open")
+    link[i], link[i, i] = 0, 1  # Moving or scaling an eye does not open it, see readings().
     return names, D, gauge, link
 
 
 def readings(first, v):
     """Millimeters of every slider for one version of a head, only meaningful as differences between its versions."""
-    names, _, gauge, _ = table(first)
-    return {k: float(x) for k, x in zip(names, np.einsum("vci,vc->i", gauge, v[:SKIN])) if k[0] != "~"}
+    names, D, gauge, _ = table(first)
+    out = {k: float(x) for k, x in zip(names, np.einsum("vci,vc->i", gauge, v[:SKIN])) if k[0] != "~"}
+    # A raised or larger eye is not a wider open one: that is the way between the lids, for an eye of the same size.
+    lids = np.asarray(model().L)[[37, 38, 43, 44, 40, 41, 46, 47]]
+    way = lambda y: y[lids[:4]].mean() - y[lids[4:]].mean()
+    size = out["eye-size"] - np.einsum("vc,vc->", gauge[..., names.index("eye-size")], first[:SKIN])
+    out["eye-open"] = float(way(v[:, 1]) / (1 + size / 26.5) / way(D[:, 1, names.index("eye-open")]))
+    return out
 
 
 def amounts(first, want, keep=()):

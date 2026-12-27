@@ -9,11 +9,12 @@ from scipy import sparse
 from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 from core.optics.orbit import ramp
-from core.wholehead import lower, tone
+from core.wholehead import ears, lower, skull, tone
 
 LIMIT = 16.0  # mm
 SCALE = 4.0  # mm. Finer detail of the full-head model is not evidence from the photos.
 WIDE = 3.0  # Times the scale on the jaw, the neck and the side of the skull, which hair often covers.
+PART = 0.7  # One photo: share of the predicted change of the jaw. All of it overshoots for some people.
 HIDDEN = 0.4  # Share of the surroundings that a point sees. Nostrils and the inside of the lips see less.
 
 
@@ -128,10 +129,40 @@ def field(cage, identity, scale=SCALE):
     return np.vstack([d, inner])
 
 
+@lru_cache(None)
+def jaw():
+    """Edge and underside of the jaw and the nape. One photo tells little about the throat, so it stays."""
+    X, _, below, ear, P, _, _ = lower.region()
+    x, y, z = abs(X[:, 0]), X[:, 1], X[:, 2]
+    edge = ramp((-44 - y) / 16) * ramp((x + (-58 - y) - 14) / 14)
+    area = np.maximum(edge, below > 0.5) * ~ear * (z <= 88)
+    area = area * np.where(z > -30, ramp((y + 112) / 16), 1.0)
+    for _ in range(10):
+        area = (area + P @ area) / 2
+    return PART * area
+
+
+def single(auto, code, still, identity):
+    """One photo: the same full-head identity decides only the lower head, which the face fit does not follow."""
+    base = lower.field(auto[: lower.SKIN], code)
+    cage = auto.copy()
+    cage[: lower.SKIN] += base
+    more = field(cage, identity)[: lower.SKIN] * jaw()[:, None]
+    more += (1 - jaw() * masks()[0])[:, None] * skull.predicted(cage[: lower.SKIN], identity, smooth)
+    more = skull.settle(cage[: lower.SKIN], more, smooth)
+    more = ears.moved(cage[: lower.SKIN], ears.fits(cage[: lower.SKIN], identity), smooth, more)
+    return lower.guard(still[: lower.SKIN], base + more, rounds=10)
+
+
 def apply(auto, code, still, identity):
     """The move for the whole cage, measured on the automatic head and checked on the head that it is added to."""
     move = np.zeros_like(auto)
     move[: lower.SKIN] = lower.field(auto[: lower.SKIN], code)
-    move += field(auto + move, identity)
+    more = field(auto + move, identity)
+    now = (auto + move)[: lower.SKIN]
+    more[: lower.SKIN] += (1 - masks()[0][:, None]) * skull.predicted(now, identity, smooth)
+    more[: lower.SKIN] = skull.settle(now, more[: lower.SKIN], smooth)
+    more[: lower.SKIN] = ears.moved(now, ears.fits(now, identity), smooth, more[: lower.SKIN])
+    move += more
     skin, note = lower.guard(still[: lower.SKIN], move[: lower.SKIN], rounds=10)
     return np.vstack([skin, note["amount"] * move[lower.SKIN :]]), note

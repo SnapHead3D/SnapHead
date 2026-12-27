@@ -21,12 +21,13 @@ VERSION = (
 )
 FORMATS = ("glb", "obj", "fbx", "usdz")
 # Releases whose projects use the same engine and file layout.
-COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0", VERSION)
+COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0", "0.4.0", VERSION)
 MOST_PHOTOS = 5
 VIEWS = (
     "review",
     "compare",
     "close",
+    "lower",
     "front",
     "turn",
     "profile",
@@ -204,7 +205,7 @@ def preview(rev, view):
         return rev / "preview/photos.jpg"
     if view in ("clay", "oblique", "eye", "mouth"):
         return rev / "head" / ("whole-" + view + ".png")
-    return rev / "preview" / (view + (".jpg" if view in ("review", "compare", "close") else ".png"))
+    return rev / "preview" / (view + (".jpg" if view in ("review", "compare", "close", "lower") else ".png"))
 
 
 def status(project_id, version=None):
@@ -239,7 +240,7 @@ def status(project_id, version=None):
             sha256=s["completed"]["skin"]["skin.glb"],
             visual_review="required",
         )
-        for view in ("compare", "close"):
+        for view in ("compare", "close", "lower"):
             if preview(rev, view).is_file():
                 result[view] = str(preview(rev, view))
         if plan.get("sliders"):

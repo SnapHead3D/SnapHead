@@ -8,12 +8,12 @@
 
 支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 3.92 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
 
-下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/snaphead-0.4.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.4.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.0/snaphead-0.5.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
 
 ~~~sh
-grep -E '  snaphead-0[.]4[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.4.0-linux.tar.gz &&
-cd snaphead-0.4.0 &&
+grep -E '  snaphead-0[.]5[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.5.0-linux.tar.gz &&
+cd snaphead-0.5.0 &&
 ./install.sh
 ~~~
 
@@ -130,7 +130,7 @@ dsh headless --add-dir ~/.local/share/snaphead "用 SnapHead 把 portrait.jpg �
 
 ## 修改脸型
 
-每个滑杆调整头部的一处，其他部位保持不动。从额头到脖子共 28 个，数值以毫米为单位。每次修改都会生成新版本，用时不到一分钟，原版本仍处于选中状态。
+31 个滑杆可以按毫米调整头型、面部和颈部。修改时，相邻部位可能随之移动。每次修改都会生成新版本，用时不到一分钟，原版本仍处于选中状态。
 
 新项目从 `v001` 开始。以下示例把下颌收窄 8 毫米、下巴加长 3 毫米，保存为 `v002`。运行前将 `h-0123456789abcdef` 替换为 `build` 返回的 `project`。
 
@@ -143,10 +143,11 @@ hf="$HOME/.local/bin/snaphead"
 | 字段 | 内容 |
 | --- | --- |
 | `compare` | 整头对比图的路径，包含照片、两版在照片上的轮廓，以及两版的正面和左右侧前方 |
-| `close` | 局部对比图的路径，放大显示眼、鼻、嘴、下半脸和左右侧面 |
+| `close` | 眼、鼻和嘴的局部对比图 |
+| `lower` | 下半脸和耳朵的对比图。细线间距对应模型上的 5 毫米，粗线间距为 10 毫米 |
 | `moved_mm` | 每个滑杆实际移动的毫米数 |
 | `also_moved_mm` | 随之移动 0.25 毫米以上的相邻部位 |
-| `reduced` | 改动过大会让皮肤折叠时出现，说明实际采用的比例，多见于眼皮、嘴唇和鼻头 |
+| `reduced` | 说明哪些改动因表面约束而缩小。实际改变量见 `moved_mm` |
 | `check_skin` | 改动较大、可能留下折痕时出现，说明该看哪个部位 |
 
 想让某个相邻部位保持不动，用 `--keep` 加上它的名字，例如 `--keep chin-width`。
@@ -172,6 +173,9 @@ hf="$HOME/.local/bin/snaphead"
 
 | 滑杆 | 作用 | 范围（毫米） | 明显可见（毫米） |
 | --- | --- | --- | --- |
+| `head-height` | 头顶抬高（+）或降低（−） | ±14 | 8 |
+| `head-width` \* | 耳朵上方的头部加宽（+）或收窄（−） | ±14 | 8 |
+| `head-depth` | 后脑更饱满（+）或更平（−） | ±14 | 9 |
 | `forehead-forward` | 额头更饱满（+）或更平（−） | ±5 | 4 |
 | `brow-forward` | 眉骨更突出（+）或更平（−） | ±3 | 2 |
 | `temple-width` \* | 太阳穴处的宽度 | ±8 | 6 |
@@ -209,7 +213,7 @@ hf="$HOME/.local/bin/snaphead"
 
 在联网的 Linux 机器上，从主包解压目录运行 `./install.sh --prefetch --cache "$PWD/cache"`。将含 `cache` 的整个目录复制到离线机器，在该目录执行 `./install.sh --offline --cache "$PWD/cache"`。
 
-若从源码安装，使用 `--repository OWNER/REPO` 指定发布仓库，或用 `--assets` 指向存放 `snaphead-native.tar.gz`、`snaphead-regressors.tar.gz` 和 `snaphead-templates.tar.gz` 的目录。
+若从源码安装，使用 `--repository OWNER/REPO` 指定发布仓库，或用 `--assets` 指向存放 `snaphead-cranium.tar.gz`、`snaphead-native.tar.gz`、`snaphead-regressors.tar.gz` 和 `snaphead-templates.tar.gz` 的目录。
 
 ## 常见问题
 

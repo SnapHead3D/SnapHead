@@ -15,7 +15,15 @@ class StaticHead(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), h)
         self.assertIn("engine/core/wholehead/repair.py", items)
         self.assertIn("engine/core/wholehead/rest.py", items)
-        self.assertIn("engine/core/wholehead/eyes.py", items)
+        for name in ("ears", "eyes", "light", "skull"):
+            self.assertIn(f"engine/core/wholehead/{name}.py", items)
+        self.assertIn("lower", jobs.VIEWS)
+        self.assertEqual(jobs.preview(Path("v001"), "lower"), Path("v001/preview/lower.jpg"))
+        self.assertIn("0.4.0", jobs.COMPATIBLE)
+        self.assertIn("notices/HUTUBS.md", items)
+        files = {name for a in json.loads((ROOT / "installer/sources.json").read_bytes())
+                 for name in a.get("files", {})}
+        self.assertIn("engine/resources/skull/modes.npz", files)
         self.assertIn("engine/core/wholehead/tone.py", items)
         self.assertIn("engine/core/wholehead/lower.py", items)
         for name in ("solve", "shape", "place", "paint", "agent"):
@@ -38,6 +46,9 @@ class StaticHead(unittest.TestCase):
 
     def test_sliders(self):
         most = jobs.ranges()
+        self.assertEqual(len(jobs.sliders()), 31)
+        self.assertEqual(most["head-width-left"], most["head-width"])
+        self.assertNotIn("head-depth-left", most)
         self.assertEqual(most["jaw-width-left"], most["jaw-width"])
         self.assertNotIn("chin-length-left", most)
         for name, row in jobs.sliders().items():
