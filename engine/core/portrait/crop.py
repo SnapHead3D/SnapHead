@@ -68,6 +68,14 @@ def reads_upright(patch):
         if len(eyes) >= 20 and len(mouth) >= 80:
             down, across = mouth.mean(0) - eyes.mean(0)
             votes += bool(down > abs(across))
+        elif len(mouth) >= 80:
+            frame = np.argwhere(found == 6)
+            nose = np.argwhere(found == 10)
+            if len(frame) >= 350 and len(nose) >= 140:
+                origin = frame.mean(0)
+                down, across = mouth.mean(0) - origin
+                dy = nose[:, 0].mean() - origin[0]
+                votes += bool(down > max(abs(across), 45.) and 0 < dy < down)
     return votes
 
 
@@ -234,10 +242,11 @@ def crop(photo, folder, bounds=None):
             if str(error) != NO_FACE:
                 raise
             best, refusal = None, error
-        if best is None or lying or not reads_upright(im.crop(best[4])):
+        initial_votes = 0 if best is None or lying else reads_upright(im.crop(best[4]))
+        if initial_votes < 2:
             # The detector can fit an upright face to a turned photo, or miss it. Follow the direction that the
             # parsers read as upright, and leave the photo alone when they read none.
-            most = 0
+            most = initial_votes
             for n in dict.fromkeys((lying, 2, 1, 3)):
                 if not n:
                     continue

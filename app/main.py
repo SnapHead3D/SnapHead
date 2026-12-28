@@ -18,16 +18,21 @@ def run():
     p = argparse.ArgumentParser(description=__doc__, prog="snaphead")
     p.add_argument("--version", action="version", version=j.VERSION)
     cmd = p.add_subparsers(dest="action", required=True)
-    cmd.add_parser("doctor", help="Check installed runtime").add_argument(
-        "--full", action="store_true"
-    )
+    cmd.add_parser("doctor", help="Check installed runtime").add_argument("--full", action="store_true")
     for k in ["install", "uninstall"]:
-        q = cmd.add_parser(k, help=("Create CLI and optional Skill links" if k == "install" else "Remove CLI and requested Skill links, keeping projects"))
+        q = cmd.add_parser(
+            k,
+            help=(
+                "Create CLI and optional Skill links"
+                if k == "install"
+                else "Remove CLI and requested Skill links, keeping projects"
+            ),
+        )
         for host in setup.HOSTS:
             q.add_argument("--" + host, action="store_true")
-    cmd.add_parser(
-        "connect", help="Print optional host MCP registration command"
-    ).add_argument("host", choices=setup.HOSTS)
+    cmd.add_parser("connect", help="Print optional host MCP registration command").add_argument(
+        "host", choices=setup.HOSTS
+    )
     cmd.add_parser("mcp", help="Start local stdio MCP")
     cmd.add_parser("capabilities", help="List sliders, preview views and file formats")
     q = cmd.add_parser(
@@ -53,13 +58,17 @@ def run():
         default=1.0,
         help="Extra smile shadow correction (0 to 1)",
     )
+    q.add_argument("--keep-eyes", action="store_true", help="Preserve the initial eye texture")
     q.add_argument(
-        "--keep-eyes", action="store_true", help="Preserve the initial eye texture"
+        "--box",
+        type=int,
+        nargs=4,
+        metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),
+        help="Face rectangle in upright image pixels",
     )
     q.add_argument(
-        "--box", type=int, nargs=4, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"), help="Face rectangle in upright image pixels"
+        "--wait", action="store_true", help="Wait for the result and print model and review paths"
     )
-    q.add_argument("--wait", action="store_true", help="Wait for the result and print model and review paths")
     for k in [
         "status",
         "inspect",
@@ -70,22 +79,40 @@ def run():
         "export",
         "check",
     ]:
-        q = cmd.add_parser(k, help={
-            "status": "Show progress and output paths",
-            "inspect": "Verify a version and list its preview images",
-            "history": "List versions and the current selection",
-            "edit": "Move named parts of the head by millimeters, in a new version",
-            "select": "Switch the selected version",
-            "resume": "Continue an interrupted job",
-            "export": "Export the selected or specified version as GLB, OBJ, FBX or USDZ",
-            "check": "Verify project files and show the model checksum",
-        }[k])
+        q = cmd.add_parser(
+            k,
+            help={
+                "status": "Show progress and output paths",
+                "inspect": "Verify a version and list its preview images",
+                "history": "List versions and the current selection",
+                "edit": "Adjust head shape or facial hair in a new version",
+                "select": "Switch the selected version",
+                "resume": "Continue an interrupted job",
+                "export": "Export the selected or specified version as GLB, OBJ, FBX or USDZ",
+                "check": "Verify project files and show the model checksum",
+            }[k],
+        )
         q.add_argument("project")
         if k not in ["history", "edit"]:
             q.add_argument("--version", required=k == "select")
         if k == "edit":
-            q.add_argument("--groom", action="append", default=[], metavar="GROUP.CONTROL=VALUE",
-                           help="Absolute fiber setting, e.g. brow.left.density=0.8. Repeat to combine.")
+            q.add_argument(
+                "--guides", metavar="JSON", help="Replace beard guide settings. Use {} to clear them."
+            )
+            q.add_argument(
+                "--region",
+                action="append",
+                default=[],
+                metavar="ZONE.FIELD=VALUE",
+                help="Absolute lip/chin/cheek/neck coverage or median length in mm. Set coverage=0 to clear.",
+            )
+            q.add_argument(
+                "--groom",
+                action="append",
+                default=[],
+                metavar="GROUP.CONTROL=VALUE",
+                help="Absolute fiber setting, e.g. brow.left.density=0.8. Repeat to combine.",
+            )
             q.add_argument("--expected", help="Expected parent GLB SHA-256")
             q.add_argument("--parent", required=True, help="Version to start from. The first is v001")
             q.add_argument(
@@ -106,7 +133,9 @@ def run():
         if k == "select":
             q.add_argument("--expected", required=True)
         if k in ["edit", "resume"]:
-            q.add_argument("--wait", action="store_true", help="Wait for the result and print model and review paths")
+            q.add_argument(
+                "--wait", action="store_true", help="Wait for the result and print model and review paths"
+            )
         if k == "export":
             q.add_argument(
                 "--format",
@@ -129,11 +158,11 @@ def run():
     if k == "connect":
         return setup.connect(a.host)
     if k in ["install", "uninstall"]:
-        return setup.install(
-            [h for h in setup.HOSTS if getattr(a, h)], k == "uninstall"
-        )
+        return setup.install([h for h in setup.HOSTS if getattr(a, h)], k == "uninstall")
     if k == "build":
-        return j.create(a.photo, a.box, a.wait, a.brow_prior, a.smile_fade, a.keep_eyes, a.more_photos, a.beard)
+        return j.create(
+            a.photo, a.box, a.wait, a.brow_prior, a.smile_fade, a.keep_eyes, a.more_photos, a.beard
+        )
     if k == "edit":
         items = {}
         for change in a.changes:
@@ -147,10 +176,29 @@ def run():
         for item in a.groom:
             lhs, sep, raw = item.partition("=")
             group, dot, key = lhs.rpartition(".")
-            j.require(sep and dot and group and key and key not in groom.get(group, {}),
-                      "Expected distinct group.control=value")
+            j.require(
+                sep and dot and group and key and key not in groom.get(group, {}),
+                "Expected distinct group.control=value",
+            )
             groom.setdefault(group, {})[key] = float(raw)
-        return j.edit(a.project, a.parent, items, a.keep, a.wait, groom, a.expected)
+        regions = {}
+        for item in a.region:
+            lhs, sep, raw = item.partition("=")
+            zone, dot, key = lhs.partition(".")
+            j.require(
+                sep and dot and key not in regions.get(zone, {}), "Expected distinct region.field=value"
+            )
+            regions.setdefault(zone, {})[key] = float(raw)
+        guides = None
+        if a.guides is not None:
+
+            def distinct(pairs):
+                j.require(len(dict(pairs)) == len(pairs), "Duplicate guide key")
+                return dict(pairs)
+
+            guides = json.loads(a.guides, object_pairs_hook=distinct)
+            j.require(isinstance(guides, dict), "Expected guide object")
+        return j.edit(a.project, a.parent, items, a.keep, a.wait, groom, a.expected, regions, guides)
     if k == "resume":
         return j.resume(a.project, a.version, a.wait)
     if k == "history":
@@ -161,9 +209,7 @@ def run():
         return j.export(a.project, a.version, a.out, a.format)
     if k == "check":
         r = j.inspect(a.project, a.version)
-        return dict(
-            project=a.project, version=r["version"], verified=True, sha256=r["sha256"]
-        )
+        return dict(project=a.project, version=r["version"], verified=True, sha256=r["sha256"])
     return getattr(j, k)(a.project, a.version)
 
 

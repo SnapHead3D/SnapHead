@@ -159,6 +159,20 @@ def assemble(dest, cache, items, version):
         ],
         check=True,
     )
+    # Build the fixed appearance vocabulary locally. The text encoder is install-only.
+    groom = engine / "core/groom"
+    subprocess.run(
+        [
+            cpu / "bin/python3.10",
+            "-IB",
+            "-c",
+            "import sys,runpy,pathlib; runpy.run_path(sys.argv[1])['encode'](pathlib.Path(sys.argv[2]))",
+            groom / "semantics.py",
+            tools,
+        ],
+        check=True,
+    )
+    (tools / "words.npy").rename(groom / "words.npy")
     shutil.rmtree(tools)
     inventory = {}
     for p in sorted(dest.rglob("*")):
@@ -173,6 +187,4 @@ def assemble(dest, cache, items, version):
         sources=digest(HERE / "sources.json"),
         application=digest(HERE / "application.json"),
     )
-    (dest / "manifest.json").write_text(
-        json.dumps(data, sort_keys=True, separators=(",", ":"))
-    )
+    (dest / "manifest.json").write_text(json.dumps(data, sort_keys=True, separators=(",", ":")))

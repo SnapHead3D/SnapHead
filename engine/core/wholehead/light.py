@@ -75,16 +75,21 @@ def join(s):
 
 def shine(a, base, w):
     """White light mirrored by the skin: what has to go before the rest has the color of the skin."""
+    if not np.isfinite(base).all() or base @ GREY < 1e-5 or not np.any(w > .4):
+        return np.zeros_like(w)
     k = base / (base @ GREY)
     # a = D k + S, solved from the three channels together.
     kk, k1 = k @ k, k.sum()
+    # Achromatic pixels cannot separate the white specular term from diffuse reflectance.
+    if 3 * kk - k1 * k1 < 1e-5:
+        return np.zeros_like(w)
     ak, a1 = a @ k, a.sum(-1)
     S = (kk * a1 - k1 * ak) / (3 * kk - k1 * k1)
     usual = np.median(S[w > 0.4])
     S = np.maximum(S - max(usual, 0), 0)
     # Lighter or greyer skin is not shine: it also has to be brighter than its surroundings.
     y = a @ GREY
-    mid = np.median(y[w > 0.4])
+    mid = max(1e-5, float(np.median(y[w > 0.4])))
     return S * ramp((y / mid - 0.85) / 0.5)
 
 

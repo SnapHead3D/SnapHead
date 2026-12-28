@@ -894,5 +894,33 @@
     "key": "snaphead-cranium.tar.gz",
     "kind": "release",
     "sha256": "30f31c7a67239c1c138c27d373b927b2d726614eb5f22a0de9c3e0b86d280b98"
+  },
+  {
+    "bytes": 2224081,
+    "key": "conversion/tokenizer.json",
+    "kind": "model",
+    "sha256": "72ed5c96db5729294468543e4bc75fce14ca63f58e37300290189ba1c1e52b85",
+    "url": "https://huggingface.co/Xenova/clip-vit-base-patch16/resolve/342fdf2f67aded64d138ff074745fb4a5d2bba5f/tokenizer.json"
+  },
+  {
+    "bytes": 520,
+    "key": "engine/core/groom/preprocessor_config.json",
+    "kind": "model",
+    "sha256": "6f638fb9401a6d6296feff533ee7efe657b787c49f954f82f5906b36ef2a1b1f",
+    "url": "https://huggingface.co/Xenova/clip-vit-base-patch16/resolve/342fdf2f67aded64d138ff074745fb4a5d2bba5f/preprocessor_config.json"
+  },
+  {
+    "bytes": 64504507,
+    "key": "conversion/text_model_quantized.onnx",
+    "kind": "model",
+    "sha256": "9106b51e6c663a56b99182ec617c2b3d53577b037e7e24a7717eb78048a0c97a",
+    "url": "https://huggingface.co/Xenova/clip-vit-base-patch16/resolve/342fdf2f67aded64d138ff074745fb4a5d2bba5f/onnx/text_model_quantized.onnx"
+  },
+  {
+    "bytes": 87461602,
+    "key": "engine/core/groom/vision_model_quantized.onnx",
+    "kind": "model",
+    "sha256": "44eece4fe5fe4e0359a88268a327adf758633a1aade3917690b952bef1501f96",
+    "url": "https://huggingface.co/Xenova/clip-vit-base-patch16/resolve/342fdf2f67aded64d138ff074745fb4a5d2bba5f/onnx/vision_model_quantized.onnx"
   }
 ]

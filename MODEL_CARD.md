@@ -15,4 +15,6 @@ SnapHead estimates a neutral face and fits it to an ICT FaceKit Light mesh. Expo
 
 The result cannot establish identity, anatomical measurements or a medical diagnosis.
 
+Automatic beard fitting combines local strand and skin estimates with image and text features. A shadow, microphone or occlusion can change the selected style. Check the subject and crop before editing. A requested beard shape is a design choice. Coverage measures occupied root cells and cannot establish hair density from a photograph.
+
 [Model sources and licenses](THIRD_PARTY.md) · [Editing a head](GUIDE.md#editing-a-head)

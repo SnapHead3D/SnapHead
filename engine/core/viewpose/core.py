@@ -190,12 +190,19 @@ def pose_set(v, raw, t, g, pix):
     calib = inner & ((np.floor(X[:, 1] / 8) + np.floor(X[:, 0] / 11)) % 4 == 0)
     fit = inner & ~calib
     for factor in (1.0, 1.7, 2.8, 4.6):
-        cam = solve(fit, factor)
+        try:
+            cam = solve(fit, factor)
+        except ValueError as exc:
+            if str(exc) != "too few visible points":
+                raise
+            print("Insufficient support for focal proposal", factor, flush=True)
+            continue
         errors = np.linalg.norm(project(X, cam) - pts, axis=1)
         score = np.average(
             np.minimum(30, errors[calib]), weights=w[calib]
         ) + 0.16 * abs(np.log(factor))
         cand.append((float(score), factor))
+    check(bool(cand), "no supported focal proposal")
     factor = min(cand)[1]
     trial = solve(inner, factor)
     poses = dict(

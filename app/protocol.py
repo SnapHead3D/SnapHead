@@ -14,8 +14,18 @@ def capabilities():
         output="static ICT Light head",
         formats=j.FORMATS,
         sliders=j.sliders(),
-        facial_hair=dict(styles=j.STYLES, ranges=j.PARAMS, groups="Use inspect for fitted groups",
-                         units="Absolute multipliers except angle in degrees and warmth in log RGB"),
+        guides=j.guide_schema(),
+        regional=dict(
+            zones=j.REGIONS,
+            ranges=j.TARGETS,
+            units="coverage is a fraction of 3 mm root cells. mm is median arc length. Explicit coverage regenerates that zone. Zero clears it. In edited versions active includes styling and group overrides. Cells use the original bind.",
+        ),
+        facial_hair=dict(
+            styles=j.STYLES,
+            ranges=j.PARAMS,
+            groups="Use inspect for fitted groups",
+            units="Absolute multipliers except angle in degrees, warmth in log RGB and beard-only curl and flare in mm",
+        ),
         slider_unit="Millimeters, added to the parent version. A width counts both sides together. With -left or -right only that side of the person moves, by the full amount. Changes under 0.25 mm are not reported.",
         views=j.VIEWS,
         photos=j.MOST_PHOTOS,
@@ -48,7 +58,7 @@ TOOLS = {
                 "maxItems": j.MOST_PHOTOS - 1,
                 "description": "Absolute paths to more photos of the same person, such as both sides. Optional.",
             },
-            "beard": {"type":"string","enum":list(j.STYLES)},
+            "beard": {"type": "string", "enum": list(j.STYLES)},
             "brow_prior": {
                 "type": "number",
                 "minimum": 0,
@@ -98,16 +108,45 @@ TOOLS = {
         dict(
             project_id=ID,
             parent=VER,
-            groom={"type":"object","minProperties":1,"additionalProperties":{
-                "type":"object","minProperties":1,"additionalProperties":False,
-                "properties":{k:{"type":"number","minimum":lo,"maximum":hi}
-                              for k,(lo,hi) in j.PARAMS.items()}},
-                "description":"Absolute values by group, e.g. brow.left with density 0.8. See inspect."},
-            expected={"type":"string","description":"Expected SHA-256 of parent GLB"},
+            guides=j.guide_schema(),
+            regions={
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": False,
+                "properties": {
+                    z: {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": False,
+                        "properties": {
+                            k: {"type": "number", "minimum": a, "maximum": b}
+                            for k, (a, b) in j.TARGETS.items()
+                        },
+                    }
+                    for z in j.REGIONS
+                },
+            },
+            groom={
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": False,
+                    "properties": {
+                        k: {"type": "number", "minimum": lo, "maximum": hi}
+                        for k, (lo, hi) in j.PARAMS.items()
+                    },
+                },
+                "description": "Absolute values by group, e.g. brow.left with density 0.8. See inspect.",
+            },
+            expected={"type": "string", "description": "Expected SHA-256 of parent GLB"},
             sliders={
                 "type": "object",
                 "minProperties": 1,
-                "properties": {k: {"type": "number", "minimum": -x, "maximum": x} for k, x in j.ranges().items()},
+                "properties": {
+                    k: {"type": "number", "minimum": -x, "maximum": x} for k, x in j.ranges().items()
+                },
                 "additionalProperties": False,
                 "description": "Millimeters to add to the parent version, for example jaw-width -8. See capabilities.",
             },
@@ -168,9 +207,7 @@ def call(name, args):
             if props[k]["type"] == "string":
                 j.require(isinstance(v, str) and v, "Expected string for " + k)
         if "photo" in args:
-            j.require(
-                Path(args["photo"]).is_absolute(), "Use absolute local photo path"
-            )
+            j.require(Path(args["photo"]).is_absolute(), "Use absolute local photo path")
             more = args.get("more_photos", [])
             j.require(
                 isinstance(more, list) and all(isinstance(x, str) and Path(x).is_absolute() for x in more),
@@ -220,8 +257,6 @@ def serve():
             res = dict(
                 jsonrpc="2.0",
                 id=req.get("id") if isinstance(req, dict) else None,
-                error=dict(
-                    code=-32700 if req is None else -32600, message="Invalid request"
-                ),
+                error=dict(code=-32700 if req is None else -32600, message="Invalid request"),
             )
         print(json.dumps(res, ensure_ascii=False, allow_nan=False), flush=True)

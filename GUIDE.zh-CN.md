@@ -6,14 +6,14 @@
 
 想让 Agent 代为安装，见[让 Agent 安装](README.zh-CN.md#让-agent-安装)。
 
-支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 3.92 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
+支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 4.06 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
 
-下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.1/snaphead-0.5.1-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.1/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的三份 SnapHead 资源。
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.0/snaphead-0.6.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的四份 SnapHead 资源。
 
 ~~~sh
-grep -E '  snaphead-0[.]5[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.5.1-linux.tar.gz &&
-cd snaphead-0.5.1 &&
+grep -E '  snaphead-0[.]6[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.6.0-linux.tar.gz &&
+cd snaphead-0.6.0 &&
 ./install.sh
 ~~~
 
@@ -222,14 +222,6 @@ hf="$HOME/.local/bin/snaphead"
 - 终端找不到命令时，使用 `~/.local/bin/snaphead`，或将 `~/.local/bin` 加入 `PATH`。
 - 运行 `~/.local/bin/snaphead doctor --full` 检查安装完整性。
 
-## 卸载与版本回退
-
-先在客户端移除已注册的 MCP 服务，再执行 `~/.local/bin/snaphead uninstall`，附上安装 Skill 时使用的客户端选项。Codex、DeepSeek Harness 和 OpenCode 共享同一个 Skill 链接。卸载会移除命令行与指定的 Skill 链接，保留项目、已安装版本和缓存。
-
-如需切换回已安装的上一个版本，运行 `./install.sh --rollback` 并附上相同的客户端选项。
-
-[软件许可](LICENSE) · [第三方材料与署名](THIRD_PARTY.md)
-
 ## 面部毛发
 
 默认按主照片拟合眉毛、睫毛和胡须。用 `inspect` 查看实际分区，左右按人物自身。胡型判断有误时可从原照重新 `build` 并传 `--beard none`、`--beard short` 或 `--beard full`。每项单独修改，倍率相对初稿。
@@ -238,4 +230,20 @@ hf="$HOME/.local/bin/snaphead"
 snaphead edit PROJECT --parent v001 --groom brow.left.density=0.8 --groom lash.right.length=1.1 --wait
 ```
 
-使用 `close`、`lower` 和 `turn` 检查毛发。把分区密度设为零可以隐藏该区毛丝。旧版工程需从原照重建才能添加可编辑毛发。
+在 v0.6 创建的工程中，以下命令可在原本没有唇须的位置补根，并让两端上翘。将 PROJECT 换成工程 ID。
+
+```sh
+snaphead edit PROJECT --parent v001 --region lip.coverage=0.75 --region lip.mm=9 --guides '{"sweep":14,"lift":8}' --wait
+```
+
+- `lip`、`chin`、`cheek` 和 `neck` 分别控制唇须、颏须、颊颌须和颈须。`coverage` 是落有毛根的 3 毫米网格占比，设为零清空该区，正值重新布根。它不代表照片中皮肤被遮住的比例。`mm` 指导向造型前毛丝弧长的中位数。仅调已有毛丝长度时省略覆盖率。
+- `--guides` 整组替换导向，传 `'{}'` 移除导向。用 `{"soul":{"count":320,"width":18,"mm":7}}` 在下唇下添加一小簇，不和 `chin` 同用。`bridge` 指嘴角新增毛根数。`pigment` 是用于目标区及新增毛根的三项 RGB 值。用 `snaphead capabilities` 查看范围。
+- 用 `inspect` 和正侧预览复核。旧工程可以继续编辑已有毛丝。区域补根需要用新版从原照重新建模。
+
+## 卸载与版本回退
+
+先在客户端移除已注册的 MCP 服务，再执行 `~/.local/bin/snaphead uninstall`，附上安装 Skill 时使用的客户端选项。Codex、DeepSeek Harness 和 OpenCode 共享同一个 Skill 链接。卸载会移除命令行与指定的 Skill 链接，保留项目、已安装版本和缓存。
+
+如需切换回已安装的上一个版本，运行 `./install.sh --rollback` 并附上相同的客户端选项。
+
+[软件许可](LICENSE) · [第三方材料与署名](THIRD_PARTY.md)

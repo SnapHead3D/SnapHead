@@ -14,14 +14,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = (
-    (ROOT / "VERSION").read_text().strip()
-    if (ROOT / "VERSION").is_file()
-    else "unknown"
-)
+VERSION = (ROOT / "VERSION").read_text().strip() if (ROOT / "VERSION").is_file() else "unknown"
 FORMATS = ("glb", "obj", "fbx", "usdz")
 # Releases whose projects use the same engine and file layout.
-COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0", "0.4.0", "0.5.0", VERSION)
+COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0", "0.4.0", "0.5.0", "0.5.1", VERSION)
 MOST_PHOTOS = 5
 VIEWS = (
     "review",
@@ -38,11 +34,7 @@ VIEWS = (
     "mouth",
     "photos",
 )
-HOME = (
-    Path(os.environ.get("SNAPHEAD_HOME", Path.home() / ".local/share/snaphead"))
-    .expanduser()
-    .resolve()
-)
+HOME = Path(os.environ.get("SNAPHEAD_HOME", Path.home() / ".local/share/snaphead")).expanduser().resolve()
 STORE = HOME / "projects"
 
 
@@ -83,9 +75,7 @@ def project(key):
 
 
 def revision(p, key):
-    require(
-        isinstance(key, str) and re.fullmatch("v[0-9]{3,6}", key), "Invalid revision"
-    )
+    require(isinstance(key, str) and re.fullmatch("v[0-9]{3,6}", key), "Invalid revision")
     path = p / key
     require(path.is_dir() and not path.is_symlink(), "Unknown revision")
     return path
@@ -154,9 +144,29 @@ def tree(path):
     return result
 
 
-STYLES = ("auto", "none", "stubble", "heavy", "moustache", "goatee", "circle", "short", "full", "long", "curly")
-PARAMS = {"density": (0., 1.35), "length": (.5, 1.45), "diameter": (.55, 1.6),
-          "tone": (.45, 1.8), "angle": (-22., 22.), "warmth": (-.35, .35)}
+STYLES = (
+    "auto",
+    "none",
+    "stubble",
+    "heavy",
+    "moustache",
+    "goatee",
+    "circle",
+    "short",
+    "full",
+    "long",
+    "curly",
+)
+PARAMS = {
+    "curl": (-2.0, 2.0),
+    "flare": (-6.0, 6.0),
+    "density": (0.0, 1.35),
+    "length": (0.5, 1.45),
+    "diameter": (0.55, 1.6),
+    "tone": (0.45, 1.8),
+    "angle": (-22.0, 22.0),
+    "warmth": (-0.35, 0.35),
+}
 
 
 def verify(rev, final=True):
@@ -182,15 +192,19 @@ def verify(rev, final=True):
     if final:
         require(set(state["completed"]) == set(stages(rev)), "Incomplete output")
         require(
-            sha(rev / "skin/skin.glb")
-            == load(rev / "skin/receipt.json")["model"]["export"],
+            sha(rev / "skin/skin.glb") == load(rev / "skin/receipt.json")["model"]["export"],
             "Wrong export",
         )
         if "groom" in state["completed"]:
             info = load(rev / "groom/receipt.json")
-            require(info["glb_sha"] == sha(rev / "groom/face.glb")
-                    and info["source"] == sha(rev / "skin/skin.glb")
-                    and info["controls"] == plan["groom"], "Wrong facial hair or controls")
+            require(
+                info["glb_sha"] == sha(rev / "groom/face.glb")
+                and info["source"] == sha(rev / "skin/skin.glb")
+                and info["controls"] == plan["groom"]
+                and info.get("targets", {}) == plan.get("regions", {})
+                and info.get("guides", {}) == plan.get("guides", {}),
+                "Wrong facial hair or controls",
+            )
     return plan
 
 
@@ -206,7 +220,8 @@ def stages(rev):
         (["crop"] if first else [])
         + ["vector"]
         + (["views"] if several else [])
-        + ["head", "skin", "check"] + tail
+        + ["head", "skin", "check"]
+        + tail
     )
 
 
@@ -216,7 +231,9 @@ def preview(rev, view):
         return rev / "preview/photos.jpg"
     if view in ("clay", "oblique", "eye", "mouth"):
         return rev / "head" / ("whole-" + view + ".png")
-    return rev / "preview" / (view + (".jpg" if view in ("review", "compare", "close", "lower") else ".png"))
+    return (
+        rev / "preview" / (view + (".jpg" if view in ("review", "compare", "close", "lower") else ".png"))
+    )
 
 
 def status(project_id, version=None):
@@ -253,16 +270,34 @@ def status(project_id, version=None):
         )
         if "groom" in s["completed"]:
             info = load(rev / "groom/receipt.json")
-            result.update(model=str(rev / "groom/face.glb"),
-                          sha256=s["completed"]["groom"]["face.glb"],
-                          groom=dict(style=info["style"], automatic=info["automatic"],
-                                     groups={k:v["count"] for k,v in info["groups"].items()},
-                                     controls=info["controls"], brows=info["brows"],
-                                     requested=info["requested"], evidence=info.get("reason"),
-                                     observations=info.get("observations",{}),
-                                     review=["brow symmetry"] if info["brows"].get("inferred") or
-                                     any(s.get("symmetry_weight",0)>.5 or s.get("residual") is None
-                                         for s in info["brows"].get("side",{}).values()) else []))
+            result.update(
+                model=str(rev / "groom/face.glb"),
+                sha256=s["completed"]["groom"]["face.glb"],
+                groom=dict(
+                    style=info["style"],
+                    automatic=info["automatic"],
+                    groups={k: v["count"] for k, v in info["groups"].items()},
+                    controls=info["controls"],
+                    brows=info["brows"],
+                    requested=info["requested"],
+                    evidence=info.get("reason"),
+                    observations=info.get("observations", {}),
+                    calibration=info.get("calibration"),
+                    actual_beard_groups=[
+                        k for k, v in info["groups"].items() if k.startswith("beard.") and v["count"]
+                    ],
+                    regions=info.get("regional"),
+                    guides=info.get("guides", {}),
+                    targets=info.get("targets", {}),
+                    review=["brow symmetry"]
+                    if info["brows"].get("inferred")
+                    or any(
+                        s.get("symmetry_weight", 0) > 0.5 or s.get("residual") is None
+                        for s in info["brows"].get("side", {}).values()
+                    )
+                    else [],
+                ),
+            )
         for view in ("compare", "close", "lower"):
             if preview(rev, view).is_file():
                 result[view] = str(preview(rev, view))
@@ -292,22 +327,27 @@ def inspect(project_id, version=None):
     return dict(
         **r,
         views={k: str(preview(rev, k)) for k in VIEWS if preview(rev, k).is_file()},
-        scope=("Static head with separate eyebrows and eyelashes" +
-               (", plus a beard." if r["groom"]["style"] != "none" else ".") +
-               " No scalp hairstyle or accessories.") if "groom" in r else report["scope"],
+        scope=(
+            "Static head with separate eyebrows and eyelashes"
+            + (
+                ", plus a beard."
+                if any(k.startswith("beard.") and n for k, n in r["groom"]["groups"].items())
+                else "."
+            )
+            + " No scalp hairstyle or accessories."
+        )
+        if "groom" in r
+        else report["scope"],
         checks=report["checks"],
         neutral=load(rev / "head/detail.json"),
-        warning=report["warning"] + (" Review the fitted facial hair in close, lower and turn." if "groom" in r else ""),
+        warning=report["warning"]
+        + (" Review the fitted facial hair in close, lower and turn." if "groom" in r else ""),
     )
 
 
 def history(project_id):
     p = project(project_id)
-    return [
-        status(project_id, x.name)
-        for x in sorted(p.glob("v[0-9]*"))
-        if (x / "status.json").is_file()
-    ]
+    return [status(project_id, x.name) for x in sorted(p.glob("v[0-9]*")) if (x / "status.json").is_file()]
 
 
 def select(project_id, version, expected):
@@ -329,11 +369,7 @@ def export(project_id, version=None, output=None, format=None):
     if format is None:
         format = Path(output).suffix[1:].lower() if output else "glb"
     require(format in FORMATS, "Choose an output format: " + ", ".join(FORMATS))
-    dst = (
-        Path(output).expanduser().absolute()
-        if output
-        else p / "exports" / (rev.name + "." + format)
-    )
+    dst = Path(output).expanduser().absolute() if output else p / "exports" / (rev.name + "." + format)
     require(dst.suffix.lower() == "." + format, f"Expected .{format} output")
     if output:
         require(
@@ -347,9 +383,7 @@ def export(project_id, version=None, output=None, format=None):
         if output or not dst.exists():
             with src.open("rb") as inp, dst.open("xb") as out:
                 shutil.copyfileobj(inp, out)
-        require(
-            not dst.is_symlink() and sha(dst) == sha(src), "Export verification failed"
-        )
+        require(not dst.is_symlink() and sha(dst) == sha(src), "Export verification failed")
     else:
         result.update(polygons(rev, dst, format, bool(output)))
     return dict(**result, sha256=sha(dst), bytes=dst.stat().st_size)
@@ -387,8 +421,7 @@ def polygons(rev, dst, format, exclusive):
             # OBJ and FBX exports of one head share the same maps. Anything else stays untouched.
             shared = src != main and target.is_file() and sha(target) == sha(src)
             require(
-                not target.is_symlink()
-                and (shared or not (exclusive and target.exists())),
+                not target.is_symlink() and (shared or not (exclusive and target.exists())),
                 "File already exists: " + str(target),
             )
         for src, target in moves.items():
@@ -399,9 +432,7 @@ def polygons(rev, dst, format, exclusive):
                 part.replace(target)
             finally:
                 part.unlink(missing_ok=True)
-    return dict(
-        files=[str(f) for f in moves.values()], mesh=json.loads(run.stdout.splitlines()[-1])
-    )
+    return dict(files=[str(f) for f in moves.values()], mesh=json.loads(run.stdout.splitlines()[-1]))
 
 
 def initialize(rev, plan):
@@ -467,9 +498,7 @@ def create(
     require(len(set(digests)) == len(digests), "The same photo was given twice")
     if box is not None:
         require(
-            isinstance(box, list)
-            and len(box) == 4
-            and all(type(i) is int for i in box),
+            isinstance(box, list) and len(box) == 4 and all(type(i) is int for i in box),
             "Invalid crop rectangle",
         )
     p = STORE / ("h-" + secrets.token_hex(8))
@@ -485,20 +514,159 @@ def create(
             photo=digests[0],
             **(dict(more_photos=digests[1:]) if more_photos else {}),
             box=box,
-            material=material, beard=beard, groom={},
+            material=material,
+            beard=beard,
+            groom={},
         ),
     )
     write(p / "project.json", dict(selected=None, latest=rev.name, history=[]))
     return resume(p.name, rev.name, wait)
 
 
-def edit(project_id, parent, sliders=None, keep=(), wait=False, groom=None, expected=None):
-    """Move named parts by millimeters, starting from any finished version."""
+REGIONS = {
+    "lip": ["lip"],
+    "chin": ["chin", "soul", "gap"],
+    "cheek": ["cheek", "side", "corner", "jaw"],
+    "neck": ["neck"],
+}
+TARGETS = {"coverage": (0.0, 1.0), "mm": (0.25, 65.0), "strength": (0.15, 1.5), "white": (0.0, 1.0)}
+
+GUIDE_LIMITS = {"sweep": (0, 23), "lift": (0, 16), "bridge": (0, 2600), "breadth": (4, 16)}
+PATCH_LIMITS = {"width": (8, 32), "count": (1, 700), "mm": (2, 12)}
+BEARD_PARTS = [group for parts in REGIONS.values() for group in parts]
+
+
+def guide_schema():
+    def number(name, bounds):
+        return dict(
+            type="integer" if name in ("count", "bridge") else "number",
+            minimum=bounds[0],
+            maximum=bounds[1],
+        )
+
+    props = {k: number(k, bounds) for k, bounds in GUIDE_LIMITS.items()}
+    props.update(
+        soul=dict(
+            type="object",
+            required=list(PATCH_LIMITS),
+            properties={k: number(k, b) for k, b in PATCH_LIMITS.items()},
+            additionalProperties=False,
+        ),
+        pigment=dict(type="array", items=number("channel", (0, 255)), minItems=3, maxItems=3),
+        radius=dict(
+            type="object",
+            properties={k: number(k, (0.65, 1.5)) for k in BEARD_PARTS},
+            additionalProperties=False,
+            minProperties=1,
+        ),
+        preserve_arc=dict(type="boolean"),
+    )
+    return dict(
+        type="object",
+        properties=props,
+        additionalProperties=False,
+        description="Replace the guide settings. Use {} to remove them. Pigment applies to populated target zones and new roots. Width and lengths are in mm.",
+    )
+
+
+def validate_guides(req, targets):
+    def valid(x, name, bounds):
+        require(
+            type(x) in (int, float)
+            and (name not in ("count", "bridge") or type(x) == int)
+            and bounds[0] <= x <= bounds[1],
+            "Invalid guide value for " + name,
+        )
+
+    require(
+        isinstance(req, dict) and not set(req) - set(guide_schema()["properties"]),
+        "Invalid guide settings",
+    )
+    for k, limits in GUIDE_LIMITS.items():
+        if k in req:
+            valid(req[k], k, limits)
+    require("breadth" not in req or req.get("bridge"), "Set bridge before breadth")
+    bend = req.get("sweep") or req.get("lift")
+    require(
+        "preserve_arc" not in req or (type(req["preserve_arc"]) == bool and bend),
+        "Arc lock requires sweep or lift",
+    )
+    if bend:
+        require(targets.get("lip", {}).get("coverage", 1) > 0, "Cannot bend a cleared moustache")
+    if req.get("bridge"):
+        require(
+            targets.get("cheek", {}).get("coverage", 1) > 0, "Cannot add corner roots to a cleared cheek"
+        )
+    if "soul" in req:
+        patch = req["soul"]
+        require(
+            "chin" not in targets and isinstance(patch, dict) and set(patch) == set(PATCH_LIMITS),
+            "Set width, count and mm for a separate patch without a chin target",
+        )
+        for k, limits in PATCH_LIMITS.items():
+            valid(patch[k], k, limits)
+    if "pigment" in req:
+        rgb = req["pigment"]
+        require(
+            isinstance(rgb, list)
+            and len(rgb) == 3
+            and (
+                req.get("soul")
+                or req.get("bridge")
+                or any(t.get("coverage", 1) > 0 for t in targets.values())
+            ),
+            "RGB requires a populated target region or new roots",
+        )
+        for x in rgb:
+            valid(x, "pigment", (0, 255))
+    if "radius" in req:
+        require(
+            isinstance(req["radius"], dict)
+            and req["radius"]
+            and not set(req["radius"]) - set(BEARD_PARTS),
+            "Invalid radius groups",
+        )
+        for x in req["radius"].values():
+            valid(x, "radius", (0.65, 1.5))
+
+
+def edit(
+    project_id,
+    parent,
+    sliders=None,
+    keep=(),
+    wait=False,
+    groom=None,
+    expected=None,
+    regions=None,
+    guides=None,
+):
+    require(groom is None or isinstance(groom, dict), "Invalid groom settings")
+    regions = {} if regions is None else regions
+    require(isinstance(regions, dict), "Invalid targets")
+    for k, t in regions.items():
+        require(k in REGIONS and isinstance(t, dict) and t, "Unknown or empty beard region")
+        for param, x in t.items():
+            require(
+                param in TARGETS
+                and type(x) in (int, float)
+                and TARGETS[param][0] <= x <= TARGETS[param][1],
+                "Invalid " + k + "." + param,
+            )
+        require(
+            not any("beard." + a in (groom or {}) for a in REGIONS[k]),
+            "Use either a region target or group multiplier in one region",
+        )
+        require(t.get("coverage") != 0 or len(t) == 1, "Cannot set a length on an empty zone")
     most = ranges()
     sliders = {} if sliders is None else sliders
     groom = {} if groom is None else groom
-    require(isinstance(sliders, dict) and isinstance(groom,dict) and (sliders or groom),
-            "Set at least one slider or hair control")
+    require(
+        isinstance(sliders, dict)
+        and isinstance(groom, dict)
+        and (sliders or groom or regions or guides is not None),
+        "Set at least one slider or hair control",
+    )
     require(sliders or not keep, "Keep needs a shape edit")
     require(isinstance(keep, (list, tuple)), "Expected a list of sliders to keep")
     for k in [*sliders, *keep]:
@@ -516,17 +684,54 @@ def edit(project_id, parent, sliders=None, keep=(), wait=False, groom=None, expe
         plan = verify(previous)
         if expected is not None:
             require(expected == status(project_id, parent)["sha256"], "Parent digest changed")
-        require(not groom or "groom" in plan, "Rebuild this older head from the photo to fit strands")
+        require(
+            not (groom or regions or guides is not None) or "groom" in plan,
+            "Rebuild this older head from the photo to fit strands",
+        )
         if "groom" in plan:
+            if regions or guides is not None:
+                require(
+                    "region_inputs.npz" in load(p / "v001/status.json")["completed"]["groom"],
+                    "Rebuild from the portrait with SnapHead 0.6 or later for regional editing",
+                )
+                for zone, settings in regions.items():
+                    saved = plan.setdefault("regions", {}).setdefault(zone, {})
+                    if settings.get("coverage") == 0 or saved.get("coverage") == 0:
+                        saved.clear()
+                    saved.update(settings)
+                    if saved.get("coverage", 1) == 0:
+                        require(len(saved) == 1, "Zero coverage cannot have a length or color")
+                    if "coverage" not in saved:
+                        require(
+                            set(saved) == {"mm"},
+                            "Set coverage when adding roots or changing their color and strength",
+                        )
+                        groups = load(previous / "groom/receipt.json")["groups"]
+                        require(
+                            any(groups.get("beard." + z, {}).get("count", 0) for z in REGIONS[zone]),
+                            "No roots. Provide a positive coverage.",
+                        )
+                    for sub in REGIONS[zone]:
+                        plan["groom"].pop("beard." + sub, None)
+            if guides is not None:
+                plan["guides"] = guides
+            validate_guides(plan.get("guides", {}), plan.get("regions", {}))
             groups = load(previous / "groom/receipt.json")["groups"]
             for group, edits in groom.items():
-                require(group in groups and isinstance(edits, dict) and edits,
-                        f"No editable roots or settings for {group}. Check inspect.")
+                require(
+                    group in groups and isinstance(edits, dict) and edits,
+                    f"No editable roots or settings for {group}. Check inspect.",
+                )
                 for key, value in edits.items():
-                    require(key in PARAMS, "Unknown fiber control " + key)
+                    require(
+                        key in PARAMS and (key not in ("curl", "flare") or group.startswith("beard.")),
+                        "Unknown fiber control " + key,
+                    )
                     low, high = PARAMS[key]
-                    require(type(value) in (float, int) and low <= value <= high,
-                            f"{group}.{key} must be within {low} to {high}")
+                    require(
+                        type(value) in (float, int) and low <= value <= high,
+                        f"{group}.{key} must be within {low} to {high}",
+                    )
                 plan["groom"].setdefault(group, {}).update(edits)
         # The first version of a project measures how far later ones have moved.
         verify(p / "v001")
@@ -589,9 +794,7 @@ def resume(project_id, version=None, wait=False):
 def worker(project_id, version, fd):
     p = project(project_id)
     rev = revision(p, version)
-    require(
-        os.path.samestat(os.fstat(fd), (rev / ".lock").stat()), "Invalid worker lock"
-    )
+    require(os.path.samestat(os.fstat(fd), (rev / ".lock").stat()), "Invalid worker lock")
     os.set_inheritable(fd, False)
     return _compute(p, rev, version, fd)
 
@@ -614,9 +817,7 @@ def _compute(p, rev, version, fd):
             write(record, s)
             start = time.monotonic()
             if (rev / stage).exists():
-                (rev / stage).rename(
-                    rev / (".partial-" + stage + "-" + secrets.token_hex(5))
-                )
+                (rev / stage).rename(rev / (".partial-" + stage + "-" + secrets.token_hex(5)))
             print("START", stage, flush=True)
             reason = rev / ".error"
             reason.unlink(missing_ok=True)
@@ -636,7 +837,9 @@ def _compute(p, rev, version, fd):
             )
             if run.returncode:
                 told = reason.read_text(encoding="utf-8") if reason.is_file() else ""
-                raise RuntimeError(told or f"The {stage} step stopped with code {run.returncode}. See the log")
+                raise RuntimeError(
+                    told or f"The {stage} step stopped with code {run.returncode}. See the log"
+                )
             s["completed"][stage] = {} if stage == "check" else tree(rev / stage)
             s["seconds"][stage] = round(time.monotonic() - start, 3)
             write(record, s)

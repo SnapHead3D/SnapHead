@@ -47,8 +47,12 @@ def read(C, Z):
     (f, co, E) = flow(L, C['visible'])
     (f2, c2, E2) = flow(-L, C['visible'])
     cheek = seen & (top < 0.02) & (y < 14) & (y > -20) & (abs(x) > 24) & (abs(x) < 56) & (V[..., 2] > 0.9) & (z > 55)
+    if not np.any(cheek):
+        raise ValueError("No valid cheek colour observations")
     S = np.median(P[cheek], 0)
-    base = np.median(E[cheek])
+    if not np.isfinite(S).all() or S @ G < 1e-5:
+        raise ValueError("No valid cheek colour observations")
+    base = max(1e-5, float(np.median(E[cheek])))
     out = {}
     for (k, m) in dict(lip=(abs(x) < 27) & (y > -31) & (y < -14) & (z > 70), chin=(abs(x) < 24) & (y < -54) & (y > -80) & (z > 60), jaw=(abs(x) > 34) & (abs(x) < 58) & (y < -30) & (y > -62)).items():
         m = m & seen & ~lip & (V[..., 1] < 0.5)
@@ -56,7 +60,9 @@ def read(C, Z):
     full = lambda q, e: q[1] > e and (q[2] > 0.4 or q[0] > 0.9)
     g = E2 > E
     rough = np.maximum(E, E2) / base
-    pale = (g * ramp((P @ G / (S @ G) - 0.35) / 0.35) * (1 - ramp((grey(P) / grey(S) - 0.4) / 0.45)) * ramp((rough - 2) / 2)).astype('f')
+    # No chroma evidence for light facial hair on monochrome input.
+    achromatic = abs(float(grey(S))) < 1e-5
+    pale = np.zeros_like(rough) if achromatic else (g * ramp((P @ G / (S @ G) - 0.35) / 0.35) * (1 - ramp((grey(P) / grey(S) - 0.4) / 0.45)) * ramp((rough - 2) / 2)).astype('f')
     near = blur(seen * g * (rough > 2.5) * 1.0, 7)
     white = ramp((blur(pale * seen, 7) / np.maximum(near, 0.03) - 0.05) / 0.4)
     return dict(stat=out, moustache=full(out['lip'], 3.2), beard=full(out['chin'], 4), stubble=max(out['chin'][2], out['lip'][2]) > 0.35, skin=S, rough=rough, pale=pale, white=white, flow=np.where(g[..., None], f2, f), coherence=np.where(g, c2, co), lip=lip, seen=seen, photo=P)

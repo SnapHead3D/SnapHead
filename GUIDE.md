@@ -6,14 +6,14 @@
 
 To let a coding agent do this for you, see [agent installation](README.md#install-with-your-agent).
 
-SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 3.92 GiB.
+SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 4.06 GiB.
 
-Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.1/snaphead-0.5.1-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.5.1/SHA256SUMS). The package includes all three SnapHead resource archives. Run these commands in the download directory.
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.0/snaphead-0.6.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.0/SHA256SUMS). The package includes all four SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
-grep -E '  snaphead-0[.]5[.]1-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.5.1-linux.tar.gz &&
-cd snaphead-0.5.1 &&
+grep -E '  snaphead-0[.]6[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
+tar -xzf snaphead-0.6.0-linux.tar.gz &&
+cd snaphead-0.6.0 &&
 ./install.sh
 ~~~
 
@@ -230,14 +230,6 @@ For a source-only installation, supply `--repository OWNER/REPO` or point `--ass
 | Command missing | Use `~/.local/bin/snaphead` or add `~/.local/bin` to your `PATH`. |
 | Missing or modified files | Run `~/.local/bin/snaphead doctor --full` to check the installation. |
 
-## Uninstall and rollback
-
-Remove any MCP registration in your agent. Run `~/.local/bin/snaphead uninstall` with the same agent flags used to install the Skill. Codex, DeepSeek Harness and OpenCode share one Skill link. Uninstall removes the CLI and requested links, leaving projects, installed versions and cache on disk.
-
-Run `./install.sh --rollback` with the same agent flags to reactivate the previously installed release.
-
-[Software license](LICENSE) · [Third-party credits](THIRD_PARTY.md)
-
 ## Facial hair
 
 The primary portrait drives brows, lashes and beard. Use `inspect` for available groups. Left and right refer to the subject. To override the beard estimate, rebuild from the portrait with `--beard none`, `--beard short` or `--beard full`. Multipliers are absolute relative to the first fit.
@@ -246,4 +238,20 @@ The primary portrait drives brows, lashes and beard. Use `inspect` for available
 snaphead edit PROJECT --parent v001 --groom brow.left.density=0.8 --groom lash.right.length=1.1 --wait
 ```
 
-Use `close`, `lower` and `turn` to review hair. Set a group’s density to zero to hide it. To add editable strands to a head created in an earlier release, rebuild it from the original portrait.
+On heads built with v0.6, add a moustache even where no strands were fitted, then lift the ends. Replace PROJECT with your project ID.
+
+```sh
+snaphead edit PROJECT --parent v001 --region lip.coverage=0.75 --region lip.mm=9 --guides '{"sweep":14,"lift":8}' --wait
+```
+
+- Target the moustache (`lip`), chin (`chin`), cheeks and jaw (`cheek`) or neck (`neck`). Positive `coverage` reseeds the region. Zero clears it. Coverage measures the fraction of 3 mm cells with roots. Visible skin may vary. Set `mm` alone to change median strand arc length before styling without replacing existing roots.
+- `--guides` replaces all guide settings. Pass `'{}'` to clear them. Use `{"soul":{"count":320,"width":18,"mm":7}}` for a small patch under the lower lip without a `chin` target. Set `bridge` to add corner roots. The `pigment` RGB triplet applies to targeted regions and added roots. See `snaphead capabilities` for ranges.
+- Review `inspect` and both front and turn previews. Projects with strands retain their existing group controls. Rebuild from the portrait for regional editing on older heads.
+
+## Uninstall and rollback
+
+Remove any MCP registration in your agent. Run `~/.local/bin/snaphead uninstall` with the same agent flags used to install the Skill. Codex, DeepSeek Harness and OpenCode share one Skill link. Uninstall removes the CLI and requested links, leaving projects, installed versions and cache on disk.
+
+Run `./install.sh --rollback` with the same agent flags to reactivate the previously installed release.
+
+[Software license](LICENSE) · [Third-party credits](THIRD_PARTY.md)
