@@ -123,6 +123,25 @@ def fit(root, dst, style):
         b["H"] = np.maximum(b["S"] * 0.025, 0.001).astype("f")
     inferred = auto_style(b["stat"], Z["amount"])
     inferred, signals, kind = evidence.resolve(b, Z["amount"], inferred)
+    from . import appearance, semantics
+
+    camera = np.load(root / "head/evidence.npz")["cam"]
+    scores = None
+    # A dark side of a smooth face can look like uniform stubble. Require
+    # independent evidence before rejecting that interpretation.
+    if (
+        style == "auto"
+        and inferred == "heavy"
+        and max(k["rough"] for k in signals.values()) < 4
+        and signals["chin"]["cover"] < 0.2
+        and signals["lip"]["cover"] < 0.26
+        and max(k["pale"] for k in signals.values()) < 0.06
+        and abs(appearance.direction(light.coded(b["photo"]), b["w"])) > 22
+    ):
+        scores = semantics.scores(root / "crop/source.png", Path(__file__).parent)
+        values = {k: float(np.mean(scores[k])) for k in ("full", "long", "clean", "stubble")}
+        if max(values["full"], values["long"]) + 1 < max(values["clean"], values["stubble"]):
+            inferred, kind = "none", "shadow"
     selected = inferred if style == "auto" else style
     params = None
     if selected != "none":
@@ -192,15 +211,16 @@ def fit(root, dst, style):
     # or turn a bare or localized fit into a full beard from image semantics.
     refine = style == "auto" and selected in ("short", "heavy", "full", "long", "curly")
     if refine:
-        from . import semantics, density
+        from . import density
 
-        scores = semantics.scores(root / "crop/source.png", Path(__file__).parent)
-        camera = np.load(root / "head/evidence.npz")["cam"]
+        if scores is None:
+            scores = semantics.scores(root / "crop/source.png", Path(__file__).parent)
         regional = density.choose(src, camera, b, bank, personal, clean, zones, scores)
     else:
         regional = fld.apply(bank, personal, clean, zones, {})
         regional["method"] = "explicit style" if style != "auto" else "preserve"
     regional.update(signals=fld.obs)
+    appearance.balance(root, personal, clean, b, bank, params is not None, camera)
     dst.mkdir(exist_ok=False)
     np.savez_compressed(
         dst / "region_inputs.npz",

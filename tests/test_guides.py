@@ -10,6 +10,10 @@ import protocol
 
 
 class RegionalTests(unittest.TestCase):
+    def test_existing_projects(self):
+        self.assertIn("0.6.0", jobs.COMPATIBLE)
+        self.assertNotIn("99.0.0", jobs.COMPATIBLE)
+
     def test_schema(self):
         schema = next(
             x for x in protocol.descriptions() if x["name"] == "snaphead_edit"

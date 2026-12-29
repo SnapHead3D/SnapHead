@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text().strip() if (ROOT / "VERSION").is_file() else "unknown"
 FORMATS = ("glb", "obj", "fbx", "usdz")
 # Releases whose projects use the same engine and file layout.
-COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0", "0.4.0", "0.5.0", "0.5.1", VERSION)
+COMPATIBLE = ("0.1.0", "0.2.0", "0.2.1", "0.2.2", "0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", VERSION)
 MOST_PHOTOS = 5
 VIEWS = (
     "review",

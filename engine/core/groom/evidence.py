@@ -129,5 +129,5 @@ def repair_occlusion(img,b,unreliable):
     if bad.sum()<65:
         return img,0.
     a=blur(bad.astype('f'),5)
-    m=(ramp(a/.6)*lateral)[...,None]
+    m=(ramp(a/.6)*blur(lateral.astype("f"),9))[...,None]
     return img+(peer-img)*m,float(m.sum())

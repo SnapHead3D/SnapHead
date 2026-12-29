@@ -8,12 +8,12 @@
 
 支持 Linux x86-64。系统需要 Bash、curl、tar 和 GNU coreutils。首次安装会下载约 4.06 GiB 的模型和依赖，请预留 14 GiB 磁盘空间，项目文件另计。
 
-下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.0/snaphead-0.6.0-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.0/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的四份 SnapHead 资源。
+下载 [Linux 安装包](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.1/snaphead-0.6.1-linux.tar.gz) 和 [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.1/SHA256SUMS)，在下载目录执行以下命令。安装包已包含所需的四份 SnapHead 资源。
 
 ~~~sh
 grep -E '  snaphead-0[.]6[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.6.0-linux.tar.gz &&
-cd snaphead-0.6.0 &&
+tar -xzf snaphead-0.6.1-linux.tar.gz &&
+cd snaphead-0.6.1 &&
 ./install.sh
 ~~~
 

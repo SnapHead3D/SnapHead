@@ -8,12 +8,12 @@ To let a coding agent do this for you, see [agent installation](README.md#instal
 
 SnapHead requires Linux x86-64 with Bash, curl, tar and GNU coreutils. Allow 14 GiB of disk space plus room for projects. The initial download of models and dependencies is about 4.06 GiB.
 
-Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.0/snaphead-0.6.0-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.0/SHA256SUMS). The package includes all four SnapHead resource archives. Run these commands in the download directory.
+Download the [Linux package](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.1/snaphead-0.6.1-linux.tar.gz) and [SHA256SUMS](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.1/SHA256SUMS). The package includes all four SnapHead resource archives. Run these commands in the download directory.
 
 ~~~sh
 grep -E '  snaphead-0[.]6[.]0-linux[.]tar[.]gz$' SHA256SUMS | sha256sum -c - &&
-tar -xzf snaphead-0.6.0-linux.tar.gz &&
-cd snaphead-0.6.0 &&
+tar -xzf snaphead-0.6.1-linux.tar.gz &&
+cd snaphead-0.6.1 &&
 ./install.sh
 ~~~
 
