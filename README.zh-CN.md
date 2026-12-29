@@ -163,4 +163,6 @@ SnapHead 自身代码采用 [Apache-2.0](LICENSE) 开源许可。自带的脸型
 
 ## 更多信息
 
+SnapHead 由 [@zhenkui-z](https://github.com/zhenkui-z) 维护。
+
 [使用指南](GUIDE.zh-CN.md) · [图库](examples/README.md) · [模型说明](MODEL_CARD.md) · [发布说明](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.6.0) · [SHA-256 校验](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.0/SHA256SUMS)
