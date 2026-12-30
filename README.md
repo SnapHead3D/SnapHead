@@ -163,6 +163,4 @@ If SnapHead helps your research, please [cite it](CITATION.cff).
 
 ## Learn More
 
-SnapHead is maintained by [@zhenkui-z](https://github.com/zhenkui-z).
-
 [User guide](GUIDE.md) · [Gallery](examples/README.md) · [Model notes](MODEL_CARD.md) · [Release notes](https://github.com/SnapHead3D/SnapHead/releases/tag/v0.6.1) · [SHA-256 checksums](https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.1/SHA256SUMS)
