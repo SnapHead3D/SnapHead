@@ -12,10 +12,10 @@
 
 <p align="center"><sub><a href="README.md">English</a> · <strong>中文</strong></sub></p>
 
-<h2 align="center">一张照片，生成写实三维头模。</h2>
+<h2 align="center">从人像照片到写实三维头模</h2>
 
 <p align="center">
-  为编程 Agent 打造。把人像照片交给 Claude Code、Codex、DeepSeek Harness 或 OpenCode，<br>就能得到带贴图、可继续编辑、可导入 Blender 的三维头模。
+  在你常用的 AI 编程助手中，用人像照片生成带有真实纹理、可继续编辑的三维头模。
 </p>
 
 <h3 align="center"><a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.1/snaphead-0.6.1-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>

@@ -12,10 +12,10 @@
 
 <p align="center"><sub><strong>English</strong> · <a href="README.zh-CN.md">中文</a></sub></p>
 
-<h2 align="center">Realistic 3D heads from a single photo.</h2>
+<h2 align="center">From Snapshots to Realistic 3D Heads</h2>
 
 <p align="center">
-  Built for coding agents. Give a portrait to Claude Code, Codex,<br>DeepSeek Harness or OpenCode and get back a textured 3D head you can edit and open in Blender.
+  Create realistic, textured and editable 3D heads from your photos, right inside your favorite AI coding agent.
 </p>
 
 <h3 align="center"><a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.1/snaphead-0.6.1-linux.tar.gz"><ins>Download for Linux</ins></a></h3>

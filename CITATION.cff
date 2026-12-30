@@ -1,10 +1,12 @@
 cff-version: 1.2.0
 message: "Please cite SnapHead if you use it in your research."
 type: software
-title: "SnapHead: Realistic 3D Heads from a Single Photo"
+title: "SnapHead: From Snapshots to Realistic 3D Heads"
 authors:
   - name: "SnapHead contributors"
 version: "0.6.1"
+# First public release of SnapHead
+date-released: "2026-12-24"
 license: Apache-2.0
 repository-code: "https://github.com/SnapHead3D/SnapHead"
 url: "https://snaphead3d.github.io/"
