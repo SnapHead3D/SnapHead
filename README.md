@@ -21,11 +21,13 @@
 <h3 align="center"><a href="#install-with-your-agent"><ins>Install with your agent</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.1/snaphead-0.6.1-linux.tar.gz"><ins>Download for Linux</ins></a></h3>
 
 <p align="center">
+  <a href="https://snaphead3d.github.io/?sample=onyx"><img src="examples/onyx.webp" width="49%" alt="Portrait of a bald man with a short black beard, next to his 3D head turning full circle. Open in 3D."></a>
+  <a href="https://snaphead3d.github.io/?sample=flint"><img src="examples/flint.webp" width="49%" alt="Portrait of a bald man with thick eyebrows and a short dark beard, next to his 3D head turning full circle. Open in 3D."></a>
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
   <a href="examples/hsr0102.png"><img src="examples/hsr0102.png" width="49%" alt="Input portrait and rotated reconstruction. Open full size."></a>
 </p>
 
-<p align="center"><sub>Photo and 3D reconstruction · <a href="https://snaphead3d.github.io/">Turn these heads in your browser</a> · <a href="examples/README.md#credits">HSRD-100 credits</a></sub></p>
+<p align="center"><sub>One portrait in, one 3D head out. The top two people are fictional. The bottom two come from real photos.<br><a href="https://snaphead3d.github.io/">Turn these heads in your browser</a> · <a href="examples/README.md#credits">Image credits</a></sub></p>
 
 ## Features
 
@@ -100,7 +102,7 @@ Eyebrows, eyelashes and beards are separate 3D strands. Adjust density, length, 
 [Edit facial hair →](GUIDE.md#facial-hair)
 
 </td>
-<td width="50%"><img src="examples/iris-review.jpg" width="100%" alt="Iris and two views of the head with separate eyebrows and eyelashes"></td>
+<td width="50%"><img src="docs/assets/facial-hair.jpg" width="100%" alt="The same head with skin and in plain gray, with separate strands for the eyebrows, eyelashes and beard"></td>
 </tr>
 </table>
 

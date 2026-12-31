@@ -2,9 +2,13 @@
 
 [SnapHead](../README.md) · [使用指南](../GUIDE.zh-CN.md)
 
-Each pair shows the input photo on the left and a rotated view of the generated head on the right.
+Each pair shows the input portrait on the left and the generated head on the right. Beards, eyebrows and eyelashes are separate 3D strands.
 
-左侧为单张输入照片，右侧为生成头模的侧转视图。
+左侧为单张输入肖像，右侧为生成的头模。胡须、眉毛和睫毛都是独立的三维毛丝。
+
+[![Onyx, portrait and turning 3D head](onyx.webp)](https://snaphead3d.github.io/?sample=onyx)
+
+[![Flint, portrait and turning 3D head](flint.webp)](https://snaphead3d.github.io/?sample=flint)
 
 ![HSR0028, photo and 3D head](hsr0028.png)
 
@@ -17,6 +21,12 @@ Each pair shows the input photo on the left and a rotated view of the generated 
 Modified for orientation, cropping, resizing, reconstruction and rendering. The same license covers our contributions to these images. Respect likeness and privacy rights. No endorsement is implied.
 
 照片经过方向校正、裁切和缩放，用于三维重建与渲染。这些图片中的新增内容也按 CC BY 4.0 提供。请尊重肖像权和隐私权。
+
+## Onyx · Flint
+
+Both are fictional adults. The Onyx portrait was created with OpenAI image generation, and the head is the first result. The Flint portrait was adapted from OpenAI images, and the head was refined with two edits in SnapHead.
+
+两位均为虚构成人。Onyx 的肖像由 OpenAI 图像生成工具创作，展示的是首次生成的头模。Flint 的肖像由 OpenAI 生成的图像改制，头模在 SnapHead 中做过两次调整。
 
 ## Iris
 

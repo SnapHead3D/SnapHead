@@ -21,11 +21,13 @@
 <h3 align="center"><a href="#让-agent-安装"><ins>让 Agent 安装</ins></a> &nbsp;·&nbsp; <a href="https://github.com/SnapHead3D/SnapHead/releases/download/v0.6.1/snaphead-0.6.1-linux.tar.gz"><ins>下载 Linux 版</ins></a></h3>
 
 <p align="center">
+  <a href="https://snaphead3d.github.io/zh/?sample=onyx"><img src="examples/onyx.webp" width="49%" alt="光头、黑色短络腮胡男子的肖像，右侧是旋转一周的三维头模。点击在浏览器中查看三维模型。"></a>
+  <a href="https://snaphead3d.github.io/zh/?sample=flint"><img src="examples/flint.webp" width="49%" alt="光头、浓眉、深色短须男子的肖像，右侧是旋转一周的三维头模。点击在浏览器中查看三维模型。"></a>
   <a href="examples/hsr0028.png"><img src="examples/hsr0028.png" width="49%" alt="输入照片与重建头模的侧转视图，点击放大"></a>
   <a href="examples/hsr0102.png"><img src="examples/hsr0102.png" width="49%" alt="输入照片与重建头模的侧转视图，点击放大"></a>
 </p>
 
-<p align="center"><sub>原照与重建头模（侧转） · <a href="https://snaphead3d.github.io/zh/">在网页中旋转查看</a> · <a href="examples/README.md#credits">HSRD-100 图像来源</a></sub></p>
+<p align="center"><sub>左侧为输入的单张肖像，右侧为生成的三维头模。上排为虚构人物，下排为实拍照片。<br><a href="https://snaphead3d.github.io/zh/">在网页中旋转查看</a> · <a href="examples/README.md#credits">图像来源</a></sub></p>
 
 ## 功能
 
@@ -100,7 +102,7 @@
 [毛发编辑 →](GUIDE.zh-CN.md#面部毛发)
 
 </td>
-<td width="50%"><img src="examples/iris-review.jpg" width="100%" alt="Iris 的原照与带眉毛、睫毛的三维头模"></td>
+<td width="50%"><img src="docs/assets/facial-hair.jpg" width="100%" alt="同一头模的带皮肤视图与灰模视图，眉毛、睫毛和胡须均为独立毛丝"></td>
 </tr>
 </table>
 
